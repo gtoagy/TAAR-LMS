@@ -2698,7 +2698,11 @@ def sanitize_editorjs(raw):
 		data = json.loads(raw)
 	except (TypeError, ValueError):
 		return raw
-	return json.dumps(sanitize_json(data), separators=(",", ":"))
+	# Cada nodo ya sale limpio. Los < y > se escriben escapados (u003c, u003e) porque
+	# Frappe vuelve a sanear el campo entero si los encuentra: trata el JSON como
+	# HTML y rompe las comillas escapadas de los atributos (p. ej. href).
+	limpio = json.dumps(sanitize_json(data), separators=(",", ":"))
+	return limpio.replace("<", "\\u003c").replace(">", "\\u003e")
 
 
 def sanitize_json(node):
