@@ -24,10 +24,10 @@
 <script setup>
 import { FrappeUIProvider } from 'frappe-ui'
 import { Dialogs } from '@/utils/dialogs'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useScreenSize } from './utils/composables'
 import { useSettings } from '@/stores/settings'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import DesktopLayout from './components/Layouts/DesktopLayout.vue'
 import MobileLayout from './components/Layouts/MobileLayout.vue'
 import NoSidebarLayout from './components/Layouts/NoSidebarLayout.vue'
@@ -40,8 +40,7 @@ import { sessionStore } from '@/stores/session'
 import { recogerPagoPendiente, olvidarPagoPendiente } from '@/utils/pagoPendiente'
 
 const { isMobile } = useScreenSize()
-const router = useRouter()
-const noSidebar = ref(false)
+const route = useRoute()
 const { settings } = useSettings()
 
 /* ── El asistente de bienvenida ──────────────────────────────────────────────
@@ -80,14 +79,13 @@ watch(mostrarAsistente, (abierto) => {
 	}
 })
 
-router.beforeEach((to, from, next) => {
-	if (to.query.fromLesson || to.path === '/persona') {
-		noSidebar.value = true
-	} else {
-		noSidebar.value = false
-	}
-	next()
-})
+// Se lee de la ruta y no de un beforeEach: la aplicación se monta después de
+// cargar las traducciones, y para entonces la primera navegación ya pasó sin
+// avisar. Así, la tarea y el cuestionario que viven dentro de una lección
+// (?fromLesson=1) salían con la barra lateral metida en el recuadro.
+const noSidebar = computed(
+	() => !!route.query.fromLesson || route.path === '/persona'
+)
 
 const Layout = computed(() => {
 	if (noSidebar.value) {
@@ -97,9 +95,5 @@ const Layout = computed(() => {
 		return MobileLayout
 	}
 	return DesktopLayout
-})
-
-onUnmounted(() => {
-	noSidebar.value = false
 })
 </script>
