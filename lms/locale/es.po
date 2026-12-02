@@ -11820,3 +11820,15 @@ msgstr "Renovar mi pase"
 #: frontend/src/pages/Membresia.vue
 msgid "Your annual pass expired on {0}. You can still renew it at the same price."
 msgstr "Tu pase anual venció el {0}. Todavía puedes renovarlo al mismo precio."
+
+#: frontend/src/components/Assignment.vue
+msgid "Your photo"
+msgstr "Tu foto"
+
+#: frontend/src/components/Assignment.vue
+msgid "We received your project!"
+msgstr "¡Recibimos tu proyecto!"
+
+#: frontend/src/components/Assignment.vue
+msgid "Change photo"
+msgstr "Cambiar foto"
