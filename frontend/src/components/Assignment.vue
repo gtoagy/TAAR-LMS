@@ -1,6 +1,94 @@
 <template>
+	<!-- Dentro de una lección: solo la tarjeta para subir la foto. El enunciado
+	     ya está escrito arriba en la lección, y las dos columnas con la barra
+	     lateral se veían como otra página metida en un recuadro. -->
 	<div
-		v-if="assignment.data"
+		v-if="assignment.data && esCompacta"
+		ref="tarjeta"
+		class="border rounded-lg p-4 bg-surface-base"
+	>
+		<div v-if="!attachment" class="space-y-3">
+			<div>
+				<div class="font-semibold text-ink-gray-9">
+					📷 {{ __('Your photo') }}
+				</div>
+				<div class="text-ink-gray-5 text-sm mt-1">
+					{{ __('Accepted formats: {0}').format(__(assignment.data.type)) }}
+				</div>
+			</div>
+			<FileUploader
+				:fileTypes="getType()"
+				:uploadArgs="{ private: true }"
+				:validateFile="
+					(file) =>
+						validateFile(file, true, assignment.data.type.toLowerCase())
+				"
+				@success="(file) => saveSubmission(file)"
+			>
+				<template #default="{ uploading, progress, openFileSelector }">
+					<Button
+						variant="solid"
+						@click="openFileSelector"
+						:loading="uploading"
+					>
+						{{
+							uploading
+								? __('Uploading {0}%').format(progress)
+								: __('Upload File')
+						}}
+					</Button>
+				</template>
+			</FileUploader>
+		</div>
+		<div v-else class="flex items-center gap-4">
+			<a :href="attachment" target="_blank" class="shrink-0">
+				<img
+					v-if="esImagen"
+					:src="attachment"
+					class="size-24 rounded-md object-cover border"
+					:alt="__('Your photo')"
+				/>
+				<div
+					v-else
+					class="size-24 rounded-md border flex items-center justify-center text-ink-gray-5"
+				>
+					<span class="lucide-file-text size-8" />
+				</div>
+			</a>
+			<div class="space-y-2 min-w-0">
+				<div class="font-semibold text-ink-gray-9">
+					{{ __('We received your project!') }} 🎉
+				</div>
+				<div
+					v-if="submissionName != 'new' && submissionResource.doc?.comments"
+					class="text-sm text-ink-gray-7 leading-5"
+					v-html="sanitizeRichHTML(submissionResource.doc.comments)"
+				></div>
+				<FileUploader
+					v-if="canModifyAssignment"
+					:fileTypes="getType()"
+					:uploadArgs="{ private: true }"
+					:validateFile="
+						(file) =>
+							validateFile(file, true, assignment.data.type.toLowerCase())
+					"
+					@success="(file) => saveSubmission(file)"
+				>
+					<template #default="{ uploading, progress, openFileSelector }">
+						<Button @click="openFileSelector" :loading="uploading">
+							{{
+								uploading
+									? __('Uploading {0}%').format(progress)
+									: __('Change photo')
+							}}
+						</Button>
+					</template>
+				</FileUploader>
+			</div>
+		</div>
+	</div>
+	<div
+		v-else-if="assignment.data"
 		class="grid grid-cols-1 md:grid-cols-2 h-full"
 		:class="{ 'border rounded-lg overflow-auto': !showTitle }"
 	>
@@ -109,6 +197,13 @@
 						</template>
 					</FileUploader>
 					<div v-else>
+						<a v-if="esImagen" :href="attachment" target="_blank">
+							<img
+								:src="attachment"
+								class="max-h-96 w-auto rounded-md border mb-3"
+								:alt="__('Your photo')"
+							/>
+						</a>
 						<div class="flex items-center text-ink-gray-7">
 							<a
 								:href="attachment"
@@ -232,7 +327,7 @@ import {
 	TextEditor,
 	toast,
 } from 'frappe-ui'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import ShortcutTooltip from '@/components/ShortcutTooltip.vue'
 import {
 	useKeyboardShortcuts,
@@ -291,8 +386,12 @@ const submissionResource = createDocumentResource({
 	},
 })
 
-watch(submissionResource, () => {
-	if (!submissionResource.doc) return
+// frappe-ui guarda en el navegador el documento con la clave con la que se
+// creó el recurso, y aquí esa clave es «new» para todas las tareas y todas las
+// cuentas. Sin este alto, al abrir una tarea sin entregar salía la foto de la
+// última entrega hecha en ese navegador, y el botón para subir desaparecía.
+watch([submissionResource, () => props.submissionName], () => {
+	if (!submissionResource.doc || props.submissionName == 'new') return
 	if (submissionResource.doc.answer) {
 		answer.value = submissionResource.doc.answer
 	}
@@ -338,7 +437,8 @@ const addNewSubmission = () => {
 		doc: doc,
 	})
 		.then((data) => {
-			toast.success(__('Assignment submitted successfully'))
+			if (!esCompacta.value)
+				toast.success(__('Assignment submitted successfully'))
 			router.push({
 				name: 'AssignmentSubmission',
 				params: {
@@ -375,7 +475,8 @@ const updateSubmission = () => {
 		{
 			onSuccess(data) {
 				isDirty.value = false
-				toast.success(__('Changes saved successfully'))
+				if (!esCompacta.value)
+					toast.success(__('Changes saved successfully'))
 			},
 			onError(err) {
 				toast.error(err.messages?.[0] || err)
@@ -450,8 +551,10 @@ const canModifyAssignment = computed(() => {
 	if (props.submissionName == 'new') {
 		return true
 	} else if (
+		// Se aprueba sola al entregarla, así que «Not Graded» ya casi no existe:
+		// quien la entregó puede cambiar su foto mientras no esté reprobada.
 		submissionResource.doc?.owner == user.data?.name &&
-		submissionResource.doc?.status == 'Not Graded'
+		submissionResource.doc?.status != 'Fail'
 	) {
 		return true
 	}
@@ -460,9 +563,9 @@ const canModifyAssignment = computed(() => {
 
 const submissionStatusOptions = computed(() => {
 	return [
-		{ label: 'Not Graded', value: 'Not Graded' },
-		{ label: 'Pass', value: 'Pass' },
-		{ label: 'Fail', value: 'Fail' },
+		{ label: __('Not Graded'), value: 'Not Graded' },
+		{ label: __('Pass'), value: 'Pass' },
+		{ label: __('Fail'), value: 'Fail' },
 	]
 })
 
@@ -483,4 +586,27 @@ const showUploader = () => {
 		assignment.data?.type
 	)
 }
+
+const esCompacta = computed(() => !props.showTitle && showUploader())
+
+const esImagen = computed(() =>
+	/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(attachment.value || '')
+)
+
+// La lección muestra la tarea en un iframe. Le avisamos cuánto mide la
+// tarjeta para que el recuadro no deje un hueco blanco debajo.
+const tarjeta = ref(null)
+let observador = null
+watch(tarjeta, (el) => {
+	observador?.disconnect()
+	if (!el || window.parent === window) return
+	observador = new ResizeObserver(() => {
+		window.parent.postMessage(
+			{ taarAltoTarea: el.offsetHeight + 2 },
+			window.location.origin
+		)
+	})
+	observador.observe(el)
+})
+onBeforeUnmount(() => observador?.disconnect())
 </script>

@@ -57,7 +57,21 @@ export class Assignment {
 				const submissionPath = getLmsRoute(
 					`assignment-submission/${assignment}/${submission}?fromLesson=1`
 				)
-				this.wrapper.innerHTML = `<iframe src="${submissionPath}" class="w-full h-[500px]"></iframe>`
+				this.wrapper.innerHTML = `<iframe src="${submissionPath}" class="w-full" style="height: 500px"></iframe>`
+				// La tarjeta de foto avisa cuánto mide (Assignment.vue) y el recuadro se
+				// ajusta; las tareas de texto o enlace no avisan y se quedan en 500 px.
+				const iframe = this.wrapper.querySelector('iframe')
+				const ajustar = (e) => {
+					if (!iframe.isConnected) {
+						window.removeEventListener('message', ajustar)
+						return
+					}
+					if (e.source !== iframe.contentWindow) return
+					if (e.origin !== window.location.origin) return
+					const alto = e.data?.taarAltoTarea
+					if (alto > 0) iframe.style.height = `${Math.ceil(alto)}px`
+				}
+				window.addEventListener('message', ajustar)
 			})
 			return
 		}

@@ -59,6 +59,9 @@ const session = sessionStore()
 
 const leFalta = computed(() => {
 	if (!session.isLoggedIn) return false
+	// Dentro de un iframe (la tarea de una lección) no: ya se abre en la página
+	// de afuera, y adentro tapaba el recuadro para subir la foto.
+	if (window.self !== window.top) return false
 	return !!userResource?.data?.taar_onboarding_pendiente
 })
 

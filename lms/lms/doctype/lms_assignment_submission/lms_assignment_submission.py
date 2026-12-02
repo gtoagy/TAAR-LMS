@@ -17,6 +17,7 @@ class LMSAssignmentSubmission(Document):
 		self.enforce_member_ownership()
 		self.validate_duplicates()
 		self.validate_url()
+		self.aprobar_al_entregar()
 		self.validate_status()
 
 	def enforce_member_ownership(self):
@@ -28,6 +29,13 @@ class LMSAssignmentSubmission(Document):
 				frappe.PermissionError,
 			)
 		self.member = frappe.session.user
+
+	def aprobar_al_entregar(self):
+		# En TanArtistic la tarea es compartir la obra terminada: no hay nada que
+		# calificar. Se aprueba al entregarla para que la lección y el curso se
+		# completen sin esperar a que alguien del equipo la revise.
+		if self.is_new() and self.status in (None, "", "Not Graded"):
+			self.status = "Pass"
 
 	def on_update(self):
 		self.validate_private_attachments()
