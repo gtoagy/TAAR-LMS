@@ -11832,3 +11832,11 @@ msgstr "¡Recibimos tu proyecto!"
 #: frontend/src/components/Assignment.vue
 msgid "Change photo"
 msgstr "Cambiar foto"
+
+#: frontend/src/components/Assignment.vue
+msgid "TanArtistic can share my artwork on its social media"
+msgstr "Pueden compartir mi obra en las redes de TanArtistic"
+
+#: frontend/src/components/Assignment.vue
+msgid "Only with your first name."
+msgstr "Solo con tu nombre de pila."

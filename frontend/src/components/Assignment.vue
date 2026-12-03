@@ -16,6 +16,23 @@
 					{{ __('Accepted formats: {0}').format(__(assignment.data.type)) }}
 				</div>
 			</div>
+			<label
+				v-if="pidePermiso"
+				class="flex items-start gap-2 text-sm text-ink-gray-7 cursor-pointer"
+			>
+				<input
+					type="checkbox"
+					v-model="permiso"
+					@change="cambiarPermiso"
+					class="mt-0.5 rounded"
+				/>
+				<span>
+					{{ __('TanArtistic can share my artwork on its social media') }}
+					<span class="block text-ink-gray-5">
+						{{ __('Only with your first name.') }} 💛
+					</span>
+				</span>
+			</label>
 			<FileUploader
 				:fileTypes="getType()"
 				:uploadArgs="{ private: true }"
@@ -84,6 +101,23 @@
 						</Button>
 					</template>
 				</FileUploader>
+				<label
+					v-if="pidePermiso"
+					class="flex items-start gap-2 text-sm text-ink-gray-7 cursor-pointer"
+				>
+					<input
+						type="checkbox"
+						v-model="permiso"
+						@change="cambiarPermiso"
+						class="mt-0.5 rounded"
+					/>
+					<span>
+						{{ __('TanArtistic can share my artwork on its social media') }}
+						<span class="block text-ink-gray-5">
+							{{ __('Only with your first name.') }} 💛
+						</span>
+					</span>
+				</label>
 			</div>
 		</div>
 	</div>
@@ -337,6 +371,9 @@ import { useRouter } from 'vue-router'
 import { validateFile } from '@/utils'
 
 const answer = ref(null)
+// El permiso para compartir la obra (taar_lms/obras.py). Solo se pregunta en
+// las tareas que van a «Resultados de alumnas».
+const permiso = ref(false)
 const attachment = ref(null)
 const comments = ref(null)
 const router = useRouter()
@@ -401,6 +438,7 @@ watch([submissionResource, () => props.submissionName], () => {
 	if (submissionResource.doc.comments) {
 		comments.value = submissionResource.doc.comments
 	}
+	permiso.value = !!submissionResource.doc.taar_permiso_publicar
 })
 
 const submitAssignment = () => {
@@ -422,6 +460,7 @@ const prepareSubmissionDoc = () => {
 	} else {
 		doc.assignment_attachment = attachment.value
 	}
+	if (pidePermiso.value) doc.taar_permiso_publicar = permiso.value ? 1 : 0
 	return doc
 }
 
@@ -609,4 +648,21 @@ watch(tarjeta, (el) => {
 	observador.observe(el)
 })
 onBeforeUnmount(() => observador?.disconnect())
+
+const pidePermiso = computed(() => !!assignment.data?.taar_guardar_resultado)
+
+// Ya entregada, la casilla se guarda sola. Antes de entregar viaja con la
+// entrega (prepareSubmissionDoc).
+const cambiarPermiso = () => {
+	if (props.submissionName == 'new' || !submissionResource.doc) return
+	submissionResource.setValue.submit(
+		{ taar_permiso_publicar: permiso.value ? 1 : 0 },
+		{
+			onError(err) {
+				permiso.value = !permiso.value
+				toast.error(err.messages?.[0] || err)
+			},
+		}
+	)
+}
 </script>
