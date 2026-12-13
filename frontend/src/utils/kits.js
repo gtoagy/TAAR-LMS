@@ -1,13 +1,11 @@
 import { createResource } from 'frappe-ui'
-import { computed, ref } from 'vue'
 
 /**
- * Los materiales de la escuela: kits por curso y artículos sueltos.
+ * Los kits de materiales (taar_lms.kits). Las cifras y lo que se puede pedir los
+ * decide siempre el servidor; aquí solo se enseñan.
  *
- * Un solo recurso para toda la aplicación, como el de las sesiones en vivo: lo
- * miran el menú (¿está abierta la tienda?), la tienda y la tarjeta de cada
- * curso. Las cifras y lo que se puede pedir los decide siempre el servidor
- * (`taar_lms.kits`); aquí no se suma nada que luego se cobre.
+ * El catálogo lo usa la Tienda (kits de cada curso y Gift Cards). El bloque de
+ * la lección pide lo suyo con `kit_de_leccion`.
  */
 export const catalogoKits = createResource({
 	url: 'taar_lms.kits.catalogo',
@@ -22,85 +20,52 @@ export function pedirCatalogo() {
 	catalogoKits.fetch()
 }
 
-export const tiendaAbierta = computed(
-	() => !!(catalogoKits.data?.tienda && catalogoKits.data?.vendible)
-)
-
-/**
- * El carrito de la tienda. Vive en el navegador solo como comodidad (que no se
- * pierda al recargar); el pedido de verdad nace en el servidor al confirmar la
- * dirección.
- */
-const CLAVE_CARRITO = 'taar-carrito-materiales'
-
-function leerCarrito() {
-	try {
-		const guardado = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || '[]')
-		return Array.isArray(guardado) ? guardado : []
-	} catch {
-		return []
-	}
-}
-
-export const carrito = ref(leerCarrito())
-
-function guardarCarrito() {
-	try {
-		localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito.value))
-	} catch {
-		// Modo privado o almacenamiento bloqueado: el carrito vive solo en la pestaña.
-	}
-}
-
-export function agregarAlCarrito(articulo, cantidad = 1) {
-	const existente = carrito.value.find((x) => x.articulo === articulo.articulo)
-	if (existente) {
-		existente.cantidad = Math.min(existente.cantidad + cantidad, 20)
-	} else {
-		carrito.value.push({
-			articulo: articulo.articulo,
-			nombre: articulo.nombre,
-			precio: articulo.precio,
-			cantidad,
-		})
-	}
-	guardarCarrito()
-}
-
-export function cambiarCantidad(articulo, cantidad) {
-	carrito.value = carrito.value
-		.map((x) => (x.articulo === articulo ? { ...x, cantidad } : x))
-		.filter((x) => x.cantidad > 0)
-	guardarCarrito()
-}
-
-export function vaciarCarrito() {
-	carrito.value = []
-	guardarCarrito()
-}
-
-/** Pesos con el formato de la escuela, desde centavos. Solo para enseñar. */
+/** Pesos como los enseña la escuela, desde centavos: «$1,690». */
 export function pesos(centavos) {
 	const cifra = (centavos || 0) / 100
-	const texto = cifra.toLocaleString('es-MX', {
-		minimumFractionDigits: centavos % 100 ? 2 : 0,
-		maximumFractionDigits: 2,
-	})
-	return `$${texto} MXN`
+	return (
+		'$' +
+		cifra.toLocaleString('es-MX', {
+			minimumFractionDigits: centavos % 100 ? 2 : 0,
+			maximumFractionDigits: 2,
+		})
+	)
 }
 
-/**
- * Abre el pago del pedido. Es un enlace /comprar/kit/<pedido>: si el modal de
- * pago de la escuela está cargado, lo intercepta (tarjeta, PayPal y Mercado
- * Pago); si no, el enlace salta a la página de Stripe de siempre. Así nunca
- * se queda sin salida.
- */
-export function pagarPedido(destino, volver) {
-	const enlace = document.createElement('a')
-	const params = volver ? `?volver=${encodeURIComponent(volver)}` : ''
-	enlace.href = `/comprar/${destino}${params}`
-	enlace.style.display = 'none'
-	document.body.appendChild(enlace)
-	enlace.click()
-	enlace.remove()
+function fecha(d) {
+	return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })
+}
+
+function masHabiles(desde, n) {
+	const d = new Date(desde)
+	let k = 0
+	while (k < n) {
+		d.setDate(d.getDate() + 1)
+		if (d.getDay() !== 0 && d.getDay() !== 6) k++
+	}
+	return d
+}
+
+function rango(a, b) {
+	const primera = a.getMonth() === b.getMonth() ? String(a.getDate()) : fecha(a)
+	return __('between {0} and {1}').format(primera, fecha(b))
+}
+
+/** «entre el 18 y el 23 de diciembre», contando días hábiles desde hoy. */
+export function rangoDeLlegada(min = 5, max = 8, desde = new Date()) {
+	return rango(masHabiles(desde, min), masHabiles(desde, max))
+}
+
+/** Lo mismo con las fechas que ya calculó el servidor para un pedido. */
+export function rangoDelPedido(llega) {
+	if (!llega?.desde) return ''
+	const d = (s) => new Date(s + 'T12:00:00')
+	return rango(d(llega.desde), d(llega.hasta))
+}
+
+export function fechaCorta(texto) {
+	if (!texto) return ''
+	const d = new Date(texto.replace(' ', 'T'))
+	if (isNaN(d)) return ''
+	return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
 }

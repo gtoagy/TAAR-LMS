@@ -1,147 +1,106 @@
 <!--
-	Los pedidos de materiales de la alumna: en qué van y su guía para rastrearlos.
-
-	Es a donde vuelve el pago de un kit (`/lms/pedidos?pedido=<referencia>`).
-	Quien vuelve de Mercado Pago llega antes que su aviso: por eso, si el pedido
-	que trae en la dirección todavía no sale como pagado, se vuelve a preguntar
-	unas cuantas veces antes de rendirse.
+	«Mis pedidos», la segunda pestaña de la Tienda (prototipo del 12-dic-2026).
+	Cada pedido con sus cuatro pasos, la guía y el rastreo, lo que se pagó, la
+	dirección y los avisos de la paquetería. Al volver de pagar con tarjeta trae
+	`session_id`: el servidor confirma el pago ahí mismo si el aviso de Stripe
+	todavía no llega.
 -->
 <template>
-	<div class="h-full">
-		<header
-			v-if="!titulo"
-			class="sticky top-0 z-10 flex items-center justify-between border-b bg-surface-base px-3 py-2.5 sm:px-5"
-		>
-			<Breadcrumbs class="h-7" :items="[{ label: __('My orders'), route: { name: 'MisPedidos' } }]" />
-		</header>
+	<div class="mp">
+		<h1>{{ __('Store') }}</h1>
+		<nav class="mp-tabs">
+			<router-link :to="{ name: 'Tienda' }">{{ __('Products') }}</router-link>
+			<span class="on">{{ __('My orders') }}</span>
+		</nav>
 
-		<div class="mx-auto max-w-2xl p-5">
-			<div
-				v-if="recienPagado"
-				class="mb-5 rounded-md bg-surface-green-2 px-4 py-3 text-base text-ink-green-3"
-			>
-				{{ __('Thank you! Your order is paid. We will email you when it ships.') }}
+		<div v-if="pedidos.loading && !pedidos.data" class="mp-espera"><LoadingIndicator class="size-5 text-ink-gray-5" /></div>
+		<p v-else-if="!lista.length" class="mp-vacio">
+			{{ __('You have no orders yet. Your course kit is in the «Materials list» lesson, or in Products.') }}
+		</p>
+		<article v-for="p in lista" :id="p.referencia" :key="p.referencia" class="mp-pedido" :class="{ resaltado: p.referencia === route.query.pedido }">
+			<div class="mp-top">
+				<h2>{{ p.titulo }}</h2>
+				<span class="mp-tag" :class="{ 'mp-tag--ok': p.paso === 3 }">{{ __(p.pasos[p.paso]) }}</span>
 			</div>
-			<div
-				v-else-if="esperandoPago"
-				class="mb-5 rounded-md bg-surface-gray-2 px-4 py-3 text-base text-ink-gray-7"
-			>
-				{{ __('We are confirming your payment. This can take a minute.') }}
+			<div class="mp-linea">
+				<div v-for="(paso, i) in p.pasos" :key="paso" :class="{ on: i <= p.paso }">{{ __(paso) }}</div>
 			</div>
-
-			<div v-if="pedidos.loading && !pedidos.data" class="flex justify-center py-10">
-				<LoadingIndicator class="size-5 text-ink-gray-5" />
-			</div>
-
-			<div v-else-if="!lista.length" class="py-10 text-center text-ink-gray-6">
-				<p class="mb-4">{{ __('You have no material orders yet.') }}</p>
-				<router-link v-if="tiendaAbierta" :to="{ name: 'Tienda' }">
-					<Button variant="solid">{{ __('Go to the store') }}</Button>
-				</router-link>
-			</div>
-
-			<div v-else class="flex flex-col gap-4">
-				<article
-					v-for="p in lista"
-					:key="p.referencia"
-					class="rounded-md border p-4"
-					:class="{ 'border-ink-gray-7': p.referencia === pedidoDeLaUrl }"
-				>
-					<div class="flex items-start justify-between gap-3">
-						<div>
-							<h2 class="text-base font-semibold text-ink-gray-9">{{ p.titulo }}</h2>
-							<div class="text-sm text-ink-gray-5">{{ fecha(p.pagado_en || p.creado) }}</div>
-						</div>
-						<Badge :theme="tema(p.estado)" size="md">{{ etiqueta(p.estado) }}</Badge>
-					</div>
-
-					<ul class="mt-3 text-base text-ink-gray-7">
-						<li v-for="a in p.articulos" :key="a.nombre">
-							{{ a.cantidad }} × {{ a.nombre }}
-						</li>
+			<p class="mp-dato">
+				<template v-if="p.paso < 2">{{ __('Arrives {0}. We will write to you when it ships.').format(rangoDelPedido(p.llega)) }}</template>
+				<template v-else-if="p.paso === 2">
+					{{ __('Shipped with {0}, tracking number {1}.').format(p.paqueteria || __('the courier'), p.guia) }}
+					<a v-if="p.rastreo_url" :href="p.rastreo_url" target="_blank" rel="noopener">{{ __('Track') }}</a>
+				</template>
+				<template v-else>{{ __('It arrived. Time to paint!') }}</template>
+			</p>
+			<div class="mp-caja">
+				<div class="mp-resumen">
+					<div><span>{{ p.titulo }}</span><span>{{ p.subtotal_texto }}</span></div>
+					<div><span>{{ __('Shipping') }}</span><span>{{ p.envio_texto === 'Gratis' ? __('Included') : p.envio_texto }}</span></div>
+					<div class="mp-total"><span>{{ __('You paid') }}</span><span>{{ p.total_texto }}</span></div>
+				</div>
+				<div class="mp-dir"><b>{{ p.receptor }}</b><br />{{ p.direccion }}</div>
+				<div v-if="p.avisos.length">
+					<b class="mp-sub">{{ __('Courier updates') }}</b>
+					<ul class="mp-hist">
+						<li v-for="(a, i) in p.avisos" :key="i"><span>{{ fechaCorta(a.cuando) }}</span><span>{{ a.texto }}</span></li>
 					</ul>
-
-					<div class="mt-3 text-sm text-ink-gray-6">{{ __('Ships to') }}: {{ p.direccion }}</div>
-					<div class="mt-1 flex justify-between text-base">
-						<span class="text-ink-gray-7">{{ __('Total') }} ({{ __('shipping') }} {{ p.envio_texto }})</span>
-						<span class="font-semibold text-ink-gray-9">{{ p.total_texto }}</span>
-					</div>
-
-					<div v-if="p.guia" class="mt-3 flex flex-wrap items-center gap-2">
-						<span class="text-sm text-ink-gray-7">
-							{{ p.paqueteria }} · {{ __('Tracking') }} <b>{{ p.guia }}</b>
-						</span>
-						<a v-if="p.rastreo_url" :href="p.rastreo_url" target="_blank" rel="noopener">
-							<Button size="sm">{{ __('Track my package') }}</Button>
-						</a>
-					</div>
-				</article>
+				</div>
 			</div>
-		</div>
+		</article>
 	</div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { Badge, Breadcrumbs, Button, LoadingIndicator, createResource } from 'frappe-ui'
-import { useTituloMovil } from '@/utils/navegacionMovil'
-import { pedirCatalogo, tiendaAbierta, vaciarCarrito } from '@/utils/kits'
+import { LoadingIndicator, createResource, usePageMeta } from 'frappe-ui'
+import { fechaCorta, rangoDelPedido } from '@/utils/kits'
 
-const { titulo } = useTituloMovil()
 const route = useRoute()
-const pedidoDeLaUrl = computed(() => route.query.pedido || null)
-
-// Al volver de Stripe trae el id de su sesión: el servidor confirma el pago con
-// él si el aviso de Stripe todavía no llega.
 const pedidos = createResource({
 	url: 'taar_lms.kits.mis_pedidos',
-	makeParams: () => (route.query.session_id ? { session_id: route.query.session_id } : {}),
+	makeParams: () => ({ session_id: route.query.session_id || null }),
+	auto: true,
+	async onSuccess() {
+		if (!route.query.pedido) return
+		await nextTick()
+		document.getElementById(route.query.pedido)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+	},
 })
 const lista = computed(() => pedidos.data || [])
-
-const encontrado = computed(() => lista.value.find((p) => p.referencia === pedidoDeLaUrl.value))
-const recienPagado = computed(() => !!encontrado.value && encontrado.value.estado === 'Pagado')
-const esperandoPago = computed(() => !!pedidoDeLaUrl.value && !encontrado.value && intentos.value < 6)
-
-const intentos = ref(0)
-function cargar() {
-	pedidos.fetch().then(() => {
-		if (pedidoDeLaUrl.value && !encontrado.value && intentos.value < 6) {
-			intentos.value += 1
-			setTimeout(cargar, 3000)
-		}
-		// Pagado desde el carrito: el carrito ya se convirtió en pedido.
-		if (encontrado.value) vaciarCarrito()
-	})
-}
-
-onMounted(() => {
-	pedirCatalogo()
-	cargar()
-})
-
-const ETIQUETAS = {
-	Pagado: __('Paid'),
-	'Guía generada': __('Preparing'),
-	'Con el proveedor': __('Preparing'),
-	'En camino': __('On its way'),
-	Entregado: __('Delivered'),
-	Problema: __('We will contact you'),
-	Reembolsado: __('Refunded'),
-}
-function etiqueta(estado) {
-	return ETIQUETAS[estado] || estado
-}
-function tema(estado) {
-	if (estado === 'Entregado') return 'green'
-	if (estado === 'En camino') return 'blue'
-	if (estado === 'Problema' || estado === 'Reembolsado') return 'orange'
-	return 'gray'
-}
-function fecha(texto) {
-	if (!texto) return ''
-	const d = new Date(texto.replace(' ', 'T'))
-	return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
-}
+usePageMeta(() => ({ title: __('My orders') }))
 </script>
+
+<style scoped>
+.mp { max-width: 760px; margin: 0 auto; padding: 22px 20px 60px; color: #0f0f0f; font-size: 14px; }
+h1 { font-size: 24px; font-weight: 700; margin: 0 0 14px; }
+.mp-tabs { display: flex; gap: 18px; border-bottom: 1px solid #ededed; margin: 0 0 18px; }
+.mp-tabs > * { padding: 10px 0; font-size: 14px; color: #7c7c7c; border-bottom: 2px solid transparent; margin-bottom: -1px; text-decoration: none; }
+.mp-tabs .on { color: #0f0f0f; font-weight: 600; border-color: #0f0f0f; }
+.mp-espera { display: flex; justify-content: center; padding: 40px 0; }
+.mp-vacio { color: #525252; }
+.mp-pedido { border: 1px solid #ededed; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; background: #fff; scroll-margin-top: 16px; }
+.mp-pedido.resaltado { border-color: #c9c6f7; }
+.mp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.mp-top h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.mp-tag { display: inline-block; background: #f0edff; color: #4b3fc4; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+.mp-tag--ok { background: #e6f6ec; color: #1d7a45; }
+.mp-linea { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mp-linea div { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: #7c7c7c; }
+.mp-linea div::before { content: ''; height: 4px; border-radius: 4px; background: #e7e7e7; }
+.mp-linea div.on { color: #0f0f0f; font-weight: 500; }
+.mp-linea div.on::before { background: #807fec; }
+.mp-dato { margin: 0; font-size: 13px; color: #525252; }
+.mp-dato a { color: #4b3fc4; font-weight: 500; }
+.mp-caja { border-top: 1px solid #ededed; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.mp-resumen { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.mp-resumen div { display: flex; justify-content: space-between; gap: 10px; }
+.mp-total { font-weight: 700; font-size: 15px; padding-top: 6px; border-top: 1px solid #ededed; }
+.mp-dir { background: #fafafa; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #525252; }
+.mp-dir b { color: #0f0f0f; font-weight: 600; }
+.mp-sub { font-size: 13px; }
+.mp-hist { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+.mp-hist li { display: flex; gap: 10px; }
+.mp-hist li span:first-child { color: #7c7c7c; width: 110px; flex: none; }
+</style>

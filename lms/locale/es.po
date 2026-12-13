@@ -12071,4 +12071,324 @@ msgstr "Pueden compartir mi obra en las redes de TanArtistic"
 
 #: frontend/src/components/Assignment.vue
 msgid "Only with your first name."
-msgstr "Solo con tu nombre de pila."
+msgstr "Solo con tu nombre de pila."
+
+#: frontend/src/components/KitCompra.vue
+msgid "How to pay"
+msgstr "Cómo pagar"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Card"
+msgstr "Tarjeta"
+
+#: frontend/src/components/KitCompra.vue
+msgid "PayPal opens a window to finish; you come back here on your own."
+msgstr "PayPal abre una ventana para terminar y vuelves aquí solo."
+
+#: frontend/src/components/KitCompra.vue
+msgid "We take you to Mercado Pago to pay with your account and you come back here on your own."
+msgstr "Te llevamos a Mercado Pago para pagar con tu cuenta y vuelves aquí solo."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Opening Mercado Pago…"
+msgstr "Abriendo Mercado Pago…"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Continue with Mercado Pago"
+msgstr "Seguir con Mercado Pago"
+
+#: frontend/src/components/KitCompra.vue
+msgid "We could not open the payment. Try again in a moment."
+msgstr "No pudimos abrir el pago. Vuelve a intentarlo en un momento."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Online payment is paused right now. Write to us on WhatsApp."
+msgstr "El pago en línea está en pausa ahora mismo. Escríbenos por WhatsApp."
+
+#: frontend/src/components/KitCompra.vue
+msgid "This payment can no longer be opened."
+msgstr "Este pago ya no se puede abrir."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Something went wrong. Try again or use another method."
+msgstr "Algo salió mal. Vuelve a intentarlo o usa otro método."
+
+#: frontend/src/components/KitCompra.vue
+msgid "We could not open the card form."
+msgstr "No pudimos abrir el formulario de la tarjeta."
+
+#: frontend/src/components/KitCompra.vue
+msgid "PayPal could not complete the payment. Try again or use another method."
+msgstr "PayPal no pudo completar el pago. Vuelve a intentarlo o usa otro método."
+
+#: frontend/src/components/KitCompra.vue
+msgid "We could not load PayPal."
+msgstr "No pudimos cargar PayPal."
+
+#: frontend/src/components/KitCompra.vue
+msgid "We could not open Mercado Pago."
+msgstr "No pudimos abrir Mercado Pago."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Order the kit"
+msgstr "Pedir el kit"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Where do we send it?"
+msgstr "¿A dónde te lo mandamos?"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Pay for your kit"
+msgstr "Pagar tu kit"
+
+#: frontend/src/components/KitCompra.vue
+msgid "City and state"
+msgstr "Ciudad y estado"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Looking up your postal code…"
+msgstr "Buscando tu código postal…"
+
+#: frontend/src/components/KitCompra.vue
+msgid "With your postal code we fill in city, state and neighborhood."
+msgstr "Con tu código postal llenamos ciudad, estado y colonia."
+
+#: frontend/src/components/KitCompra.vue
+msgid "We couldn't find that postal code. Check it or type your city and state."
+msgstr "No encontramos ese código postal. Revísalo o escribe tu ciudad y estado."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Choose your neighborhood"
+msgstr "Elige tu colonia"
+
+#: frontend/src/components/KitCompra.vue
+msgid "My neighborhood isn't listed"
+msgstr "No aparece mi colonia"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Type your neighborhood"
+msgstr "Escribe tu colonia"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Street"
+msgstr "Calle"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Number"
+msgstr "Número"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Apt. or interior (optional)"
+msgstr "Interior (opcional)"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Green gate"
+msgstr "Portón verde"
+
+#: frontend/src/components/KitCompra.vue
+msgid "included"
+msgstr "incluido"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Arrives {0}"
+msgstr "Llega {0}"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Arrives in {0}"
+msgstr "Llega a {0}"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Included"
+msgstr "Incluido"
+
+#: frontend/src/components/KitCompra.vue
+msgid "The postal code must have 5 digits."
+msgstr "El código postal tiene que tener 5 números."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Choose your neighborhood."
+msgstr "Elige tu colonia."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Type your neighborhood."
+msgstr "Escribe tu colonia."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Type your city or municipality."
+msgstr "Escribe tu ciudad o municipio."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Choose your state."
+msgstr "Elige tu estado."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Type the street."
+msgstr "Escribe la calle."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Type the number (or S/N)."
+msgstr "Escribe el número (o S/N)."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Who receives it?"
+msgstr "¿Quién lo recibe?"
+
+#: frontend/src/components/KitCompra.vue
+msgid "It must have 10 digits: the courier calls if they cannot find the house."
+msgstr "Tiene que tener 10 números: la paquetería llama si no encuentra la casa."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Something went wrong. Try again."
+msgstr "Algo salió mal. Vuelve a intentarlo."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Your materials kit"
+msgstr "Tu kit de materiales"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Arrives {0}. We will write to you when it ships."
+msgstr "Llega {0}. Te escribimos cuando salga."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Shipped with {0}, tracking number {1}."
+msgstr "Va con {0}, guía {1}."
+
+#: frontend/src/components/KitCompra.vue
+msgid "the courier"
+msgstr "la paquetería"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Track"
+msgstr "Rastrear"
+
+#: frontend/src/components/KitCompra.vue
+msgid "It arrived. Time to paint!"
+msgstr "Ya llegó. ¡A pintar!"
+
+#: frontend/src/components/KitCompra.vue
+msgid "See my order"
+msgstr "Ver mi pedido"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Get it ready-made"
+msgstr "Pídelo armado"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Everything on this list, in a box delivered to your home."
+msgstr "Todo lo de esta lista, en una caja que llega a tu casa."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Shipping included anywhere in Mexico"
+msgstr "Envío incluido a todo México"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Plus shipping: {0}"
+msgstr "Más envío: {0}"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Order my kit"
+msgstr "Pedir mi kit"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Out of stock for now."
+msgstr "Agotado por ahora."
+
+#: frontend/src/components/KitCompra.vue
+msgid "You can order it very soon."
+msgstr "Muy pronto podrás pedirlo."
+
+#: frontend/src/components/KitCompra.vue
+msgid "Hide"
+msgstr "Ocultar"
+
+#: frontend/src/components/KitCompra.vue
+msgid "What's inside"
+msgstr "Qué trae"
+
+#: frontend/src/components/KitCompra.vue
+msgid "pieces"
+msgstr "piezas"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Products"
+msgstr "Productos"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Plus shipping"
+msgstr "Más envío"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Gift Card"
+msgstr "Gift Card"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Give the whole school as a gift"
+msgstr "Regala toda la escuela"
+
+#: frontend/src/components/KitCompra.vue
+msgid "All courses and monthly projects. The person receives a code and activates it whenever they want."
+msgstr "Todos los cursos y los proyectos del mes. Recibe un código y lo activa cuando quiera."
+
+#: frontend/src/components/KitCompra.vue
+msgid "{0} months"
+msgstr "{0} meses"
+
+#: frontend/src/components/KitCompra.vue
+msgid "You have no orders yet. Your course kit is in the «Materials list» lesson, or in Products."
+msgstr "Todavía no tienes pedidos. El kit de tu curso está en la lección «Lista de materiales» o en Productos."
+
+#: frontend/src/components/KitCompra.vue
+msgid "You paid"
+msgstr "Pagaste"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Courier updates"
+msgstr "Avisos de la paquetería"
+
+#: frontend/src/components/KitCompra.vue
+msgid "between {0} and {1}"
+msgstr "entre el {0} y el {1}"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Store"
+msgstr "Tienda"
+
+#: frontend/src/components/KitCompra.vue
+msgid "My orders"
+msgstr "Mis pedidos"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Materials kit"
+msgstr "Kit de materiales"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Your order"
+msgstr "Tu pedido"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Change"
+msgstr "Cambiar"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Shipping"
+msgstr "Envío"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Total"
+msgstr "Total"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Close"
+msgstr "Cerrar"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Continue to payment"
+msgstr "Continuar al pago"
+
+#: frontend/src/components/KitCompra.vue
+msgid "One moment…"
+msgstr "Un momento…"
+
+#: frontend/src/components/KitCompra.vue
+msgid "Change address"
+msgstr "Cambiar"
