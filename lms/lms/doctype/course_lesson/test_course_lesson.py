@@ -1,11 +1,37 @@
 # Copyright (c) 2021, FOSS United and Contributors
 # See license.txt
 
+import json
 import unittest
 
 import frappe
 
 from lms.lms.test_helpers import BaseTestUtils
+
+
+class TestSanitizeEditorjs(unittest.TestCase):
+	def _texto(self, texto):
+		from lms.lms.utils import sanitize_editorjs
+
+		crudo = json.dumps({"blocks": [{"type": "paragraph", "data": {"text": texto}}]})
+		salida = sanitize_editorjs(crudo)
+		# Sin < ni >, Frappe no vuelve a sanear el campo como si fuera HTML.
+		self.assertNotIn("<", salida)
+		self.assertNotIn(">", salida)
+		return json.loads(salida)["blocks"][0]["data"]["text"]
+
+	def test_conserva_los_enlaces(self):
+		texto = self._texto('Ver <a href="https://example.com/a?b=1">la esfera</a>')
+		self.assertIn('href="https://example.com/a?b=1"', texto)
+		self.assertIn(">la esfera</a>", texto)
+
+	def test_quita_lo_peligroso(self):
+		texto = self._texto('hola <script>alert(1)</script><a href="javascript:alert(1)">x</a>')
+		self.assertNotIn("<script", texto)
+		self.assertNotIn("javascript:", texto)
+
+	def test_el_texto_sin_html_no_cambia(self):
+		self.assertEqual(self._texto("Así debe quedar 👇🏼"), "Así debe quedar 👇🏼")
 
 
 class TestApplyEnforcementFlags(unittest.TestCase):

@@ -288,7 +288,7 @@
 						</div>
 						<div
 							v-else-if="lesson.data.instructor_notes"
-							class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+							class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
 						>
 							<LessonContent :content="lesson.data.instructor_notes" />
 						</div>
@@ -301,7 +301,7 @@
 						</div>
 						<div
 							v-else
-							class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+							class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
 						>
 							<LessonContent
 								v-if="lesson.data?.body"
@@ -317,7 +317,7 @@
 							lesson.data &&
 							(allowDiscussions || tabs.length > 1)
 						"
-						class="mt-10 pb-5 pt-5 sm:pb-20 border-t px-5"
+						class="taar-enlaces-fuera mt-10 pb-5 pt-5 sm:pb-20 border-t px-5"
 						ref="discussionsContainer"
 					>
 						<TabButtons
@@ -440,6 +440,7 @@ import UserAvatar from '@/components/UserAvatar.vue'
 import Notes from '@/components/Notes/Notes.vue'
 import InlineLessonMenu from '@/components/Notes/InlineLessonMenu.vue'
 import { getLmsRoute } from '@/utils/basePath'
+import { abrirEnlacesDeFuera } from '@/utils/enlacesFuera'
 import { useScreenSize } from '@/utils/composables'
 
 const { isMobile } = useScreenSize()
@@ -529,6 +530,7 @@ const isCourseAdmin = () =>
 
 onMounted(() => {
 	startTimer()
+	document.addEventListener('click', abrirEnlacesDeFuera)
 	marcarPrimeraLeccion()
 	// Keep the app sidebar open for admins/instructors so they can navigate
 	// while reviewing; only collapse it for students to maximise reading space.
@@ -576,6 +578,7 @@ const attachFullscreenEvent = () => {
 }
 
 onBeforeUnmount(() => {
+	document.removeEventListener('click', abrirEnlacesDeFuera)
 	document.removeEventListener('fullscreenchange', attachFullscreenEvent)
 	if (!props.embedded && collapsedByLesson)
 		sidebarStore.isSidebarCollapsed = false

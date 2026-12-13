@@ -19,47 +19,66 @@
 				:placeholder="__('Status')"
 			/>
 		</div>
-		<ListView
-			v-if="submissions.loading || submissions.data?.length"
-			:columns="submissionColumns"
-			:rows="submissions.data"
-			rowKey="name"
-		>
-			<ListHeader
-				class="mb-2 grid items-center gap-x-4 rounded bg-surface-gray-2 p-2"
-			>
-				<ListHeaderItem :item="item" v-for="item in submissionColumns" />
-			</ListHeader>
-			<ListRows>
-				<router-link
-					v-for="row in submissions.data"
-					:to="{
-						name: 'AssignmentSubmission',
-						params: {
-							assignmentID: row.assignment,
-							submissionName: row.name,
-						},
-					}"
-				>
-					<ListRow :row="row">
-						<template #default="{ column, item }">
-							<ListRowItem :item="row[column.key]" :align="column.align">
-								<div v-if="column.key == 'status'">
-									<Badge :theme="getStatusTheme(row[column.key])">
-										{{ row[column.key] }}
-									</Badge>
-								</div>
-								<div v-else>
-									{{ row[column.key] }}
-								</div>
-							</ListRowItem>
-						</template>
-					</ListRow>
-				</router-link>
-			</ListRows>
-		</ListView>
+		<!-- Galería y no tabla: lo que el equipo quiere ver es la obra. Las
+		     entregas se aprueban solas; desde aquí se entra a cada una para
+		     dejar un comentario o cambiar la calificación. -->
 		<div
-			v-else
+			v-if="submissions.data?.length"
+			class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+		>
+			<router-link
+				v-for="row in submissions.data"
+				:key="row.name"
+				:to="{
+					name: 'AssignmentSubmission',
+					params: {
+						assignmentID: row.assignment,
+						submissionName: row.name,
+					},
+				}"
+				class="group border rounded-lg overflow-hidden bg-surface-base hover:shadow-md transition-shadow"
+			>
+				<div class="aspect-square bg-surface-gray-2">
+					<img
+						v-if="esImagen(row.assignment_attachment)"
+						:src="row.assignment_attachment"
+						loading="lazy"
+						class="size-full object-cover"
+						:alt="row.member_name"
+					/>
+					<div
+						v-else
+						class="size-full flex items-center justify-center text-ink-gray-4"
+					>
+						<span class="lucide-file-text size-10" />
+					</div>
+				</div>
+				<div class="p-3 space-y-1">
+					<div class="flex items-center justify-between gap-2">
+						<div class="font-medium text-ink-gray-9 truncate">
+							{{ row.member_name }}
+						</div>
+						<Badge :theme="getStatusTheme(row.status)" size="sm">
+							{{ __(row.status) }}
+						</Badge>
+					</div>
+					<div class="text-sm text-ink-gray-6 truncate">
+						{{ row.assignment_title }}
+					</div>
+					<div class="text-xs text-ink-gray-5">{{ row.creation }}</div>
+				</div>
+			</router-link>
+		</div>
+		<div
+			v-if="submissions.hasNextPage && submissions.data?.length"
+			class="flex justify-center mt-5"
+		>
+			<Button @click="submissions.next()" :loading="submissions.loading">
+				{{ __('Load More') }}
+			</Button>
+		</div>
+		<div
+			v-if="!submissions.loading && !submissions.data?.length"
 			class="text-center p-5 text-ink-gray-5 mt-52 w-3/4 md:w-1/2 mx-auto space-y-2"
 		>
 			<span class="lucide-pencil size-8 mx-auto text-ink-gray-4" />
@@ -76,14 +95,9 @@
 import {
 	Badge,
 	Breadcrumbs,
+	Button,
 	createListResource,
 	FormControl,
-	ListView,
-	ListHeader,
-	ListHeaderItem,
-	ListRows,
-	ListRow,
-	ListRowItem,
 	usePageMeta,
 } from 'frappe-ui'
 import { computed, inject, onMounted, ref, watch } from 'vue'
@@ -133,7 +147,9 @@ const submissions = createListResource({
 		'member_name',
 		'creation',
 		'status',
+		'assignment_attachment',
 	],
+	pageLength: 40,
 	orderBy: 'creation desc',
 	transform(data) {
 		return data.map((row) => {
@@ -163,32 +179,8 @@ const reloadSubmissions = () => {
 	submissions.reload()
 }
 
-const submissionColumns = computed(() => {
-	return [
-		{
-			label: 'Member',
-			key: 'member_name',
-			width: 1,
-		},
-		{
-			label: 'Assignment',
-			key: 'assignment_title',
-			width: 2,
-		},
-		{
-			label: 'Submitted',
-			key: 'creation',
-			width: 1,
-			align: 'left',
-		},
-		{
-			label: 'Status',
-			key: 'status',
-			width: 1,
-			align: 'center',
-		},
-	]
-})
+const esImagen = (url) =>
+	/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(url || '')
 
 const statusOptions = computed(() => {
 	return [
@@ -212,7 +204,7 @@ const getStatusTheme = (status) => {
 const breadcrumbs = computed(() => {
 	return [
 		{
-			label: 'Assignment Submissions',
+			label: __('Assignment Submissions'),
 		},
 	]
 })

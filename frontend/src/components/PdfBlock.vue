@@ -1,8 +1,9 @@
 <template>
 	<div class="mb-4">
+		<!-- Solo la descarga, sin visor incrustado, también en computadora: el
+		     recuadro se come la lección y lo que se quiere es tener el archivo. -->
 		<div
 			class="flex items-center gap-3 rounded-lg border border-outline-gray-2 bg-surface-base p-3"
-			:class="mostrarVisor ? 'rounded-b-none border-b-0' : ''"
 		>
 			<span
 				class="grid size-10 shrink-0 place-items-center rounded-md bg-surface-gray-2"
@@ -30,23 +31,12 @@
 		<p v-if="fallo" class="mt-2 text-p-sm text-ink-red-6">
 			{{ __('The file could not be downloaded. Please try again.') }}
 		</p>
-
-		<!-- El visor incrustado solo donde se puede usar de verdad. En un móvil
-		     el navegador mete su propio lector dentro del marco y queda un
-		     recuadro que no se deja ampliar ni desplazar; ahí vale más el botón
-		     de arriba, que entrega el archivo sin sacar a nadie de la lección. -->
-		<iframe
-			v-if="mostrarVisor"
-			:src="url"
-			type="application/pdf"
-			class="h-[700px] w-full rounded-b-lg border border-outline-gray-2"
-		/>
 	</div>
 </template>
 
 <script setup>
 import { Button } from 'frappe-ui'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { entregarArchivo, traerArchivo } from '@/utils/descargar'
 
 const props = defineProps({
@@ -87,26 +77,4 @@ const descargar = async () => {
 		descargando.value = false
 	}
 }
-
-// Se mira el ancho a mano y no con el composable de la aplicación porque este
-// bloque lo monta el editor con su propia instancia de Vue, fuera del árbol
-// principal.
-const anchoSuficiente = ref(false)
-let consulta
-
-const apuntar = (evento) => {
-	anchoSuficiente.value = evento.matches
-}
-
-onMounted(() => {
-	consulta = window.matchMedia('(min-width: 768px)')
-	anchoSuficiente.value = consulta.matches
-	consulta.addEventListener('change', apuntar)
-})
-
-onBeforeUnmount(() => {
-	consulta?.removeEventListener('change', apuntar)
-})
-
-const mostrarVisor = computed(() => anchoSuficiente.value)
 </script>
