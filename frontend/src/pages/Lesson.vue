@@ -292,6 +292,8 @@
 						>
 							<LessonContent :content="lesson.data.instructor_notes" />
 						</div>
+						<!-- El kit de materiales, solo en la lección de materiales del curso (taar_lms.kits). -->
+						<KitLeccion v-if="lesson.data.name" :leccion="lesson.data.name" />
 						<div
 							v-if="lesson.data.content"
 							@mouseup="toggleInlineMenu"
@@ -425,6 +427,7 @@ import {
 	shouldAttachVideoFallback,
 } from '@/utils/lessonProgress'
 import BotonLeccionCompleta from '@/components/BotonLeccionCompleta.vue'
+import KitLeccion from '@/components/KitLeccion.vue'
 import EditorJS from '@editorjs/editorjs'
 import LessonContent from '@/components/LessonContent.vue'
 import CourseInstructors from '@/components/CourseInstructors.vue'
