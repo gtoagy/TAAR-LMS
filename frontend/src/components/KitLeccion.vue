@@ -38,7 +38,13 @@
 			<p>{{ __('Everything on this list, in a box delivered to your home.') }}</p>
 			<div class="kl-precio">
 				<b>{{ pesos(kit.desde) }}</b>
-				<span>{{ datos.data.envio_incluido ? __('Shipping included anywhere in Mexico') : __('Plus shipping: {0}').format(datos.data.envio_texto) }}</span>
+				<span>{{
+					datos.data.envio_incluido
+						? __('Shipping included anywhere in Mexico')
+						: datos.data.envio_texto
+							? __('Plus shipping: {0}').format(datos.data.envio_texto)
+							: __('Plus shipping, according to your postal code')
+				}}</span>
 			</div>
 		</div>
 		<div class="kl-acciones">

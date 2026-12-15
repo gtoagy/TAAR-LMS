@@ -124,7 +124,7 @@
 
 				<div v-if="paso === 1" class="kc-pie">
 					<div class="kc-llega">
-						<span>{{ __('Shipping') }}: {{ envioIncluido ? __('included') : envioPreview }}</span>
+						<span>{{ __('Shipping') }}: {{ envioPie }}</span>
 						<b>{{ __('Arrives {0}').format(llegaTexto) }}</b>
 					</div>
 					<button type="button" class="kc-boton" :disabled="f.cp.length !== 5 || enviando" @click="continuar">
@@ -175,6 +175,32 @@ const envioTexto = computed(() => {
 	return pesos(o.precio)
 })
 const total = computed(() => cotizacion.value?.envio?.[0]?.total ?? cotizacion.value?.subtotal ?? 0)
+// El pie del paso 1: el precio real en cuanto hay cotización para ese CP; antes,
+// la tarifa fija si es la que se cobra, o «según tu código postal».
+const cotizando = ref(false)
+const cotizadoCp = ref('')
+const envioPie = computed(() => {
+	if (props.envioIncluido) return __('included')
+	if (cotizacion.value && cotizadoCp.value === f.cp) return envioTexto.value
+	if (cotizando.value) return __('calculating…')
+	return props.envioPreview || __('according to your postal code')
+})
+
+async function cotizar() {
+	const cp = f.cp
+	cotizando.value = true
+	try {
+		const r = await call('taar_lms.kits.cotizar', { articulos: [], cp, curso: props.curso })
+		// Si cambió el CP mientras llegaba la respuesta, esta ya no sirve.
+		if (cp === f.cp) {
+			cotizacion.value = r
+			cotizadoCp.value = cp
+		}
+		return r
+	} finally {
+		cotizando.value = false
+	}
+}
 const volver = computed(() => window.location.pathname)
 const lineaDireccion = computed(() => {
 	const interior = f.interior ? ` int. ${f.interior}` : ''
@@ -206,6 +232,9 @@ async function cambiaCp() {
 	} finally {
 		buscando.value = false
 	}
+	// El precio del envío a ese CP, para enseñarlo antes de pagar. Si falla, el
+	// error sale al continuar, que vuelve a cotizar.
+	if (!props.envioIncluido) cotizar().catch(() => {})
 }
 
 function validar() {
@@ -231,7 +260,7 @@ async function continuar() {
 	if (!validar()) return
 	enviando.value = true
 	try {
-		cotizacion.value = await call('taar_lms.kits.cotizar', { articulos: [], cp: f.cp, curso: props.curso })
+		if (!cotizacion.value || cotizadoCp.value !== f.cp) await cotizar()
 		const opcion = cotizacion.value.envio?.[0]
 		pedido.value = await call('taar_lms.kits.preparar', {
 			articulos: [],

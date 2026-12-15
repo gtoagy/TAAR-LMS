@@ -12285,6 +12285,18 @@ msgstr "Envío incluido a todo México"
 msgid "Plus shipping: {0}"
 msgstr "Más envío: {0}"
 
+#: frontend/src/components/KitLeccion.vue
+msgid "Plus shipping, according to your postal code"
+msgstr "Más envío según tu código postal"
+
+#: frontend/src/components/KitCompra.vue
+msgid "according to your postal code"
+msgstr "según tu código postal"
+
+#: frontend/src/components/KitCompra.vue
+msgid "calculating…"
+msgstr "calculando…"
+
 #: frontend/src/components/KitCompra.vue
 msgid "Order my kit"
 msgstr "Pedir mi kit"
