@@ -105,14 +105,15 @@
 								{{ avance }}
 							</p>
 						</div>
-						<router-link
+						<button
 							v-if="p.materiales"
-							:to="rutaDeLeccion(p.curso, p.materiales)"
+							type="button"
 							class="taar-foco flex w-[4.9rem] shrink-0 flex-col items-center justify-center gap-1 border-s border-[var(--taar-linea)] text-[0.75rem] font-semibold text-ink-gray-9"
+							@click="mostrarMateriales = true"
 						>
 							<Package class="size-6" :stroke-width="1.7" aria-hidden="true" />
 							{{ __('Materials') }}
-						</router-link>
+						</button>
 					</div>
 
 					<!-- La sesión en vivo vive aquí y no en el menú. Sin fecha no hay
@@ -173,25 +174,30 @@
 			<Camino class="mt-2.5 lg:mt-0" :proyecto="p" :tapado="fijo ? alto : 0" />
 		</div>
 
+		<!-- La misma hoja de las lecciones: ver la lista no saca del camino. -->
+		<Hoja
+			v-if="p?.inscrito && p.materiales"
+			v-model="mostrarMateriales"
+			:titulo="__('Materials')"
+		>
+			<Materiales :curso="p.curso" :numero="p.materiales" />
+		</Hoja>
+
 		<ProgramarSesionModal v-if="programando" v-model="programando" />
 	</div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { LoadingIndicator, usePageMeta } from 'frappe-ui'
 import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { ChevronRight, Package, Plus, Video } from 'lucide-vue-next'
 import { sessionStore } from '@/stores/session'
 import Camino from '@/components/Estudio/Camino.vue'
+import Hoja from '@/components/Estudio/Hoja.vue'
 import Polaroid from '@/components/Estudio/Polaroid.vue'
 import ProgramarSesionModal from '@/components/ProgramarSesionModal.vue'
-import {
-	membresia,
-	mesDe,
-	proyectoDelMes,
-	rutaDeLeccion,
-} from '@/utils/estudio'
+import { membresia, mesDe, proyectoDelMes } from '@/utils/estudio'
 import { pasoActual } from '@/utils/caminoDelProyecto'
 import {
 	entraAlEnVivo,
@@ -204,6 +210,12 @@ import {
 
 const { brand, isLoggedIn } = sessionStore()
 const programando = ref(false)
+
+// Trae el editor de las lecciones, que pesa: se carga hasta que la abren.
+const Materiales = defineAsyncComponent(
+	() => import('@/components/Estudio/Materiales.vue'),
+)
+const mostrarMateriales = ref(false)
 
 // En la computadora va en su propia columna. Con el celular acostado no se fija:
 // se comería media pantalla.
