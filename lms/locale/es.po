@@ -12114,3 +12114,51 @@ msgstr "Ver todos"
 
 msgid "Begin"
 msgstr "Empezar"
+
+msgid "Steps"
+msgstr "Pasos"
+
+msgid "You are here"
+msgstr "Vas aquí"
+
+msgid "We could not load the materials."
+msgstr "No pudimos cargar los materiales."
+
+msgid "Step {0} done!"
+msgstr "¡Paso {0} listo!"
+
+msgid "You painted it all!"
+msgstr "¡Ya pintaste todo!"
+
+msgid "You have filled {0} of {1} spots"
+msgstr "Ya llenaste {0} de {1} manchas"
+
+msgid "That is all for today"
+msgstr "Por hoy terminé"
+
+msgid "Mark as Incomplete"
+msgstr "Marcar como pendiente"
+
+msgid "Lesson {0} of {1}"
+msgstr "Lección {0} de {1}"
+
+msgid "Next lesson"
+msgstr "Siguiente lección"
+
+msgid "I finished this step"
+msgstr "Terminé este paso"
+
+msgid "I finished this lesson"
+msgstr "Terminé esta lección"
+
+msgid "This lesson could not be marked as complete."
+msgstr "No pudimos guardar tu avance. Intenta de nuevo."
+
+msgid "Answer the quiz in this lesson to complete it."
+msgstr "Contesta el cuestionario de esta lección para terminarla."
+
+msgid "Submit the assignment in this lesson to complete it."
+msgstr "Entrega la tarea de esta lección para terminarla."
+
+msgid "Download PDF"
+msgstr "Descargar PDF"

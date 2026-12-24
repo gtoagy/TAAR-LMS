@@ -208,3 +208,106 @@ html {
 	background: #fffa75;
 	color: #07181f;
 }
+
+/* ── Lo que se lee: el texto de una lección y la lista de materiales ──── */
+.taar-lectura .ce-block {
+	margin-block: 0.5rem;
+}
+.taar-lectura .ce-paragraph {
+	padding: 0;
+	color: var(--ink-gray-9);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.taar-lectura .ce-header {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1.1;
+	color: var(--ink-gray-9);
+}
+.taar-lectura .cdx-block:is(.embed-tool, .cdx-simple-image) img,
+.taar-lectura .ce-block img {
+	margin: 0;
+	width: auto;
+	max-width: 100%;
+	max-height: 34rem;
+	border: 0;
+	border-radius: 0.875rem;
+}
+.taar-lectura .codex-editor__redactor {
+	padding-bottom: 0 !important;
+}
+
+.taar-lectura .ce-block[hidden] + .ce-block .ce-header {
+	margin-top: 0;
+}
+
+/* Materiales: cada cosa con su mancha. */
+.taar-materiales .cdx-nested-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.taar-materiales .cdx-nested-list__item {
+	display: flex;
+	min-height: 3rem;
+	align-items: center;
+	gap: 0.875rem;
+	margin: 0;
+	padding: 0.625rem 0;
+	border-bottom: 1px solid var(--taar-linea);
+	font-size: 1.0625rem;
+	line-height: 1.35;
+}
+.taar-materiales .cdx-nested-list__item::before,
+.taar-indicacion::before {
+	content: '' !important;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: var(--mancha) center / contain no-repeat;
+	mask: var(--mancha) center / contain no-repeat;
+}
+.taar-materiales .cdx-nested-list__item::before {
+	--mancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4c10-1 19 6 19 18 1 12-8 21-20 20C11 43 4 34 5 23 5 12 13 5 24 4z'/%3E%3C/svg%3E");
+	position: static;
+	width: 1rem;
+	height: 1rem;
+	background: var(--taar-acento);
+}
+
+/* Las indicaciones de un paso: al tocarlas se pintan (utils/indicaciones.js). */
+.cdx-nested-list:has(> .taar-indicacion) {
+	margin: 0.25rem 0;
+	padding: 0;
+	list-style: none;
+}
+.taar-indicacion {
+	display: flex !important;
+	min-height: 3.75rem;
+	align-items: center;
+	gap: 1rem;
+	margin: 0 !important;
+	padding: 0.5rem 0 !important;
+	border-radius: 0.875rem;
+	cursor: pointer;
+	color: var(--ink-gray-9);
+	font-size: 1.0625rem;
+	line-height: 1.4;
+	-webkit-tap-highlight-color: transparent;
+}
+.taar-indicacion::before {
+	--mancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M22 5c12-3 22 7 21 18-1 13-9 20-19 20C12 44 3 36 5 24 6 14 12 7 22 5z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+	position: static !important;
+	width: 2.75rem;
+	height: 2.75rem;
+}
+.taar-indicacion[aria-checked='true']::before {
+	-webkit-mask: none;
+	mask: none;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M22 5c12-3 22 7 21 18-1 13-9 20-19 20C12 44 3 36 5 24 6 14 12 7 22 5z' fill='%23f4b79a'/%3E%3Cpath d='M16 25l6 6 11-13' stroke='%2307181f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}

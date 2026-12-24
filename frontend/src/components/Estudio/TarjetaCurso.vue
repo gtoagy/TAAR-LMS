@@ -43,7 +43,8 @@
 			</template>
 			<span
 				v-else-if="curso.inscrito || (suya && !curso.solo_anual)"
-				class="text-[0.875rem] text-ink-gray-6">
+				class="text-[0.875rem] text-ink-gray-6"
+			>
 				{{ __('Begin') }}
 			</span>
 			<span v-else class="text-[0.875rem] font-bold text-[var(--taar-acento)]">

@@ -37,12 +37,12 @@ const setupPlyrForVideo = (video, players) => {
 		video.setAttribute('data-plyr-embed-id', videoID)
 	}
 
-	// No 'play-large' (the big centre overlay): it duplicates the control-bar
-	// play/pause — the overlay persists while paused and the bar shows on hover,
-	// which reads as two pause buttons. The video stays click-to-play.
+	// 'play-large' (the big centre button) only shows before the first play
+	// (Lesson.vue): while paused it would duplicate the control-bar button.
 	// Sin botones de saltar 10 s: en el celular está el doble toque
 	// (utils/dobleToque.js) y en la computadora las flechas del teclado.
 	let controls = [
+		'play-large',
 		'play',
 		'progress',
 		'current-time',

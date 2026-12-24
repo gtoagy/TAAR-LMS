@@ -2,31 +2,24 @@
 	<div class="mb-4">
 		<!-- Solo la descarga, sin visor incrustado, también en computadora: el
 		     recuadro se come la lección y lo que se quiere es tener el archivo. -->
-		<div
-			class="flex items-center gap-3 rounded-lg border border-outline-gray-2 bg-surface-base p-3"
+		<button
+			type="button"
+			class="taar-foco taar-tarjeta flex min-h-16 w-full items-center gap-3.5 px-4 py-2.5 text-start"
+			:aria-busy="descargando"
+			@click="descargar"
 		>
-			<span
-				class="grid size-10 shrink-0 place-items-center rounded-md bg-surface-gray-2"
-			>
-				<span class="lucide-file-text size-5 text-ink-gray-7" />
+			<span class="lucide-file-text size-[1.375rem] shrink-0 text-[var(--taar-acento)]" />
+			<span class="min-w-0 flex-1">
+				<strong class="line-clamp-2 break-words text-[1rem] font-bold leading-tight text-ink-gray-9">
+					{{ titulo }}
+				</strong>
+				<span class="text-[0.875rem] text-ink-gray-6">
+					{{ archivoListo ? __('Save file') : __('Download PDF') }}
+				</span>
 			</span>
-			<div class="min-w-0 flex-1">
-				<div class="truncate text-p-base font-medium text-ink-gray-9">
-					{{ nombre }}
-				</div>
-				<div class="text-p-sm text-ink-gray-5">PDF</div>
-			</div>
-			<Button
-				variant="solid"
-				:label="archivoListo ? __('Save file') : __('Download')"
-				:loading="descargando"
-				@click="descargar"
-			>
-				<template #prefix>
-					<span class="lucide-download size-4" />
-				</template>
-			</Button>
-		</div>
+			<LoadingIndicator v-if="descargando" class="size-5 shrink-0 text-ink-gray-6" />
+			<span v-else class="lucide-download size-5 shrink-0 text-ink-gray-6" />
+		</button>
 
 		<p v-if="fallo" class="mt-2 text-p-sm text-ink-red-6">
 			{{ __('The file could not be downloaded. Please try again.') }}
@@ -35,7 +28,7 @@
 </template>
 
 <script setup>
-import { Button } from 'frappe-ui'
+import { LoadingIndicator } from 'frappe-ui'
 import { computed, ref, shallowRef } from 'vue'
 import { entregarArchivo, traerArchivo } from '@/utils/descargar'
 
@@ -52,6 +45,16 @@ const nombre = computed(() => {
 	const trozo = decodeURIComponent(props.file).split('/').pop() || 'archivo.pdf'
 	return trozo.split('?')[0]
 })
+
+/** «02_Workbook_Mascotas.pdf» se lee «Workbook Mascotas». */
+const titulo = computed(
+	() =>
+		nombre.value
+			.replace(/\.pdf$/i, '')
+			.replace(/^\d+[_\s.-]+/, '')
+			.replace(/_+/g, ' ')
+			.trim() || nombre.value
+)
 
 const descargando = ref(false)
 const fallo = ref(false)

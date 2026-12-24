@@ -1,54 +1,83 @@
 <template>
-	<div v-if="lesson.data" class="">
+	<div v-if="lesson.data" class="flex flex-1 flex-col">
 		<header
 			v-if="!embedded"
-			class="sticky top-0 z-10 flex items-center justify-between border-b bg-surface-base px-3 py-2.5 sm:px-5"
+			class="sticky top-0 z-10 flex h-16 items-center justify-between gap-2 bg-surface-base px-5 sm:px-10 md:static md:h-auto md:pb-4 md:pt-8"
 		>
-			<!-- Una flecha en vez del rastro "Cursos / Curso / Lección": en el
-			     móvil no cabía y se partía por la mitad, y en cualquier tamaño
-			     dice lo mismo con menos ruido. Sube a la ficha del curso, que es
-			     el escalón de arriba, y enseña el nombre del curso, que es lo
-			     único que se perdía al quitar el rastro. -->
+			<!-- Sube a la pantalla de la que se viene: Proyecto o la ficha del curso. -->
 			<router-link
-				:to="{ name: 'CourseDetail', params: { courseName: courseName } }"
-				class="flex min-w-0 items-center gap-2 hover:opacity-70"
+				:to="volver"
+				class="taar-foco flex min-h-11 min-w-0 items-center gap-2.5 rounded-full text-[0.9375rem] font-semibold text-ink-gray-9"
 			>
-				<span
-					class="lucide-arrow-left size-5 shrink-0 text-ink-gray-7 rtl:rotate-180"
-				/>
-				<span class="truncate text-p-base font-medium text-ink-gray-9">
-					{{ lesson.data.course_title }}
+				<span class="taar-redondo">
+					<ArrowLeft class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</span>
+				<span class="truncate md:hidden">{{
+					donde || lesson.data.course_title
+				}}</span>
+				<span class="hidden truncate md:inline">{{
+					lesson.data.course_title
+				}}</span>
 			</router-link>
-			<div class="flex items-center gap-x-2">
-				<Tooltip v-if="canGoZen() && isAdmin" :text="__('Zen Mode')">
+			<div class="flex shrink-0 items-center gap-2">
+				<Tooltip v-if="canGoZen()" :text="__('Zen Mode')">
 					<Button @click="goFullScreen()">
 						<template #icon>
 							<span class="lucide-focus size-4" />
 						</template>
 					</Button>
 				</Tooltip>
-				<CertificationLinks :courseName="courseName" />
+				<router-link
+					v-if="isAdmin"
+					:to="{
+						name: 'CourseDetail',
+						params: { courseName: courseName },
+						hash: '#course editor',
+						query: {
+							editLesson: `${chapterNumber}-${lessonNumber}`,
+							lessonMode: 'edit',
+						},
+					}"
+				>
+					<Button :label="__('Edit')">
+						<template #icon>
+							<span class="lucide-pencil size-4" />
+						</template>
+					</Button>
+				</router-link>
+				<CertificationLinks
+					:class="{ 'hidden md:block': conMateriales }"
+					:courseName="courseName"
+				/>
+				<button
+					v-if="conMateriales"
+					type="button"
+					class="taar-foco flex h-11 items-center gap-2 rounded-full bg-[var(--taar-primary)] pe-3.5 ps-3 text-[0.9375rem] font-bold text-white md:hidden"
+					@click="mostrarMateriales = true"
+				>
+					<Package class="size-5" :stroke-width="1.7" aria-hidden="true" />
+					{{ __('Materials') }}
+				</button>
 				<!-- El temario, a un toque. En pantalla ancha vive en su columna. -->
-				<Button
-					class="md:hidden"
-					:label="__('Course content')"
+				<button
+					v-else-if="!proyecto"
+					type="button"
+					class="taar-foco taar-redondo md:hidden"
+					:aria-label="__('Course content')"
 					@click="mostrarTemario = true"
 				>
-					<template #icon>
-						<span class="lucide-list size-4 text-ink-gray-7" />
-					</template>
-				</Button>
+					<List class="size-5" :stroke-width="1.7" aria-hidden="true" />
+				</button>
 			</div>
 		</header>
 		<div
 			:class="
 				embedded
-					? 'grid grid-cols-1 h-full'
-					: 'grid grid-cols-1 md:grid-cols-[70%,30%] md:h-[94vh]'
+					? 'grid h-full grid-cols-1'
+					: 'grid flex-1 grid-cols-1 content-start md:grid-cols-[minmax(0,1fr)_15.5rem] md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]'
 			"
 		>
-			<div v-if="lesson.data.no_preview" class="border-e">
+			<div v-if="lesson.data.no_preview">
 				<div class="shadow rounded-md w-3/4 mt-10 mx-auto text-center p-4">
 					<div class="flex items-center justify-center mt-4 gap-x-2">
 						<span class="lucide-lock-keyhole size-4 text-ink-gray-5" />
@@ -95,222 +124,129 @@
 			<div
 				v-else
 				ref="lessonContainer"
-				class="bg-surface-base"
-				:class="{
-					'overflow-y-auto': zenModeEnabled,
-				}"
+				class="min-w-0 bg-surface-base"
+				:class="{ 'overflow-y-auto': zenModeEnabled }"
 			>
 				<div
-					class="border-e pt-5 pb-10 h-full"
+					class="taar-leccion taar-lectura"
 					:class="{
-						'w-full md:w-3/5 mx-auto border-none !pt-10': zenModeEnabled,
+						'taar-con-video': videoPrimero,
+						'taar-materiales': esMateriales,
+						'mx-auto w-full !pt-10 md:w-3/5': zenModeEnabled,
+						'pt-5': embedded,
 					}"
 				>
-					<div class="px-5">
-						<div
-							class="flex flex-col space-y-3 md:space-y-0 md:flex-row md:items-center justify-between"
-						>
-							<div class="flex flex-col">
-								<div class="text-5xl-semibold text-ink-gray-9">
-									{{ lesson.data.title }}
-								</div>
-
-								<div
-									v-if="zenModeEnabled"
-									class="relative flex items-center gap-x-2 text-sm text-ink-gray-7 group w-fit mt-2"
-								>
-									<span>
-										{{ lesson.data.chapter_title }} -
-										{{ lesson.data.course_title }}
-									</span>
-									<span class="lucide-info size-3" />
-									<div
-										class="hidden group-hover:block rounded bg-surface-gray-10 px-2 py-1 text-xs text-ink-base shadow-xl absolute start-0 top-full mt-2"
-									>
-										{{ Math.ceil(lesson.data.membership.progress) }}%
-										{{ __('completed') }}
-									</div>
-								</div>
-							</div>
-
-							<div
-								v-if="!zenModeEnabled"
-								class="flex flex-wrap items-center gap-2 mt-2 md:mt-0"
-							>
-								<router-link
-									v-if="isAdmin && !embedded"
-									:to="{
-										name: 'CourseDetail',
-										params: { courseName: courseName },
-										hash: '#course editor',
-										query: {
-											editLesson: `${chapterNumber}-${lessonNumber}`,
-											lessonMode: 'edit',
-										},
-									}"
-								>
-									<Button>
-										<template #prefix>
-											<span class="lucide-pencil size-4" />
-										</template>
-										{{ __('Edit') }}
-									</Button>
-								</router-link>
-								<Tooltip v-else-if="canGoZen()" :text="__('Zen Mode')">
-									<Button @click="goFullScreen()">
-										<template #icon>
-											<span class="lucide-focus size-4" />
-										</template>
-									</Button>
-								</Tooltip>
-								<BotonLeccionCompleta
-									v-if="lesson.data.membership"
-									:lesson="lesson.data.name"
-									:course="courseName"
-									:completada="leccionCompletada"
-									@marcada="alMarcarAMano"
-									@desmarcada="alDesmarcar"
-								/>
-								<Button v-if="lesson.data.prev" @click="switchLesson('prev')">
-									<template #prefix>
-										<span class="lucide-chevron-left size-4" />
-									</template>
-									<span>{{ __('Previous') }}</span>
-								</Button>
-								<Button v-if="lesson.data.next" @click="switchLesson('next')">
-									<template #suffix>
-										<span class="lucide-chevron-right size-4" />
-									</template>
-									<span>{{ __('Next') }}</span>
-								</Button>
-								<router-link
-									v-else
-									:to="{
-										name: 'CourseDetail',
-										params: { courseName: courseName },
-									}"
-								>
-									<Button @click="markProgress()">
-										{{ __('Back to Course') }}
-									</Button>
-								</router-link>
-							</div>
-
-							<div
-								v-if="zenModeEnabled"
-								class="flex flex-wrap items-center gap-2 mt-2 md:mt-0"
-							>
-								<Button v-if="CON_NOTAS_Y_PREGUNTAS" @click="showDiscussionsInZenMode()">
-									<template #icon>
-										<span class="lucide-message-circle-question size-4" />
-									</template>
-								</Button>
-								<BotonLeccionCompleta
-									v-if="lesson.data.membership"
-									:lesson="lesson.data.name"
-									:course="courseName"
-									:completada="leccionCompletada"
-									@marcada="alMarcarAMano"
-									@desmarcada="alDesmarcar"
-								/>
-								<Button v-if="lesson.data.prev" @click="switchLesson('prev')">
-									<template #prefix>
-										<span class="lucide-chevron-left size-4" />
-									</template>
-									<span>
-										{{ __('Previous') }}
-									</span>
-								</Button>
-
-								<Button v-if="lesson.data.next" @click="switchLesson('next')">
-									<template #suffix>
-										<span class="lucide-chevron-right size-4" />
-									</template>
-									<span>
-										{{ __('Next') }}
-									</span>
-								</Button>
-
-								<router-link
-									v-else
-									:to="{
-										name: 'CourseDetail',
-										params: { courseName: courseName },
-									}"
-								>
-									<Button @click="markProgress()">
-										{{ __('Back to Course') }}
-									</Button>
-								</router-link>
-							</div>
-						</div>
-
-						<!-- Fuera en el móvil: quien está dentro de una lección ya sabe
-					     de quién es el curso, y ahí cada línea que sobra empuja el
-					     vídeo hacia abajo. -->
-					<div
-						v-if="!zenModeEnabled"
-						class="hidden md:flex items-center mt-4 md:mt-2"
+					<!-- El orden en pantalla lo pone el CSS de abajo: el video, los
+					     pasos (o los botones), el título y el resto de la lección. -->
+					<nav
+						v-if="proyecto"
+						class="taar-fila-pasos md:hidden"
+						:aria-label="__('Steps')"
 					>
-							<span
-								class="h-6 me-1"
-								:class="{
-									'avatar-group overlap': lesson.data.instructors?.length > 1,
-								}"
-							>
-								<UserAvatar
-									v-for="instructor in lesson.data.instructors"
-									:user="instructor"
-								/>
-							</span>
-							<CourseInstructors
-								v-if="lesson.data?.instructors"
-								:instructors="lesson.data.instructors"
-							/>
-						</div>
+						<PasosPintados
+							:pasos="proyecto.pasos"
+							:curso="courseName"
+							:abierto="numero"
+							:lado="28"
+							enlazan
+						/>
+					</nav>
 
-						<div
-							v-if="
-								lesson.data.instructor_content &&
-								JSON.parse(lesson.data.instructor_content)?.blocks?.length >
-									1 &&
-								allowInstructorContent()
-							"
-							class="bg-surface-gray-2 p-3 rounded-md mt-6"
+					<div
+						class="taar-mandos hidden items-center justify-between gap-4 md:flex"
+					>
+						<button
+							type="button"
+							class="taar-foco flex min-h-11 flex-1 items-center gap-2.5 rounded-full text-[1rem] font-semibold text-ink-gray-9"
+							:class="{ invisible: !lesson.data.prev }"
+							@click="switchLesson('prev')"
 						>
-							<div class="text-ink-gray-5 font-medium">
-								{{ __('Instructor Notes') }}
-							</div>
-							<div
-								id="instructor-content"
-								class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal"
-							></div>
-						</div>
-						<div
-							v-else-if="lesson.data.instructor_notes"
-							class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+							<ArrowLeft class="size-[1.125rem] shrink-0" aria-hidden="true" />
+							{{ nombreDe(lesson.data.prev)?.corto || __('Previous') }}
+						</button>
+						<button
+							type="button"
+							class="taar-boton taar-boton-paso !w-auto shrink-0"
+							:disabled="terminando"
+							@click="terminar"
 						>
-							<LessonContent :content="lesson.data.instructor_notes" />
-						</div>
-						<div
-							v-if="lesson.data.content"
-							@mouseup="toggleInlineMenu"
-							class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+							{{ textoDelBoton }}
+							<ArrowRight class="size-[1.1875rem]" aria-hidden="true" />
+						</button>
+						<button
+							type="button"
+							class="taar-foco flex min-h-11 flex-1 items-center justify-end gap-2.5 rounded-full text-end text-[1rem] font-semibold text-ink-gray-9"
+							:class="{ invisible: !lesson.data.next }"
+							@click="switchLesson('next')"
 						>
-							<div id="editor"></div>
-						</div>
-						<div
-							v-else
-							class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
-						>
-							<LessonContent
-								v-if="lesson.data?.body"
-								:content="lesson.data.body"
-								:youtube="lesson.data.youtube"
-								:quizId="lesson.data.quiz_id"
-							/>
-						</div>
+							{{ nombreDe(lesson.data.next)?.corto || __('Next') }}
+							<ArrowRight class="size-[1.125rem] shrink-0" aria-hidden="true" />
+						</button>
 					</div>
+
+					<div class="taar-cabeza">
+						<h1
+							class="taar-titulo"
+							:class="
+								(paso?.nombre || lesson.data.title).length > 26
+									? 'text-[2rem] md:text-[2.5rem]'
+									: 'text-[2.625rem] md:text-[3rem]'
+							"
+						>
+							{{ paso?.nombre || lesson.data.title }}
+						</h1>
+					</div>
+
+					<div
+						v-if="
+							lesson.data.instructor_content &&
+							JSON.parse(lesson.data.instructor_content)?.blocks?.length > 1 &&
+							allowInstructorContent()
+						"
+						class="bg-surface-gray-2 p-3 rounded-md mt-6"
+					>
+						<div class="text-ink-gray-5 font-medium">
+							{{ __('Instructor Notes') }}
+						</div>
+						<div
+							id="instructor-content"
+							class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal"
+						></div>
+					</div>
+					<div
+						v-else-if="lesson.data.instructor_notes"
+						class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+					>
+						<LessonContent :content="lesson.data.instructor_notes" />
+					</div>
+					<div
+						v-if="lesson.data.content"
+						@mouseup="toggleInlineMenu"
+						class="ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 max-w-none !whitespace-normal taar-contenido"
+					>
+						<div id="editor"></div>
+					</div>
+					<div
+						v-else
+						class="taar-enlaces-fuera ProseMirror prose prose-table:table-fixed prose-td:p-2 prose-th:p-2 prose-td:border prose-th:border prose-td:border-outline-gray-2 prose-th:border-outline-gray-2 prose-td:relative prose-th:relative prose-th:bg-surface-gray-2 prose-sm max-w-none !whitespace-normal mt-8"
+					>
+						<LessonContent
+							v-if="lesson.data?.body"
+							:content="lesson.data.body"
+							:youtube="lesson.data.youtube"
+							:quizId="lesson.data.quiz_id"
+						/>
+					</div>
+					<button
+						v-if="
+							lesson.data.membership && leccionCompletada && !zenModeEnabled
+						"
+						type="button"
+						class="taar-foco taar-pie min-h-11 self-start text-[0.9375rem] font-semibold text-ink-gray-6 underline"
+						@click="desmarcar"
+					>
+						{{ __('Mark as Incomplete') }}
+					</button>
 					<div
 						v-if="
 							CON_NOTAS_Y_PREGUNTAS &&
@@ -346,28 +282,69 @@
 					</div>
 				</div>
 			</div>
-			<!-- Columna fija en pantalla ancha. En el móvil ya no cuelga del final
-			     de la página —donde había que pasar las notas y las preguntas para
-			     llegar a él—: ahora sale del botón de la barra. -->
-			<div v-if="!embedded" class="hidden md:sticky md:top-10 md:block md:h-[94vh]">
-				<StudentLessonSidebar
-					:courseName="courseName"
-					:courseTitle="lesson.data.course_title"
-					:progress="lessonProgress"
-					:selectedLessonNumber="`${chapterNumber}-${lessonNumber}`"
-					:completedLesson="completedLesson"
-					:uncompletedLesson="uncompletedLesson"
-					:withProgress="lesson.data.membership ? true : false"
+			<div v-if="!embedded" class="hidden md:block">
+				<ColumnaProyecto
+					v-if="proyecto && !isMobile"
+					:camino="proyecto"
+					:abierto="numero"
+					:sesion="sesionesEnVivo.data?.proxima"
 				/>
+				<div
+					v-else-if="!proyecto"
+					class="taar-tarjeta sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto"
+				>
+					<StudentLessonSidebar
+						:courseName="courseName"
+						:courseTitle="lesson.data.course_title"
+						:progress="lessonProgress"
+						:selectedLessonNumber="numero"
+						:completedLesson="completedLesson"
+						:uncompletedLesson="uncompletedLesson"
+						:withProgress="lesson.data.membership ? true : false"
+					/>
+				</div>
 			</div>
 		</div>
+
+		<!-- En el celular, el botón siempre a la mano. Mientras está, la píldora
+		     de navegación se aparta (estilos de abajo). -->
+		<div
+			v-if="!embedded && !lesson.data.no_preview"
+			class="taar-barra-paso md:hidden"
+		>
+			<button
+				type="button"
+				class="taar-boton taar-boton-paso"
+				:disabled="terminando"
+				@click="terminar"
+			>
+				{{ textoDelBoton }}
+				<ArrowRight class="size-[1.1875rem]" aria-hidden="true" />
+			</button>
+		</div>
 	</div>
+	<Hoja
+		v-if="conMateriales"
+		v-model="mostrarMateriales"
+		:titulo="__('Materials')"
+	>
+		<Materiales :curso="courseName" :numero="proyecto.materiales" />
+	</Hoja>
+	<PasoTerminado
+		v-if="celebrando"
+		:pasos="proyecto.pasos"
+		:orden="ordenDelPaso"
+		:siguiente="textoDeSeguir"
+		@seguir="seguir"
+		@terminar="router.push({ name: 'Home' })"
+		@cerrar="celebrando = false"
+	/>
 	<PanelLateral v-if="lesson.data && !embedded" v-model="mostrarTemario">
 		<StudentLessonSidebar
 			:courseName="courseName"
 			:courseTitle="lesson.data.course_title"
 			:progress="lessonProgress"
-			:selectedLessonNumber="`${chapterNumber}-${lessonNumber}`"
+			:selectedLessonNumber="numero"
 			:completedLesson="completedLesson"
 			:uncompletedLesson="uncompletedLesson"
 			:withProgress="lesson.data.membership ? true : false"
@@ -395,6 +372,7 @@ import {
 	createListResource,
 	createResource,
 	TabButtons,
+	toast,
 	Tooltip,
 	usePageMeta,
 } from 'frappe-ui'
@@ -424,19 +402,23 @@ import {
 	shouldStartDwellTimer,
 	shouldAttachVideoFallback,
 } from '@/utils/lessonProgress'
-import BotonLeccionCompleta from '@/components/BotonLeccionCompleta.vue'
+import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
+import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
+import Hoja from '@/components/Estudio/Hoja.vue'
+import Materiales from '@/components/Estudio/Materiales.vue'
+import PasosPintados from '@/components/Estudio/PasosPintados.vue'
+import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
+import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
+import { rutaDeLeccion } from '@/utils/estudio'
+import { pintarIndicaciones } from '@/utils/indicaciones'
 import EditorJS from '@editorjs/editorjs'
 import LessonContent from '@/components/LessonContent.vue'
-import CourseInstructors from '@/components/CourseInstructors.vue'
-import ProgressBar from '@/components/ProgressBar.vue'
 import Discussions from '@/components/Discussions.vue'
 import CertificationLinks from '@/components/CertificationLinks.vue'
 import VideoStatistics from '@/components/Modals/VideoStatistics.vue'
 import { hasVideoContent } from '@/utils/video'
-import CourseOutline from '@/components/CourseOutline.vue'
 import PanelLateral from '@/components/PanelLateral.vue'
 import StudentLessonSidebar from '@/components/StudentLessonSidebar.vue'
-import UserAvatar from '@/components/UserAvatar.vue'
 import Notes from '@/components/Notes/Notes.vue'
 import InlineLessonMenu from '@/components/Notes/InlineLessonMenu.vue'
 import { getLmsRoute } from '@/utils/basePath'
@@ -533,8 +515,8 @@ onMounted(() => {
 	document.addEventListener('click', abrirEnlacesDeFuera)
 	marcarPrimeraLeccion()
 	// Keep the app sidebar open for admins/instructors so they can navigate
-	// while reviewing; only collapse it for students to maximise reading space.
-	if (!props.embedded && !isCourseAdmin()) {
+	// while reviewing; only collapse it for students when the video needs the room.
+	if (!props.embedded && !isCourseAdmin() && window.innerWidth < 1200) {
 		sidebarStore.isSidebarCollapsed = true
 		collapsedByLesson = true
 	}
@@ -622,10 +604,14 @@ const setupLesson = (data) => {
 	)
 		instructorEditor.value = renderEditor(
 			'instructor-content',
-			data.instructor_content
+			data.instructor_content,
 		)
 	editor.value?.isReady.then(() => {
 		checkIfDiscussionsAllowed()
+		const lugar = document.getElementById('editor')
+		if (!lugar || data.name !== lesson.data?.name) return
+		acomodar(lugar)
+		if (!esMateriales.value) pintarIndicaciones(lugar, data.name)
 	})
 	checkQuiz()
 }
@@ -691,7 +677,7 @@ const markProgress = () => {
 				progressSubmitting = false
 				console.error(err)
 			},
-		}
+		},
 	)
 }
 
@@ -788,7 +774,7 @@ watch(
 	[() => route.params.chapterNumber, () => route.params.lessonNumber],
 	async (
 		[newChapterNumber, newLessonNumber],
-		[oldChapterNumber, oldLessonNumber]
+		[oldChapterNumber, oldLessonNumber],
 	) => {
 		if (newChapterNumber || newLessonNumber) {
 			plyrSources.value = []
@@ -798,7 +784,7 @@ watch(
 			checkIfDiscussionsAllowed()
 			checkQuiz()
 		}
-	}
+	},
 )
 
 const resetLessonState = (newChapterNumber, newLessonNumber) => {
@@ -833,7 +819,7 @@ const trackVideoWatchDuration = () => {
 // porque el final de un vídeo casi nunca es contenido: son la despedida y los
 // créditos, y exigir el último segundo dejaba lecciones sin cerrar.
 const umbralVideo = computed(() =>
-	resolveVideoPercent(settingsStore.settings?.data?.video_completion_percent)
+	resolveVideoPercent(settingsStore.settings?.data?.video_completion_percent),
 )
 
 const getVideoDetails = () => {
@@ -880,6 +866,8 @@ watch(
 		// abierto sobre la lección recién abierta obliga a cerrarlo a mano.
 		mostrarTemario.value = false
 		leccionCompletada.value = Boolean(data?.progress)
+		hechaAlEntrar.value = leccionCompletada.value
+		pedirCamino()
 		setupLesson(data)
 		// Settings drive dwell + enforcement; if they haven't resolved yet
 		// the timer reads undefined and falls back to 30s. Await the
@@ -896,7 +884,7 @@ watch(
 		const hasVideoListener =
 			plyrSources.value.length > 0 || !!document.querySelector('video')
 		const enforceVideo = Number(
-			settingsStore.settings?.data?.enforce_video_completion ?? 0
+			settingsStore.settings?.data?.enforce_video_completion ?? 0,
 		)
 		// When the lesson has video AND enforcement is on, suppress dwell so
 		// completion is gated on play-to-end. When enforcement is off, dwell
@@ -919,11 +907,11 @@ watch(
 						if (gen !== fallbackGeneration) return
 						fallbackToDwellTimer('html5-video-error')
 					},
-					{ once: true }
+					{ once: true },
 				)
 			})
 		}
-	}
+	},
 )
 
 const getPlyrSource = async () => {
@@ -931,7 +919,7 @@ const getPlyrSource = async () => {
 	if (plyrSources.value.length == 0) {
 		plyrSources.value = await enablePlyr()
 		const enforceVideo = Number(
-			settingsStore.settings?.data?.enforce_video_completion ?? 0
+			settingsStore.settings?.data?.enforce_video_completion ?? 0,
 		)
 		if (
 			shouldAttachVideoFallback({
@@ -948,7 +936,7 @@ const getPlyrSource = async () => {
 				player.on('error', (event) => {
 					if (gen !== fallbackGeneration) return
 					fallbackToDwellTimer(
-						'plyr-error: ' + (event?.detail?.message || 'unknown')
+						'plyr-error: ' + (event?.detail?.message || 'unknown'),
 					)
 				})
 				setTimeout(() => {
@@ -1097,7 +1085,7 @@ const fallbackToDwellTimer = (reason) => {
 const startTimer = () => {
 	if (!lesson.data?.membership) return
 	const dwell = resolveDwellSeconds(
-		settingsStore.settings?.data?.lesson_dwell_time
+		settingsStore.settings?.data?.lesson_dwell_time,
 	)
 	if (dwell === null) return
 	timerInterval = setInterval(() => {
@@ -1250,9 +1238,185 @@ watch(allowDiscussions, () => {
 	}
 })
 
+/* ── El estudio: el camino, los materiales y «Terminé este paso» ──────────── */
+
+const numero = computed(() => `${props.chapterNumber}-${props.lessonNumber}`)
+const mostrarMateriales = ref(false)
+const celebrando = ref(false)
+const terminando = ref(false)
+// Si la lección ya estaba hecha al abrirla. El video la da por vista solo, y
+// quien la acaba de ver tiene que poder decir «Terminé» y llenar su mancha.
+const hechaAlEntrar = ref(false)
+
+const camino = createResource({ url: 'taar_lms.estudio.camino' })
+const pedirCamino = () => {
+	if (props.embedded || !user.data || lesson.data?.no_preview) return
+	camino.submit({ curso: props.courseName }, { onError: () => {} })
+	pedirSesiones()
+}
+
+/** El camino, solo en los proyectos del mes: en un curso largo no caben manchas. */
+const proyecto = computed(() => {
+	const c = camino.data
+	if (!c?.es_proyecto || c.curso !== props.courseName || !c.pasos.length)
+		return null
+	return {
+		...c,
+		pasos: c.pasos.map((p) =>
+			p.leccion === lesson.data?.name && lesson.data?.membership
+				? { ...p, hecho: leccionCompletada.value }
+				: p,
+		),
+	}
+})
+const ordenDelPaso = computed(
+	() => proyecto.value?.pasos.findIndex((p) => p.numero === numero.value) ?? -1,
+)
+const paso = computed(() => proyecto.value?.pasos[ordenDelPaso.value])
+const conMateriales = computed(
+	() =>
+		!props.embedded &&
+		!!proyecto.value?.materiales &&
+		proyecto.value.materiales !== numero.value,
+)
+
+/** «Paso 4 de 6» o «Lección 5 de 17». */
+const donde = computed(() => {
+	if (paso.value)
+		return __('Step {0} of {1}').format(
+			ordenDelPaso.value + 1,
+			proyecto.value.pasos.length,
+		)
+	const todas =
+		camino.data?.curso === props.courseName ? camino.data.lecciones : []
+	const i = todas.indexOf(numero.value)
+	if (proyecto.value || i === -1) return ''
+	return __('Lesson {0} of {1}').format(i + 1, todas.length)
+})
+
+const volver = computed(() =>
+	proyecto.value?.del_mes
+		? { name: 'Proyecto' }
+		: { name: 'CourseDetail', params: { courseName: props.courseName } },
+)
+
+/** Un paso a partir de como lo da get_lesson: «2.3». */
+const nombreDe = (ref) =>
+	ref && proyecto.value?.pasos.find((p) => p.numero === ref.replace('.', '-'))
+const siguiente = computed(() => nombreDe(lesson.data?.next))
+
+const textoDeSeguir = computed(() => {
+	if (siguiente.value)
+		return __('Continue with {0}').format(siguiente.value.en_frase)
+	const { final } = proyecto.value || {}
+	if (
+		final &&
+		!final.entregada &&
+		lesson.data?.next?.replace('.', '-') === final.numero
+	)
+		return __('Upload your photo')
+	return lesson.data?.next ? __('Next lesson') : __('Back to Course')
+})
+
+const textoDelBoton = computed(() => {
+	if (!lesson.data?.membership || hechaAlEntrar.value)
+		return siguiente.value
+			? __('Continue with {0}').format(siguiente.value.en_frase)
+			: lesson.data?.next
+				? __('Next lesson')
+				: __('Back to Course')
+	return paso.value ? __('I finished this step') : __('I finished this lesson')
+})
+
+const seguir = () => {
+	celebrando.value = false
+	if (lesson.data?.next) switchLesson('next')
+	else if (!props.embedded) router.push(volver.value)
+}
+
+const FALTA = {
+	quiz: 'Answer the quiz in this lesson to complete it.',
+	assignment: 'Submit the assignment in this lesson to complete it.',
+}
+
+/** Quien decide si se cierra es el servidor: puede faltar un cuestionario o una tarea. */
+const terminar = async () => {
+	if (terminando.value) return
+	if (!lesson.data?.membership || hechaAlEntrar.value) return seguir()
+	if (!leccionCompletada.value) {
+		const cual = lesson.data.name
+		terminando.value = true
+		try {
+			const data = await call(
+				'lms.lms.doctype.course_lesson.course_lesson.mark_lesson_complete',
+				{ lesson: cual, course: props.courseName },
+			)
+			if (lesson.data?.name !== cual) return
+			if (!data?.completed) {
+				toast.warning(
+					__(
+						FALTA[data?.blocked_by] ||
+							'This lesson could not be marked as complete.',
+					),
+				)
+				return
+			}
+			alMarcarAMano(data)
+		} catch (err) {
+			toast.error(
+				err.messages?.[0] || __('This lesson could not be marked as complete.'),
+			)
+			return
+		} finally {
+			terminando.value = false
+		}
+	}
+	document.querySelectorAll('.taar-leccion video').forEach((v) => v.pause())
+	plyrSources.value.forEach((p) => p.pause())
+	if (paso.value && !zenModeEnabled.value) celebrando.value = true
+	else seguir()
+}
+
+const desmarcar = async () => {
+	try {
+		alDesmarcar(
+			await call(
+				'lms.lms.doctype.course_lesson.course_lesson.unmark_lesson_complete',
+				{ lesson: lesson.data.name, course: props.courseName },
+			),
+		)
+		hechaAlEntrar.value = false
+	} catch (err) {
+		toast.error(err.messages?.[0] || err)
+	}
+}
+
+/** La lección abre con su video: entonces el video va arriba y el título debajo. */
+const videoPrimero = computed(() => {
+	try {
+		const [primero] = JSON.parse(lesson.data?.content || '{}').blocks || []
+		return hasVideoContent({ content: JSON.stringify({ blocks: [primero] }) })
+	} catch {
+		return false
+	}
+})
+
+/** El editor mete un bloque vacío antes del primero: el video se busca, no se cuenta. */
+const acomodar = (lugar) => {
+	const [vacio] = lugar.querySelectorAll('.ce-block')
+	if (vacio && !vacio.querySelector('.cdx-block, img, video, iframe') && !vacio.textContent)
+		vacio.hidden = true
+	if (videoPrimero.value)
+		lugar
+			.querySelector('.ce-block:has(.embed-tool, .video-player, video)')
+			?.classList.add('taar-bloque-video')
+}
+
+const esMateriales = computed(() => /material/i.test(lesson.data?.title || ''))
+
 const redirectToLogin = () => {
 	window.location.href = `/login?redirect-to=${getLmsRoute(
-		`courses/${props.courseName}`
+		`courses/${props.courseName}`,
 	)}`
 }
 
@@ -1450,5 +1614,133 @@ usePageMeta(() => {
 :root {
 	--plyr-range-fill-background: white;
 	--plyr-video-control-background-hover: transparent;
+}
+
+/*
+ * El estudio. El editor dibuja la lección entera en un solo bloque; con
+ * `display: contents` sus partes pasan a ser hijas de .taar-leccion y se pueden
+ * ordenar: el video primero, luego los pasos y el título, y al final lo demás.
+ */
+.taar-leccion {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 2rem;
+}
+.taar-leccion .taar-contenido,
+.taar-leccion #editor,
+.taar-leccion #editor .codex-editor,
+.taar-leccion #editor .codex-editor__redactor {
+	display: contents;
+}
+.taar-leccion > *,
+.taar-leccion #editor .ce-block {
+	padding-inline: 1.25rem;
+}
+.taar-leccion > .taar-contenido {
+	padding: 0;
+}
+.taar-leccion > .taar-fila-pasos {
+	order: -3;
+	padding: 0.625rem 0.75rem 0;
+}
+.taar-leccion > .taar-mandos {
+	order: -2;
+	margin: 1.375rem 0 0.5rem;
+}
+.taar-leccion > .taar-cabeza {
+	order: -1;
+	margin: 1.375rem 0 0.875rem;
+}
+.taar-leccion > .taar-pie {
+	margin: 1.25rem 1.25rem 0;
+	padding: 0;
+}
+.taar-leccion:not(.taar-con-video) > .taar-mandos {
+	order: 2;
+}
+.taar-leccion #editor .taar-bloque-video {
+	order: -4;
+	margin: 0;
+	padding: 0;
+}
+.taar-con-video
+	#editor
+	.ce-block:first-child
+	:is(.cdx-block, .embed-tool, .ce-block__content) {
+	margin: 0;
+	padding: 0;
+}
+.taar-leccion #editor .taar-bloque-video :is(.embed-tool, .cdx-block) {
+	display: block;
+}
+.taar-leccion .plyr--video {
+	border: 0;
+	border-radius: 0;
+	--plyr-range-fill-background: #fffa75;
+}
+/* El botón grande solo antes de empezar: en pausa repetiría al de la barra. */
+.plyr .plyr__control--overlaid {
+	background: #fffa75;
+	color: #07181f;
+	opacity: 1;
+	padding: 1.375rem;
+}
+.plyr .plyr__control--overlaid:hover {
+	background: #fffa75;
+	color: #07181f;
+}
+.plyr:not(.plyr--stopped) .plyr__control--overlaid {
+	display: none;
+}
+
+@media (max-width: 767px) and (min-height: 501px) {
+	.taar-leccion #editor .taar-bloque-video {
+		position: sticky;
+		top: 4rem;
+		z-index: 5;
+	}
+}
+/* La pantalla completa de respaldo de Plyr va por encima de todo lo fijo. */
+body:has(.plyr--fullscreen-fallback)
+	.taar-con-video
+	#editor
+	.ce-block:first-child {
+	z-index: 100;
+}
+@media (min-width: 768px) {
+	.taar-leccion > *,
+	.taar-leccion #editor .ce-block {
+		padding-inline: 0;
+	}
+	.taar-leccion > .taar-pie {
+		margin-inline: 0;
+	}
+	.taar-leccion .plyr--video {
+		border-radius: 1rem;
+	}
+}
+
+.taar-boton-paso,
+.taar-boton-paso:hover,
+.taar-boton-paso:active {
+	background: #fffa75;
+	color: #07181f;
+}
+.taar-boton-paso:disabled {
+	opacity: 0.6;
+}
+.taar-barra-paso {
+	position: sticky;
+	bottom: 0;
+	z-index: 6;
+	padding: 0.875rem 1.25rem max(1.125rem, env(safe-area-inset-bottom));
+	background: var(--surface-base);
+	box-shadow: 0 -8px 24px rgb(7 24 31 / 0.08);
+}
+body:has(.taar-barra-paso) .taar-barra-movil {
+	display: none;
+}
+.taar-area-scroll:has(.taar-barra-paso) {
+	padding-bottom: 0;
 }
 </style>
