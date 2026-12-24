@@ -39,7 +39,6 @@ const [capitulo, numeroDeLeccion] = props.numero.split('-')
 const leccion = createResource({
 	url: 'lms.lms.utils.get_lesson',
 	params: { course: props.curso, chapter: capitulo, lesson: numeroDeLeccion },
-	cache: ['Materiales TAAR', props.curso, props.numero],
 	auto: true,
 })
 

@@ -952,9 +952,7 @@ const guardarDatos = async () => {
 		apellido: apellido.value || undefined,
 		celular: celular.value,
 		pais: pais.value,
-		cumpleanos: mesCumple.value
-			? `${mesCumple.value}-${diaCumple.value}`
-			: undefined,
+		cumpleanos: mesCumple.value ? `${mesCumple.value}-${diaCumple.value}` : '',
 	})
 	empieza.value = r?.empieza || null
 	// No se recarga el estado: `cargarAsistente` cierra el asistente cuando ya no

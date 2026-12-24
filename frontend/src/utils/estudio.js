@@ -5,26 +5,24 @@ import { createResource } from 'frappe-ui'
  *
  * Sin `auto`: este archivo se importa antes de que main.js registre el fetcher
  * de Frappe (ver utils/ayuda.js). Cada pantalla los pide al abrirse, y así el
- * avance está al día cuando se vuelve de una lección.
+ * avance está al día cuando se vuelve de una lección. Y sin `cache`: se guarda en
+ * el navegador y no se borra al cerrar sesión, así que en un aparato compartido
+ * la siguiente persona vería lo de la anterior.
  */
 export const proyectoDelMes = createResource({
 	url: 'taar_lms.estudio.proyecto',
-	cache: 'Proyecto del mes TAAR',
 })
 
 export const catalogo = createResource({
 	url: 'taar_lms.estudio.cursos',
-	cache: 'Catálogo TAAR',
 })
 
 export const misObras = createResource({
 	url: 'taar_lms.estudio.mis_obras',
-	cache: 'Mis obras TAAR',
 })
 
 export const membresia = createResource({
 	url: 'taar_lms.api.get_my_membership',
-	cache: 'Mi membresía TAAR',
 })
 
 /** La ruta de una lección a partir de su número: «2-3». */
@@ -54,7 +52,9 @@ export const sinCurso = (titulo) => titulo.replace(/^curso de\s+/i, '')
 
 /** «Mascotas y Retratos», con la conjunción del idioma. */
 export const enumerar = (cosas) =>
-	new Intl.ListFormat(window.lang || 'es', { type: 'conjunction' }).format(cosas)
+	new Intl.ListFormat(window.lang || 'es', { type: 'conjunction' }).format(
+		cosas,
+	)
 
 /** Quien entra a los proyectos: con pase o con acceso de por vida. */
 export const tieneMembresia = (m) => !!(m?.is_member || m?.vitalicio)
