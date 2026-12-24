@@ -11076,11 +11076,11 @@ msgstr "Voy a asistir"
 
 #: frontend/src/components/ProximaSesion.vue
 msgid "You're signed up"
-msgstr "Ya estás anotada"
+msgstr "Vas a asistir"
 
 #: frontend/src/components/ProximaSesion.vue
 msgid "Add to my calendar"
-msgstr "Añadir a mi calendario"
+msgstr "Agregar a mi calendario"
 
 #: frontend/src/utils/envivo.js
 msgid "your local time"
@@ -12162,3 +12162,219 @@ msgstr "Entrega la tarea de esta lección para terminarla."
 
 msgid "Download PDF"
 msgstr "Descargar PDF"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "Edit the session"
+msgstr "Editar la sesión"
+
+msgid "New session"
+msgstr "Nueva sesión"
+
+msgid "What you will see"
+msgstr "Qué van a ver"
+
+msgid "{0} time."
+msgstr "Hora de {0}."
+
+msgid "The meeting is created by itself in {0} and the link shows up 15 minutes before."
+msgstr "La reunión se crea sola en {0} y el enlace aparece 15 minutos antes."
+
+msgid "1 hour"
+msgstr "1 hora"
+
+msgid "1 hour and a half"
+msgstr "1 hora y media"
+
+msgid "{0} minutes"
+msgstr "{0} minutos"
+
+msgid "{0} hours"
+msgstr "{0} horas"
+
+msgid "The session was not saved."
+msgstr "No se guardó la sesión."
+
+msgid "Tan in her studio"
+msgstr "Tan en su estudio"
+
+msgid "Schedule another session"
+msgstr "Programar otra sesión"
+
+msgid "Cancel this session"
+msgstr "Cancelar esta sesión"
+
+msgid "We ask you before deleting it"
+msgstr "Te preguntamos antes de borrarla"
+
+msgid "1 person is going"
+msgstr "1 va a asistir"
+
+msgid "{0} people are going"
+msgstr "{0} van a asistir"
+
+msgid "Watch it again"
+msgstr "Volver a verlo"
+
+msgid "If it does not open, write to us on WhatsApp."
+msgstr "Si no te abre, escríbenos por WhatsApp."
+
+msgid "This course does not come with your monthly pass."
+msgstr "Este curso no viene en tu pase mensual."
+
+msgid "Choose how you want to have it:"
+msgstr "Elige cómo quieres tenerlo:"
+
+msgid "Only this course"
+msgstr "Solo este curso"
+
+msgid "A single payment and it is yours forever."
+msgstr "Un solo pago y es tuyo para siempre."
+
+msgid "Buy the course"
+msgstr "Comprar el curso"
+
+msgid "Start the course"
+msgstr "Empezar el curso"
+
+msgid "1 lesson"
+msgstr "1 lección"
+
+msgid "{0} lessons"
+msgstr "{0} lecciones"
+
+msgid "Monthly pass"
+msgstr "Pase mensual"
+
+msgid "This course and a new project every month."
+msgstr "Este curso y un proyecto nuevo cada mes."
+
+msgid "a month"
+msgstr "al mes"
+
+msgid "Choose the monthly"
+msgstr "Elegir el mensual"
+
+msgid "Annual pass"
+msgstr "Pase anual"
+
+msgid "Every course and the monthly projects."
+msgstr "Todos los cursos y los proyectos del mes."
+
+msgid "a year"
+msgstr "al año"
+
+msgid "Choose the annual"
+msgstr "Elegir el anual"
+
+msgid "Change to the annual pass"
+msgstr "Cambiar al pase anual"
+
+msgid "We could not open the course. Try again."
+msgstr "No pudimos abrir el curso. Intenta de nuevo."
+
+msgid "We could not load your membership."
+msgstr "No pudimos cargar tu membresía."
+
+msgid "Price"
+msgstr "Precio"
+
+msgid "Choose your pass to paint the projects and courses of TanArtistic."
+msgstr "Elige tu pase para pintar los proyectos y cursos de TanArtistic."
+
+msgid "Every course, with {0}"
+msgstr "Todos los cursos, con {0}"
+
+msgid "Every course"
+msgstr "Todos los cursos"
+
+msgid "A new project every month"
+msgstr "Un proyecto nuevo cada mes"
+
+msgid "Every course, only until {0}"
+msgstr "Todos los cursos, solo hasta el {0}"
+
+msgid "{0} courses"
+msgstr "{0} cursos"
+
+msgid "Cancel my pass"
+msgstr "Cancelar mi pase"
+
+msgid "Your pass"
+msgstr "Tu pase"
+
+msgid "A single month"
+msgstr "Un solo mes"
+
+msgid "Your gift"
+msgstr "Tu regalo"
+
+msgid "Active pass"
+msgstr "Activo"
+
+msgid "Canceled"
+msgstr "Cancelado"
+
+msgid "Expired pass"
+msgstr "Vencido"
+
+msgid "Renews on"
+msgstr "Se renueva"
+
+msgid "Expires on"
+msgstr "Vence"
+
+msgid "Ends on"
+msgstr "Termina"
+
+msgid "You do not have to renew anything."
+msgstr "No tienes que renovar nada."
+
+msgid "It does not renew by itself. You can renew it at the same price."
+msgstr "No se renueva solo. Puedes renovarlo al mismo precio."
+
+msgid "Your pass already expired. You can still renew it at the same price."
+msgstr "Tu pase ya venció. Todavía puedes renovarlo al mismo precio."
+
+msgid "It does not renew by itself."
+msgstr "No se renueva solo."
+
+msgid "Subscribe for {0} a month. Your first payment comes when this one ends."
+msgstr "Suscríbete por {0} al mes. Tu primer pago se hace cuando termine este."
+
+msgid "Your payment did not go through. You still have access; update your card to keep it."
+msgstr "No se procesó tu pago. Sigues teniendo acceso; actualiza tu tarjeta para no perderlo."
+
+msgid "Your payment did not go through. You still have access; check your payment method in PayPal to keep it."
+msgstr "No se procesó tu pago. Sigues teniendo acceso; revisa tu método de pago en PayPal para no perderlo."
+
+msgid "You keep your access until that day."
+msgstr "Conservas tu acceso hasta ese día."
+
+msgid "You keep your access until that day. After that you can choose a new pass."
+msgstr "Conservas tu acceso hasta ese día. Después puedes elegir otro pase."
+
+msgid "Update my card"
+msgstr "Actualizar mi tarjeta"
+
+msgid "Subscribe"
+msgstr "Suscríbete"
+
+msgid "Reactivate my pass"
+msgstr "Reactivar mi pase"
+
+msgid "You keep your access until {0}"
+msgstr "Conservas tu acceso hasta el {0}"
+
+msgid "Adds {0} for {1} a year"
+msgstr "Suma {0} por {1} al año"
+
+msgid "Change my card"
+msgstr "Cambiar mi tarjeta"
+
+msgid "See my receipts"
+msgstr "Ver mis recibos"
+
+msgid "That is where you change your account or card"
+msgstr "Ahí cambias tu cuenta o tarjeta"

@@ -3,7 +3,7 @@
 		<component
 			:is="etiqueta"
 			v-bind="atributos"
-			class="taar-foco flex min-h-[3.75rem] w-full items-center gap-3.5 text-start text-ink-gray-9"
+			class="taar-foco flex min-h-[3.75rem] w-full items-center gap-3.5 py-2.5 text-start text-ink-gray-9"
 		>
 			<component
 				:is="typeof icono === 'string' ? icons[icono] : icono"

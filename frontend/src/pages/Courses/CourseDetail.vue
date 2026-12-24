@@ -1,6 +1,10 @@
 <template>
 	<!-- En móvil la página crece con su contenido; solo en sm+ llena la altura -->
-	<div class="flex flex-col sm:h-full">
+	<FichaCurso
+		v-if="course.data && user.data !== undefined && !isAdmin"
+		:curso="course.data"
+	/>
+	<div v-else class="flex flex-col sm:h-full">
 		<LayoutHeader :isLoading="!course.data">
 			<template #left-header>
 				<!-- La misma flecha que en la lección: allí sube a esta ficha y
@@ -123,9 +127,7 @@
 		</LayoutHeader>
 		<LessonHelp v-model="showLessonHelp" />
 
-		<div v-if="!isAdmin" class="flex-1 min-h-0">
-			<CourseOverview :course="course" />
-		</div>
+		<SkeletonLoader v-if="!course.data" variant="course-page" />
 		<div v-else class="relative flex flex-1 min-h-0 flex-col">
 			<Tabs :tabs="tabs" v-model="tabIndex" class="taar-pestanas-curso">
 				<template #tab-panel="{ tab }">
@@ -189,8 +191,11 @@ import {
 	usePageMeta,
 } from 'frappe-ui'
 import { sessionStore } from '@/stores/session'
+import { recordarPagoPendiente } from '@/utils/pagoPendiente'
 import { useScreenSize } from '@/utils/composables'
 import LayoutHeader from '@/components/Layouts/LayoutHeader.vue'
+import FichaCurso from '@/pages/Estudio/FichaCurso.vue'
+import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import CourseOverview from '@/pages/Courses/CourseOverview.vue'
 import CourseDashboard from '@/pages/Courses/CourseDashboard.vue'
 import CourseEditor from '@/pages/Courses/CourseEditor.vue'
@@ -277,7 +282,9 @@ const publishToggle = createResource({
 	},
 	onSuccess() {
 		toast.success(
-			course.data?.published ? __('Course unpublished') : __('Course published')
+			course.data?.published
+				? __('Course unpublished')
+				: __('Course published'),
 		)
 		course.reload()
 	},
@@ -285,7 +292,7 @@ const publishToggle = createResource({
 		const msg =
 			typeof err === 'string'
 				? err
-				: err.messages?.[0] ?? __('Could not update publish status')
+				: (err.messages?.[0] ?? __('Could not update publish status'))
 		toast.error(msg)
 	},
 }) as Resource<unknown>
@@ -300,7 +307,22 @@ const props = defineProps<{
 
 onMounted(() => {
 	updateTabIndex()
+	avisarCompra()
 })
+
+// Al volver de Stripe tras comprar el curso. El asistente de bienvenida se abre
+// desde App.vue: aquí solo se guarda el identificador del pago para que no se
+// pierda si recarga, y se recarga la ficha para que el curso aparezca ya suyo.
+const avisarCompra = () => {
+	if (route.query.compra !== 'exitosa') return
+	if (route.query.session_id)
+		recordarPagoPendiente(String(route.query.session_id), 'curso')
+	if (!user?.data) return
+	toast.success(
+		__('Purchase successful! Your access will be ready in a few seconds.'),
+	)
+	setTimeout(() => course.reload(), 4000)
+}
 
 const updateTabIndex = () => {
 	const hash = route.hash
@@ -361,7 +383,7 @@ watch(
 	() => props.courseName,
 	() => {
 		course.reload()
-	}
+	},
 )
 
 watch(course, () => {

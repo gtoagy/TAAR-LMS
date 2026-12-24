@@ -141,7 +141,12 @@
 							{{ __('All courses') }}
 						</h2>
 						<div class="taar-cuadricula">
-							<TarjetaCurso v-for="c in losDemas" :key="c.curso" :curso="c" suya />
+							<TarjetaCurso
+								v-for="c in losDemas"
+								:key="c.curso"
+								:curso="c"
+								suya
+							/>
 						</div>
 					</section>
 				</template>

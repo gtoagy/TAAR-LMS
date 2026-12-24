@@ -62,11 +62,19 @@ export function estaAbierta(sesion, momento = ahora.value) {
 	const inicio = inicioDe(sesion)
 	if (!inicio) return false
 	const fin = inicio.getTime() + (sesion.minutos || 60) * 60000 + DESPUES_MS
-	return momento.getTime() >= inicio.getTime() - ANTES_MS && momento.getTime() <= fin
+	return (
+		momento.getTime() >= inicio.getTime() - ANTES_MS &&
+		momento.getTime() <= fin
+	)
 }
 
-/** Cuánto falta, ya escrito: «en 5 días», «en 2 horas», «en unos minutos». */
+/** Cuánto falta, ya escrito: «En 5 días», «En 2 h». */
 export function cuantoFalta(sesion, momento = ahora.value) {
+	const texto = falta(sesion, momento)
+	return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+function falta(sesion, momento) {
 	const inicio = inicioDe(sesion)
 	if (!inicio) return ''
 
@@ -94,28 +102,6 @@ function idioma() {
 }
 
 /**
- * La fecha escrita en la hora de quien mira, diciendo cuál es esa hora.
- *
- * A propósito no se usa la zona de la sesión: la alumna de Buenos Aires quiere
- * saber a qué hora se conecta ella, no a qué hora es en Ciudad de México. Pero
- * una hora sola no dice si ya está convertida, y quien sabe que la escuela es
- * mexicana resta por si acaso y llega una hora tarde. Por eso termina con el
- * nombre de su zona: «6:00 p.m. hora de Colombia».
- */
-export function fechaLarga(sesion) {
-	const inicio = inicioDe(sesion)
-	if (!inicio) return ''
-	const fecha = new Intl.DateTimeFormat(idioma(), {
-		weekday: 'long',
-		day: 'numeric',
-		month: 'long',
-		hour: 'numeric',
-		minute: '2-digit',
-	}).format(inicio)
-	return `${fecha} ${zonaEscrita(inicio)}`
-}
-
-/**
  * Las ciudades que Chrome escribe en inglés aunque la página esté en español.
  *
  * Chrome lleva los datos de idioma recortados: los países sí los trae
@@ -139,16 +125,23 @@ const CIUDADES = {
 /**
  * La zona de quien mira, escrita: «hora de Colombia».
  *
+ * A propósito no es la de la sesión: quien está en Buenos Aires quiere saber a
+ * qué hora se conecta desde ahí. Y se dice siempre, porque una hora sola no
+ * aclara si ya está convertida, y quien resta por si acaso llega tarde.
+ *
  * La pone el navegador (`shortGeneric`), ya en su idioma y con el país o la
  * ciudad que ella reconoce, salvo las ciudades de `CIUDADES`. Los navegadores de
  * antes de 2022 no conocen `shortGeneric` y lanzan un error: a esos se les dice
  * «tu hora local», que también responde a la duda.
  */
-function zonaEscrita(momento) {
+export function zonaDe(sesion) {
+	const momento = inicioDe(sesion) || new Date()
 	const ciudad = CIUDADES[zonaDelNavegador()]
 	if (ciudad && idioma().startsWith('es')) return `hora de ${ciudad}`
 	try {
-		const nombre = new Intl.DateTimeFormat(idioma(), { timeZoneName: 'shortGeneric' })
+		const nombre = new Intl.DateTimeFormat(idioma(), {
+			timeZoneName: 'shortGeneric',
+		})
 			.formatToParts(momento)
 			.find((parte) => parte.type === 'timeZoneName')?.value
 		if (nombre) return nombre
@@ -158,19 +151,13 @@ function zonaEscrita(momento) {
 	return `(${__('your local time')})`
 }
 
-export function fechaCorta(sesion) {
-	const inicio = inicioDe(sesion)
-	if (!inicio) return ''
-	return new Intl.DateTimeFormat(idioma(), {
-		day: 'numeric',
-		month: 'short',
-		hour: 'numeric',
-		minute: '2-digit',
-	}).format(inicio)
-}
+/** El nombre de una zona: «Ciudad de México» y no «Mexico City». */
+export const nombreDeZona = (zona) =>
+	(idioma().startsWith('es') && CIUDADES[zona]) ||
+	(zona || '').split('/').pop().replace(/_/g, ' ')
 
-/** «Martes 29 de diciembre, 6:00 p.m.» */
-export function fechaDeTarjeta(sesion) {
+/** «Martes 29 de diciembre» */
+export function diaDe(sesion) {
 	const inicio = inicioDe(sesion)
 	if (!inicio) return ''
 	const texto = new Intl.DateTimeFormat(idioma(), {
@@ -180,24 +167,32 @@ export function fechaDeTarjeta(sesion) {
 	})
 		.format(inicio)
 		.replace(',', '')
-	const hora = new Intl.DateTimeFormat(idioma(), {
+	return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+/** «6:00 p.m.», con espacios que no se parten. */
+export function horaDe(sesion) {
+	const inicio = inicioDe(sesion)
+	if (!inicio) return ''
+	return new Intl.DateTimeFormat(idioma(), {
 		hour: 'numeric',
 		minute: '2-digit',
-	}).format(inicio)
-	// Con espacios que no se parten: «7:00» arriba y «p.m.» abajo no se lee.
-	return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}, ${hora.replace(/\s/g, '\u00a0')}`
+	})
+		.format(inicio)
+		.replace(/\s/g, '\u00a0')
 }
+
+/** «Martes 29 de diciembre, 6:00 p.m.» */
+export const fechaDeTarjeta = (sesion) => `${diaDe(sesion)}, ${horaDe(sesion)}`
 
 /** «martes 29, 6:00 p.m.»: para el renglón de «Proyecto», donde solo cabe eso. */
 export function fechaDeRenglon(sesion) {
 	const inicio = inicioDe(sesion)
 	if (!inicio) return ''
-	const dia = new Intl.DateTimeFormat(idioma(), { weekday: 'long' }).format(inicio)
-	const hora = new Intl.DateTimeFormat(idioma(), {
-		hour: 'numeric',
-		minute: '2-digit',
-	}).format(inicio)
-	return `${dia} ${inicio.getDate()}, ${hora}`
+	const dia = new Intl.DateTimeFormat(idioma(), { weekday: 'long' }).format(
+		inicio,
+	)
+	return `${dia} ${inicio.getDate()}, ${horaDe(sesion)}`
 }
 
 /**
@@ -251,7 +246,10 @@ export function desfaseDe(zona) {
 
 /** La fecha como la escriben los calendarios: 20260930T220000Z, siempre en UTC. */
 function selloUtc(fecha) {
-	return fecha.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+	return fecha
+		.toISOString()
+		.replace(/[-:]/g, '')
+		.replace(/\.\d{3}/, '')
 }
 
 /** Cuándo termina, contando la duración. */

@@ -49,6 +49,13 @@ export const aMedias = (cursos) =>
 		.filter((c) => c.inscrito && c.avance > 0 && c.avance < 100)
 		.sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)))
 
+/** «Curso de Mascotas» -> «Mascotas», para nombrar varios seguidos. */
+export const sinCurso = (titulo) => titulo.replace(/^curso de\s+/i, '')
+
+/** «Mascotas y Retratos», con la conjunción del idioma. */
+export const enumerar = (cosas) =>
+	new Intl.ListFormat(window.lang || 'es', { type: 'conjunction' }).format(cosas)
+
 /** Quien entra a los proyectos: con pase o con acceso de por vida. */
 export const tieneMembresia = (m) => !!(m?.is_member || m?.vitalicio)
 

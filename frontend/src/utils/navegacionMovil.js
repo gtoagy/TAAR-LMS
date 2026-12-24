@@ -88,8 +88,6 @@ export function useNavegacionMovil() {
  * controles que hacen falta (el índice del curso, guardar, crear).
  */
 const PANTALLAS_CON_BARRA = [
-	'EnVivo',
-	'Membresia',
 	'Profile',
 	'Opinion',
 	'Soporte',
@@ -98,16 +96,12 @@ const PANTALLAS_CON_BARRA = [
 
 /** Títulos de las pantallas que no salen en la navegación. */
 const TITULOS_EXTRA = {
-	EnVivo: 'Live sessions',
-	Membresia: 'Membership',
 	Profile: 'Profile',
 	Opinion: 'Your experience',
 }
 
 /** Las que se abren desde otra: arriba a la izquierda llevan la flecha a ella. */
 const VOLVER_A = {
-	EnVivo: 'Proyecto',
-	Membresia: 'Yo',
 	Profile: 'Yo',
 	Opinion: 'Yo',
 	Soporte: 'Yo',
