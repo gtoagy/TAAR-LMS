@@ -1,7 +1,6 @@
 <template>
 	<button
 		v-if="link && !link.onlyMobile"
-		:data-notifications-trigger="link.panel === 'notifications' ? '' : null"
 		class="flex w-full cursor-pointer items-center rounded text-ink-gray-8 duration-300 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-outline-gray-3"
 		:class="[
 			principal ? 'h-11 !rounded-full' : 'h-7',
@@ -94,7 +93,6 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ContactUsEmail from '@/components/ContactUsEmail.vue'
 import * as icons from 'lucide-vue-next'
-import { toggleNotifications } from '@/stores/notifications'
 import { useSettings } from '@/stores/settings'
 import type { SidebarLink } from '@/types/sidebar'
 
@@ -126,10 +124,6 @@ const props = withDefaults(
 function handleClick(): void {
 	if (props.link.action === 'commandPalette') {
 		settingsStore.isCommandPaletteOpen = true
-		return
-	}
-	if (props.link.panel === 'notifications') {
-		toggleNotifications()
 		return
 	}
 	if (props.link.to && router.hasRoute(props.link.to)) {

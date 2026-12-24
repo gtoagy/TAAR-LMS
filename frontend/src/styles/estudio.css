@@ -346,3 +346,60 @@ html {
 [data-theme='dark'] .taar-logo {
 	filter: invert(1);
 }
+
+/* ── Lo que todavía es de Frappe, con la cara del estudio ────────────────────
+   Comentarios, entregas, cuestionarios y ventanas usan los botones de frappe-ui.
+   Para los alumnos (App.vue pone `data-alumno` en <html>) toman aquí la forma de
+   los nuestros; el equipo conserva los suyos, compactos, que en las tablas de
+   administración hacen falta. frappe-ui no les pone una marca propia, así que se
+   reconocen por las clases de Button.vue: revisarlas al actualizarlo. */
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(.h-7, .h-8, .h-10):not(
+		.w-7,
+		.w-8,
+		.w-10
+	) {
+	height: auto;
+	min-height: 2.75rem;
+	padding: 0.375rem 1.25rem;
+	border-radius: 9999px;
+	font-size: 0.9375rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(.w-7, .w-8, .w-10) {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border-radius: 9999px;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-10 {
+	background: var(--taar-primary);
+	color: #fff;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-10:hover {
+	background: var(--taar-primary-hover);
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-2:not(
+		:disabled
+	) {
+	background: var(--taar-suave);
+	color: var(--ink-gray-9);
+}
+html[data-alumno] .dialog-content {
+	border-radius: 1.5rem;
+	background: var(--surface-base);
+}
+html[data-alumno] .dialog-content > .bg-surface-elevation-1 {
+	background: transparent;
+}
+html[data-alumno] .dialog-content .text-4xl-semibold {
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-size: 1.625rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.035em;
+}

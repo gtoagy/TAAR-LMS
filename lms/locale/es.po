@@ -12522,3 +12522,165 @@ msgstr "Un poco de todo"
 
 msgid "Go in"
 msgstr "Entrar"
+
+msgid "Change my photo"
+msgstr "Cambiar mi foto"
+
+msgid "Upload my photo"
+msgstr "Subir mi foto"
+
+msgid "and it is yours forever"
+msgstr "y es tuyo siempre"
+
+msgid "Or with"
+msgstr "O con"
+
+msgid "the annual pass"
+msgstr "el pase anual"
+
+msgid "{0} a year"
+msgstr "{0} al año"
+
+msgid "any pass"
+msgstr "cualquier pase"
+
+msgid "from {0} a month"
+msgstr "desde {0} al mes"
+
+msgid "Every month"
+msgstr "Cada mes"
+
+msgid "Live with Tan"
+msgstr "En vivo con Tan"
+
+msgid "To look at how your piece is going."
+msgstr "Para revisar cómo va tu obra."
+
+msgid "The community"
+msgstr "La comunidad"
+
+msgid "The students WhatsApp group."
+msgstr "El grupo de WhatsApp de los alumnos."
+
+msgid "Only in the annual pass."
+msgstr "Solo en el pase anual."
+
+msgid "On its own it costs {0}."
+msgstr "Suelto cuesta {0}."
+
+msgid "{0} more courses and workshops"
+msgstr "{0} cursos y workshops más"
+
+msgid "{0} come with the annual pass."
+msgstr "{0} vienen con el pase anual."
+
+msgid "Choose it for {0} a year"
+msgstr "Elegir por {0} al año"
+
+msgid "Choose it for {0} a month"
+msgstr "Elegir por {0} al mes"
+
+msgid "This month, {0}."
+msgstr "Este mes, {0}."
+
+msgid "And the previous ones: {0}."
+msgstr "Y los anteriores: {0}."
+
+msgid "and more"
+msgstr "y más"
+
+msgid "Your profile"
+msgstr "Tu perfil"
+
+msgid "@yourusername"
+msgstr "@tuusuario"
+
+msgid "About you"
+msgstr "Sobre ti"
+
+msgid "Tell us what you like to paint"
+msgstr "Cuéntanos qué te gusta pintar"
+
+msgid "Saving..."
+msgstr "Guardando..."
+
+msgid "We could not load your profile. Close and try again."
+msgstr "No pudimos cargar tu perfil. Cierra e intenta de nuevo."
+
+msgid "Write your name."
+msgstr "Escribe tu nombre."
+
+msgid "Your profile was saved"
+msgstr "Guardamos tu perfil"
+
+msgid "Alerts on this phone"
+msgstr "Avisos en este celular"
+
+msgid "Alerts on this computer"
+msgstr "Avisos en esta computadora"
+
+msgid "They are blocked. Allow them in your phone or browser settings."
+msgstr "Están bloqueados. Actívalos en los ajustes de tu celular o navegador."
+
+msgid "On iPhone they arrive with the app installed."
+msgstr "En iPhone llegan con la app instalada."
+
+msgid "or"
+msgstr "o"
+
+msgid "with the annual pass"
+msgstr "con el pase anual"
+
+msgid "with a pass"
+msgstr "con un pase"
+
+msgid "See everything it includes"
+msgstr "Ver todo lo que incluye"
+
+msgid "When you finish, open TanArtistic from its new icon and turn them on in Alerts."
+msgstr "Al terminar, abre TanArtistic desde su nuevo ícono y activa los avisos en Yo > Avisos."
+
+msgid "This page is not for you"
+msgstr "No puedes ver esta página"
+
+msgid "Log in to see it"
+msgstr "Inicia sesión para verla"
+
+msgid "Your account does not have access to this page."
+msgstr "Tu cuenta no tiene acceso a esta página."
+
+msgid "Use the email of your purchase."
+msgstr "Entra con el correo de tu compra."
+
+msgid "We could not load your alerts."
+msgstr "No pudimos cargar tus avisos."
+
+msgid "Nothing new for now"
+msgstr "Nada nuevo por ahora"
+
+msgid "Here you will see when someone replies to you or a live session is about to start."
+msgstr "Aquí verás cuando alguien te responda o esté por empezar un en vivo."
+
+msgid "Mark as read"
+msgstr "Marcar como leídos"
+
+msgid "This week"
+msgstr "Esta semana"
+
+msgid "Earlier"
+msgstr "Antes"
+
+msgid "Your first certificate goes here"
+msgstr "Tu primer certificado va aquí"
+
+msgid "You get one when you finish a course."
+msgstr "Lo recibes al terminar un curso."
+
+msgid "We could not find this profile."
+msgstr "No encontramos este perfil."
+
+msgid "Courses you can buy"
+msgstr "Cursos que puedes comprar"
+
+msgid "Prices in Mexican pesos."
+msgstr "Precios en pesos mexicanos."

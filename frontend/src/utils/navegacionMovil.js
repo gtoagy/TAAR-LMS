@@ -4,6 +4,7 @@ import { getSidebarLinks } from '@/utils'
 import { useSettings } from '@/stores/settings'
 import { usersStore } from '@/stores/user'
 import { useScreenSize } from '@/utils/composables'
+import { esDelEquipo } from '@/utils/estudio'
 
 /**
  * La navegación del móvil, sacada de la lista única de `getSidebarLinks`.
@@ -89,7 +90,6 @@ export function useNavegacionMovil() {
  */
 const PANTALLAS_CON_BARRA = [
 	'Profile',
-	'Opinion',
 	'Soporte',
 	'Seguimiento',
 ]
@@ -97,13 +97,11 @@ const PANTALLAS_CON_BARRA = [
 /** Títulos de las pantallas que no salen en la navegación. */
 const TITULOS_EXTRA = {
 	Profile: 'Profile',
-	Opinion: 'Your experience',
 }
 
 /** Las que se abren desde otra: arriba a la izquierda llevan la flecha a ella. */
 const VOLVER_A = {
 	Profile: 'Yo',
-	Opinion: 'Yo',
 	Soporte: 'Yo',
 	Seguimiento: 'Yo',
 }
@@ -125,6 +123,8 @@ export function useTituloMovil() {
 		if (!isMobile.value) return null
 		const pantalla = route.matched[0]?.name
 		if (!PANTALLAS_CON_BARRA.includes(pantalla)) return null
+		// El de un alumno trae su encabezado (pages/Estudio/Perfil.vue).
+		if (pantalla === 'Profile' && !esDelEquipo(userResource.data)) return null
 		// El perfil de otra persona no es «Mi perfil»: se queda sin barra.
 		if (
 			pantalla === 'Profile' &&

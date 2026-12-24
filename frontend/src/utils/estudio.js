@@ -1,4 +1,5 @@
 import { createResource } from 'frappe-ui'
+import dayjs from '@/utils/dayjs'
 
 /**
  * Los datos de «Proyecto» y «Yo» (taar_lms/estudio.py).
@@ -55,6 +56,24 @@ export const enumerar = (cosas) =>
 	new Intl.ListFormat(window.lang || 'es', { type: 'conjunction' }).format(
 		cosas,
 	)
+
+export const esDelEquipo = (u) =>
+	!!(
+		u?.is_moderator ||
+		u?.is_instructor ||
+		u?.is_evaluator ||
+		u?.is_system_manager
+	)
+
+/** «$1,490». La moneda se dice una vez, debajo del título de la sección. */
+export const sinMoneda = (precio) => (precio || '').replace(/ MXN$/, '')
+
+/**
+ * El instante de una fecha del servidor. Frappe las guarda sin zona, en la del
+ * sitio (Ajustes del sistema): leídas a secas, en España un aviso de hace un
+ * momento diría «hace 7 horas».
+ */
+export const delServidor = (fecha) => dayjs.tz(fecha, 'America/Mexico_City')
 
 /** Quien entra a los proyectos: con pase o con acceso de por vida. */
 export const tieneMembresia = (m) => !!(m?.is_member || m?.vitalicio)

@@ -1,37 +1,44 @@
 <template>
-	<div class="space-y-1.5">
-		<FormLabel v-if="label" :label="__(label)" :required="required" />
-		<div class="flex items-start gap-4">
-			<div
-				class="relative size-24 shrink-0 overflow-hidden rounded-full border bg-surface-gray-2 grid place-items-center"
+	<div class="grid justify-items-center gap-1">
+		<button
+			type="button"
+			class="taar-foco relative rounded-full"
+			:disabled="subiendo"
+			:aria-label="modelValue ? __('Change my photo') : __('Upload my photo')"
+			@click="elegirArchivo()"
+		>
+			<Retrato
+				class="size-28 text-[3.125rem]"
+				:class="{ 'opacity-50': subiendo }"
+				:foto="modelValue"
+				:nombre="nombre"
+			/>
+			<span
+				class="absolute -bottom-0.5 -end-1 grid size-11 place-items-center rounded-full border-[3px] border-[var(--surface-base)] bg-[var(--taar-primary)] text-white"
 			>
-				<img v-if="modelValue" :src="modelValue" class="size-full object-cover" />
-				<Image v-else class="size-5 stroke-1 text-ink-gray-5" />
-			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<Button :loading="subiendo" @click="elegirArchivo()">
-					{{
-						subiendo
-							? `${__('Uploading')} ${progreso}%`
-							: modelValue
-							? __('Replace')
-							: __('Upload')
-					}}
-				</Button>
-				<!-- Reencuadrar sin volver a subir: la foto que trae del teléfono
-				     casi nunca queda centrada dentro del círculo. -->
-				<Button v-if="modelValue && !subiendo" @click="ajustarActual()">
-					{{ __('Adjust') }}
-				</Button>
-				<Button
-					v-if="modelValue && !subiendo"
-					variant="ghost"
-					theme="red"
-					@click="emit('update:modelValue', '')"
-				>
-					{{ __('Remove') }}
-				</Button>
-			</div>
+				<Camera class="size-5" :stroke-width="1.7" aria-hidden="true" />
+			</span>
+		</button>
+		<p v-if="subiendo" role="status" class="text-[0.9375rem] text-ink-gray-6">
+			{{ `${__('Uploading')} ${progreso}%` }}
+		</p>
+		<!-- Reencuadrar sin volver a subir: la foto que trae del teléfono casi
+		     nunca queda centrada dentro del círculo. -->
+		<div v-else-if="modelValue" class="flex gap-5">
+			<button
+				type="button"
+				class="taar-foco min-h-11 text-[0.9375rem] font-bold text-[var(--taar-acento)] underline"
+				@click="ajustarActual()"
+			>
+				{{ __('Adjust') }}
+			</button>
+			<button
+				type="button"
+				class="taar-foco min-h-11 text-[0.9375rem] font-bold text-[var(--taar-acento)] underline"
+				@click="emit('update:modelValue', '')"
+			>
+				{{ __('Remove') }}
+			</button>
 		</div>
 
 		<input
@@ -47,16 +54,17 @@
 </template>
 
 <script setup>
-import { Button, FileUploadHandler, FormLabel, toast } from 'frappe-ui'
-import { Image } from 'lucide-vue-next'
+import { FileUploadHandler, toast } from 'frappe-ui'
+import { Camera } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { validateFile } from '@/utils'
+import Retrato from '@/components/Estudio/Retrato.vue'
 import RecortarFoto from '@/components/Modals/RecortarFoto.vue'
 
 const props = defineProps({
 	modelValue: { type: String, default: '' },
-	label: { type: String, default: '' },
-	required: { type: Boolean, default: false },
+	/** Sin foto se ve su inicial. */
+	nombre: { type: String, default: '' },
 })
 
 const emit = defineEmits(['update:modelValue'])

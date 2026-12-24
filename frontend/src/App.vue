@@ -20,14 +20,13 @@
 			v-model="mostrarAsistente"
 			:session-id="sessionIdPago"
 		/>
-		<NotificationPanel />
 		<Dialogs />
 	</FrappeUIProvider>
 </template>
 <script setup>
 import { FrappeUIProvider } from 'frappe-ui'
 import { Dialogs } from '@/utils/dialogs'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { useScreenSize } from './utils/composables'
 import { useSettings } from '@/stores/settings'
 import { useRoute } from 'vue-router'
@@ -36,8 +35,8 @@ import MobileLayout from './components/Layouts/MobileLayout.vue'
 import NoSidebarLayout from './components/Layouts/NoSidebarLayout.vue'
 import InvitacionInstalar from '@/components/InvitacionInstalar.vue'
 import BarraResena from '@/components/BarraResena.vue'
-import NotificationPanel from '@/components/Notifications/NotificationPanel.vue'
 import { usersStore } from '@/stores/user'
+import { esDelEquipo } from '@/utils/estudio'
 import { sessionStore } from '@/stores/session'
 import {
 	recogerPagoPendiente,
@@ -61,6 +60,15 @@ const sessionIdPago = ref(recogerPagoPendiente())
 const mostrarAsistente = ref(false)
 
 const { userResource } = usersStore()
+
+// Con la cara del estudio, también los botones y ventanas que siguen siendo de
+// frappe-ui. El equipo se queda con los compactos (styles/estudio.css).
+watchEffect(() => {
+	document.documentElement.toggleAttribute(
+		'data-alumno',
+		!esDelEquipo(userResource.data),
+	)
+})
 // El store entero y no `const { isLoggedIn } = ...`: al desestructurarlo, pinia
 // entrega el valor ya desenvuelto y no el computed, así que la variable se queda
 // congelada en lo que valiera al cargar la página. Leyéndolo como propiedad

@@ -3,19 +3,11 @@
 		<div class="mx-auto max-w-[60rem] lg:mx-0">
 			<template v-if="session.isLoggedIn">
 				<header class="flex items-center gap-3.5">
-					<img
-						v-if="yo?.user_image"
-						:src="yo.user_image"
-						alt=""
-						class="size-[3.75rem] shrink-0 rounded-full object-cover"
+					<Retrato
+						class="size-[3.75rem] text-[1.75rem]"
+						:foto="yo?.user_image"
+						:nombre="nombre"
 					/>
-					<span
-						v-else
-						aria-hidden="true"
-						class="grid size-[3.75rem] shrink-0 place-items-center rounded-full bg-[#c5b7ff] pt-1 font-[League_Spartan] text-[1.75rem] font-bold leading-none text-[#07181f]"
-					>
-						{{ nombre.charAt(0).toUpperCase() }}
-					</span>
 					<span class="min-w-0 flex-1">
 						<strong class="taar-titulo block truncate pb-1 text-[1.625rem]">{{
 							nombre
@@ -24,14 +16,15 @@
 							cuantasObras
 						}}</span>
 					</span>
-					<router-link
+					<button
 						v-if="yo?.username"
-						:to="{ name: 'Profile', params: { username: yo.username } }"
+						type="button"
 						class="taar-foco grid size-11 shrink-0 place-items-center rounded-full border border-[var(--taar-trazo)] text-ink-gray-9"
 						:aria-label="__('Edit my profile')"
+						@click="editando = true"
 					>
 						<Pencil class="size-5" :stroke-width="1.7" aria-hidden="true" />
-					</router-link>
+					</button>
 				</header>
 
 				<h1 class="taar-titulo mt-7 text-[2.625rem]">
@@ -173,20 +166,15 @@
 						:ruta="{ name: 'Membresia' }"
 					/>
 					<FilaYo
-						v-if="yo?.username"
 						icono="Award"
 						:titulo="__('Achievements')"
 						:detalle="certificados"
-						:ruta="{
-							name: 'ProfileCertificates',
-							params: { username: yo.username },
-						}"
+						:ruta="{ name: 'Logros' }"
 					/>
 					<FilaYo
 						icono="Bell"
-						data-notifications-trigger
 						:titulo="__('Alerts')"
-						:accion="toggleNotifications"
+						:ruta="{ name: 'Avisos' }"
 					>
 						<span
 							v-if="noLeidas"
@@ -241,7 +229,7 @@
 					v-if="session.isLoggedIn"
 					icono="LogOut"
 					:titulo="__('Log out')"
-					:accion="() => session.logout.submit()"
+					:accion="() => session.salir()"
 					:flecha="false"
 				/>
 			</ul>
@@ -249,7 +237,7 @@
 			<!-- En la computadora esto ya está en el menú lateral. -->
 			<section v-if="isMobile && administrar.length" class="mt-12">
 				<h2 class="taar-titulo text-[1.625rem]">
-					{{ esDelEquipo ? __('Manage') : __('More') }}
+					{{ esEquipo ? __('Manage') : __('More') }}
 				</h2>
 				<ul class="mt-2">
 					<FilaYo
@@ -262,25 +250,28 @@
 				</ul>
 			</section>
 		</div>
+		<HojaPerfil v-if="session.isLoggedIn" v-model="editando" />
 	</div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { LoadingIndicator, usePageMeta } from 'frappe-ui'
 import { Camera, ChevronRight, Pencil } from 'lucide-vue-next'
 import FilaYo from '@/components/Estudio/FilaYo.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
+import HojaPerfil from '@/components/Estudio/HojaPerfil.vue'
 import Polaroid from '@/components/Estudio/Polaroid.vue'
+import Retrato from '@/components/Estudio/Retrato.vue'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
-import { toggleNotifications } from '@/stores/notifications'
 import { enlacesDeAyuda, pedirEnlacesDeAyuda } from '@/utils/ayuda'
 import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { useScreenSize } from '@/utils/composables'
 import { useNavegacionMovil } from '@/utils/navegacionMovil'
 import { applyTheme, theme } from '@/utils/theme'
 import {
+	esDelEquipo,
 	membresia,
 	mesDe,
 	misObras,
@@ -302,6 +293,7 @@ const TEMAS = [
 // El store entero: desestructurado, `isLoggedIn` se queda congelado.
 const session = sessionStore()
 const { userResource } = usersStore()
+const editando = ref(false)
 const { isMobile } = useScreenSize()
 const { administrar } = useNavegacionMovil()
 const { noLeidas, contador } = useAvisosSinLeer()
@@ -319,15 +311,7 @@ const nombre = computed(
 )
 const obras = computed(() => misObras.data?.obras || [])
 const enCurso = computed(() => misObras.data?.en_curso)
-const esDelEquipo = computed(
-	() =>
-		!!(
-			yo.value?.is_moderator ||
-			yo.value?.is_instructor ||
-			yo.value?.is_evaluator ||
-			yo.value?.is_system_manager
-		),
-)
+const esEquipo = computed(() => esDelEquipo(yo.value))
 
 const cuantasObras = computed(() => {
 	if (!misObras.data) return ''

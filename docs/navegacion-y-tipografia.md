@@ -157,14 +157,14 @@ avisos tienen que librarla con el mismo número:
 del escritorio se ve bien.
 
 `MobileLayout.vue` libra la muesca con `pt-[env(safe-area-inset-top)]`, la
-píldora libra el indicador de inicio con `--nav-borde`, y el panel de avisos, que
-en el móvil ocupa la pantalla entera, lleva su propio relleno arriba.
+píldora libra el indicador de inicio con `--nav-borde`.
 
 ### Capas
 
 | Capa | Qué |
 |---|---|
-| `z-30` | Barra superior; panel de avisos (fijo, pantalla entera) |
+| `z-50` | Las hojas (`Estudio/Hoja.vue`) y su velo: la que se abre encima tapa a la otra |
+| `z-30` | Barra superior |
 | `z-20` | Píldora |
 
 ---
@@ -184,7 +184,7 @@ deja todas las transiciones y animaciones en nada.
 
 `BarraSuperiorMovil.vue`. Solo en el móvil y solo en las pantallas de
 `PANTALLAS_CON_BARRA` (`navegacionMovil.js`). Las del estudio (Inicio, Cursos y la
-ficha, Proyecto, Lección, Yo, Membresía y En vivo) traen su propio encabezado, con
+ficha, Proyecto, Lección, Yo, Membresía, Avisos, Logros, la reseña y En vivo) traen su propio encabezado, con
 su `<h1>`. Las de administración conservan su cabecera de upstream, que trae
 controles que hacen falta (guardar, crear).
 
@@ -203,15 +203,21 @@ Con la barra puesta, las pantallas no repiten su título. Su `<h1>` lleva
 ### Los lados: su perfil y sus avisos
 
 - **Izquierda, el avatar**, que lleva a «Yo». En las pantallas que se abren desde
-  otra (Mi perfil, Opinión…) va una flecha a esa otra: `VOLVER_A` en
+  otra (Soporte, Seguimiento…) va una flecha a esa otra: `VOLVER_A` en
   `navegacionMovil.js`.
 - **Derecha, la campana.** Con el contador de avisos sin leer (de 9 en adelante,
-  «9+») y abre el panel de avisos. El contador usa el recurso y la clave de caché
-  del panel lateral, así que al marcar uno como leído baja solo, y se recarga con
-  el socket `publish_lms_notifications`. El botón lleva
-  `data-notifications-trigger`: sin él, el clic que abre el panel cuenta como clic
-  fuera y lo vuelve a cerrar.
+  «9+») y lleva a la pantalla «Avisos». El contador usa el recurso y la clave de
+  caché del panel lateral, así que al marcar uno como leído baja solo, y se recarga
+  con el socket `publish_lms_notifications`.
 - Las dos columnas miden 44 px, para que el título quede centrado.
+
+### Lo que sigue siendo de Frappe
+
+Comentarios, entregas, cuestionarios y ventanas usan componentes de frappe-ui. Para
+los alumnos toman la forma de los del estudio en `styles/estudio.css`, con el
+atributo `data-alumno` que `App.vue` pone en `<html>`. El equipo ve los de siempre.
+Lo mismo con el perfil: `Estudio/Perfil.vue` para los alumnos y `Profile.vue`, con
+sus pestañas, para el equipo.
 
 ### Sin sesión: «Iniciar sesión» arriba a la derecha
 

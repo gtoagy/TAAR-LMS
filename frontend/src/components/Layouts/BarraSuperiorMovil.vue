@@ -45,23 +45,17 @@
 			{{ titulo }}
 		</h1>
 
-		<!-- `data-notifications-trigger`: sin él, el clic que abre el panel cuenta
-		     como clic fuera del panel y lo vuelve a cerrar en el acto. -->
-		<button
+		<router-link
 			v-if="userResource.data"
-			type="button"
+			:to="{ name: 'Avisos' }"
 			class="taar-barra-boton justify-self-end text-ink-gray-7"
-			data-notifications-trigger
-			aria-haspopup="dialog"
-			:aria-expanded="panelVisible"
 			:aria-label="etiquetaAvisos"
-			@click="toggleNotifications"
 		>
 			<Bell class="size-5" :stroke-width="1.75" />
 			<span v-if="noLeidas" class="taar-contador absolute end-1.5 top-1.5">
 				{{ contador }}
 			</span>
-		</button>
+		</router-link>
 		<BotonIniciarSesion v-else-if="!session.isLoggedIn" />
 	</header>
 </template>
@@ -72,7 +66,6 @@ import { Avatar } from 'frappe-ui'
 import { ArrowLeft, Bell } from 'lucide-vue-next'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
-import { panelVisible, toggleNotifications } from '@/stores/notifications'
 import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { useTituloMovil } from '@/utils/navegacionMovil'
 import BotonIniciarSesion from '@/components/Layouts/BotonIniciarSesion.vue'

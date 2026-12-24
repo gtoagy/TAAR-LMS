@@ -95,6 +95,8 @@
 				<div class="mt-6 grid gap-5 sm:grid-cols-2">
 					<TarjetaPase
 						destacada
+						detalles
+						@detalles="verIncluye('anual')"
 						:titulo="__('Annual pass')"
 						:precio="m.price_display_anual"
 						:cada="__('a year')"
@@ -109,6 +111,8 @@
 					/>
 					<!-- Mientras dure la oferta de apertura, el mensual abre todo. -->
 					<TarjetaPase
+						detalles
+						@detalles="verIncluye('mensual')"
 						:titulo="__('Monthly pass')"
 						:precio="m.price_display"
 						:cada="__('a month')"
@@ -126,7 +130,7 @@
 									]
 						"
 						:boton="__('Choose the monthly')"
-						:href="comprar(m.especial ? 'especial' : 'mensual')"
+						:href="comprar(mensual)"
 					/>
 				</div>
 				<p class="mt-4 text-[0.875rem] text-ink-gray-6">
@@ -143,6 +147,15 @@
 			</template>
 		</div>
 	</div>
+
+	<HojaIncluye
+		v-if="m && !m.is_member"
+		v-model="incluyeAbierto"
+		:anual="cual === 'anual'"
+		:con-todo="!!m.especial"
+		:precio="cual === 'anual' ? m.price_display_anual : m.price_display"
+		:href="comprar(cual === 'anual' ? 'anual' : mensual)"
+	/>
 
 	<!-- Con PayPal se cancela aquí mismo, y se pregunta antes. -->
 	<Hoja v-model="confirmando" :titulo="__('Cancel my pass')">
@@ -182,6 +195,7 @@ import { createResource, LoadingIndicator, usePageMeta } from 'frappe-ui'
 import Encabezado from '@/components/Estudio/Encabezado.vue'
 import FilaYo from '@/components/Estudio/FilaYo.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
+import HojaIncluye from '@/components/Estudio/HojaIncluye.vue'
 import TarjetaPase from '@/components/Estudio/TarjetaPase.vue'
 import { sessionStore } from '@/stores/session'
 import { enlacesDeAyuda, pedirEnlacesDeAyuda } from '@/utils/ayuda'
@@ -260,6 +274,14 @@ const PORTAL = '/api/method/taar_lms.api.ir_a_portal'
 const PAYPAL = 'https://www.paypal.com/myaccount/autopay/'
 /** La misma puerta que usa la landing: sabe explicarse si la compra no puede empezar. */
 const comprar = (plan) => `/comprar/${plan}${VOLVER}`
+const mensual = computed(() => (m.value?.especial ? 'especial' : 'mensual'))
+
+const incluyeAbierto = ref(false)
+const cual = ref('anual')
+const verIncluye = (pase) => {
+	cual.value = pase
+	incluyeAbierto.value = true
+}
 
 const PRINCIPAL = {
 	tarjeta: {

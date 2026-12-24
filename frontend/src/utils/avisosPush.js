@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { call, createResource, getCachedResource } from 'frappe-ui'
-import { notifications, panelVisible } from '@/stores/notifications'
+import { notifications } from '@/stores/notifications'
 import { sessionStore } from '@/stores/session'
 import { esInstalada, esIOS } from '@/utils/appInstalable'
 import { getLmsBasePath } from '@/utils/basePath'
@@ -23,6 +23,7 @@ import { getLmsBasePath } from '@/utils/basePath'
  * - 'no-soportado': el navegador no tiene avisos.
  * - 'sin-configurar': el servidor no tiene los avisos encendidos para su cuenta.
  * - 'sin-preguntar': todavía no se le ha pedido el permiso.
+ * - 'apagado': los apagó a mano en este aparato (InterruptorAvisos.vue).
  */
 
 const METODOS = 'taar_lms.avisos_push'
@@ -51,6 +52,25 @@ export function plataforma() {
 	return 'computadora'
 }
 
+// Con el permiso dado, el aparato se vuelve a registrar en cada arranque: sin esta
+// marca, apagar los avisos duraría hasta la siguiente visita.
+const CLAVE_APAGADO = 'taar-avisos-apagados'
+function apagadoAqui() {
+	try {
+		return !!localStorage.getItem(CLAVE_APAGADO)
+	} catch {
+		return false
+	}
+}
+function marcarApagado(si) {
+	try {
+		if (si) localStorage.setItem(CLAVE_APAGADO, '1')
+		else localStorage.removeItem(CLAVE_APAGADO)
+	} catch {
+		// Sin localStorage se vuelve a encender en la próxima visita.
+	}
+}
+
 /** El estado sin mirar la suscripción: lo que se sabe en el acto. */
 function estadoSinSuscripcion() {
 	// Primero el servidor: sin avisos para esta cuenta, ni siquiera se le dice
@@ -61,7 +81,7 @@ function estadoSinSuscripcion() {
 	}
 	if (Notification.permission === 'denied') return 'negado'
 	if (Notification.permission === 'default') return 'sin-preguntar'
-	return 'con-permiso'
+	return apagadoAqui() ? 'apagado' : 'con-permiso'
 }
 
 /** La llave VAPID viaja en base64url; la Push API la quiere en bytes. */
@@ -171,6 +191,7 @@ export function asegurarSuscripcion() {
  * Por eso la configuración tiene que haber llegado antes de pintar el botón.
  */
 export async function activarAvisos() {
+	marcarApagado(false)
 	if (!soportaPush()) return estadoSinSuscripcion()
 	let permiso = Notification.permission
 	if (permiso === 'default') {
@@ -185,6 +206,52 @@ export async function activarAvisos() {
 		return estadoPush.value
 	}
 	return asegurarSuscripcion()
+}
+
+/**
+ * Da de baja este aparato, en el servidor y en el navegador. Si algo falla, falla:
+ * decir que quedó apagado cuando todavía suena es peor que un error.
+ */
+async function darDeBaja() {
+	// Un registro a medias volvería a guardarlo justo después de quitarlo.
+	await enVuelo?.catch(() => {})
+	const registro = await registroListo()
+	const suscripcion = await registro.pushManager.getSubscription()
+	if (!suscripcion) return
+	const { endpoint } = suscripcion
+	const aparatos = await call(`${METODOS}.mis_dispositivos`, { endpoint })
+	const este = aparatos.find((a) => a.este)
+	if (este) await call(`${METODOS}.quitar`, { dispositivo: este.name })
+	await suscripcion.unsubscribe()
+}
+
+/** Apagarlos solo en este aparato: los demás siguen recibiendo. */
+export async function apagarAvisos() {
+	await darDeBaja()
+	marcarApagado(true)
+	estadoPush.value = 'apagado'
+}
+
+/**
+ * Al cerrar sesión: los avisos de una cuenta no siguen sonando donde ya salió. Sin
+ * marca, así al volver a entrar se registra solo. Nunca detiene la salida.
+ */
+export function soltarAparato() {
+	if (!soportaPush() || Notification.permission !== 'granted') return
+	return Promise.race([
+		darDeBaja().catch(() => {}),
+		new Promise((seguir) => setTimeout(seguir, 2000)),
+	])
+}
+
+/** La dirección completa, solo si es de este mismo sitio. */
+export function enlaceDelSitio(enlace) {
+	try {
+		const url = new URL(enlace, window.location.origin)
+		return url.origin === window.location.origin ? url.href : null
+	} catch {
+		return null
+	}
 }
 
 /** El endpoint de este aparato: así se reconoce en la lista, no por el user agent. */
@@ -203,8 +270,8 @@ export async function endpointLocal() {
  * Lleva un enlace del servidor (`/lms/...`) a su pantalla, sin recargar.
  *
  * Devuelve false si no es una pantalla de la escuela, y quien llama decide qué
- * hacer. Lo usan el service worker al tocar un aviso con la app abierta y el
- * panel de la campana.
+ * hacer. Lo usan el service worker al tocar un aviso con la app abierta y la
+ * pantalla de avisos.
  */
 export function navegarDentro(router, enlace) {
 	if (!enlace) return false
@@ -231,9 +298,10 @@ function escucharServiceWorker(router) {
 		if (type === MENSAJE_AVISO) {
 			// El mismo contador de siempre, no uno nuevo.
 			getCachedResource('Unread Notifications Count')?.reload()
-			if (panelVisible.value) notifications.reload()
+			if (router.currentRoute.value.name === 'Avisos') notifications.reload()
 		} else if (type === MENSAJE_NAVEGAR) {
-			if (!navegarDentro(router, ruta)) window.location.assign(ruta)
+			const enlace = enlaceDelSitio(ruta)
+			if (enlace && !navegarDentro(router, ruta)) window.location.assign(enlace)
 		}
 	})
 }

@@ -1,10 +1,12 @@
 <template>
-	<!-- Una hoja que sube desde abajo. Se cierra con la X, con el velo o con Esc. -->
+	<!-- Una hoja que sube desde abajo. Se cierra con la X, con el velo o con Esc.
+	     Velo y hoja van en el mismo nivel: la que se abre encima tapa a la de abajo.
+	     En `pie` va el botón que se queda a la vista mientras se baja. -->
 	<Teleport to="body">
 		<Transition name="taar-hoja-velo">
 			<div
 				v-if="modelValue"
-				class="fixed inset-0 z-40 bg-black/50"
+				class="fixed inset-0 z-50 bg-black/50"
 				@click="cerrar"
 			/>
 		</Transition>
@@ -34,6 +36,12 @@
 				>
 					<slot />
 				</div>
+				<footer
+					v-if="$slots.pie"
+					class="border-t border-[var(--taar-linea)] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3.5"
+				>
+					<slot name="pie" />
+				</footer>
 			</section>
 		</Transition>
 	</Teleport>
@@ -50,12 +58,21 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const cerrar = () => emit('update:modelValue', false)
 
+// Con una hoja sobre otra, cerrar la de arriba no suelta la página.
+let contada = false
+const contar = (si) => {
+	if (si === contada) return
+	contada = si
+	abiertas += si ? 1 : -1
+	document.body.style.overflow = abiertas ? 'hidden' : ''
+}
+
 const botonCerrar = ref(null)
 let desde = null
 watch(
 	() => props.modelValue,
 	async (abierta) => {
-		document.body.style.overflow = abierta ? 'hidden' : ''
+		contar(abierta)
 		if (abierta) {
 			desde = document.activeElement
 			await nextTick()
@@ -63,9 +80,11 @@ watch(
 		} else desde?.focus?.()
 	},
 )
-onBeforeUnmount(() => {
-	document.body.style.overflow = ''
-})
+onBeforeUnmount(() => contar(false))
+</script>
+
+<script>
+let abiertas = 0
 </script>
 
 <style>

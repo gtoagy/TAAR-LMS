@@ -196,20 +196,17 @@
 						</div>
 					</section>
 					<section v-if="sueltos.length">
-						<h2 class="taar-titulo mb-4 text-[1.625rem]">
-							{{
-								tieneCursos
-									? __('Buy another course')
-									: __('Buy a single course')
-							}}
+						<h2 class="taar-titulo text-[1.625rem]">
+							{{ __('Courses you can buy') }}
 						</h2>
-						<div class="grid gap-3.5 sm:grid-cols-2">
-							<FilaCurso
-								v-for="c in sueltos"
-								:key="c.curso"
-								:curso="c"
-								:detalle="__('{0}, yours forever').format(c.precio)"
-							/>
+						<p
+							v-if="sueltos.some((c) => c.precio.endsWith('MXN'))"
+							class="mt-1.5 text-[0.9375rem] text-ink-gray-6"
+						>
+							{{ __('Prices in Mexican pesos.') }}
+						</p>
+						<div class="mt-4 grid gap-3.5 sm:grid-cols-2">
+							<FilaCompra v-for="c in sueltos" :key="c.curso" :curso="c" />
 						</div>
 					</section>
 				</template>
@@ -223,6 +220,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { LoadingIndicator } from 'frappe-ui'
 import { Search, X } from 'lucide-vue-next'
 import BotonIniciarSesion from '@/components/Layouts/BotonIniciarSesion.vue'
+import FilaCompra from '@/components/Estudio/FilaCompra.vue'
 import FilaCurso from '@/components/Estudio/FilaCurso.vue'
 import TarjetaCurso from '@/components/Estudio/TarjetaCurso.vue'
 import { useScreenSize } from '@/utils/composables'
@@ -248,7 +246,6 @@ const conMembresia = computed(
 	() => props.esDelEquipo || tieneMembresia(membresia.data),
 )
 const precio = computed(() => membresia.data?.price_display)
-const tieneCursos = computed(() => cursos.value.some((c) => c.inscrito))
 
 /** Lo que sigue. A quien compró un solo curso se le enseña aunque no empiece. */
 const empezados = computed(() =>

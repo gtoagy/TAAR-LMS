@@ -47,14 +47,14 @@
 			>
 				{{ __('Begin') }}
 			</span>
-			<span v-else class="text-[0.875rem] font-bold text-[var(--taar-acento)]">
-				{{
-					curso.solo_anual
-						? __('With the annual pass')
-						: curso.en_membresia
-							? __('With the membership')
-							: curso.precio
-				}}
+			<span v-else class="text-[0.875rem] leading-snug text-ink-gray-6">
+				<template v-if="curso.precio">
+					<strong class="text-ink-gray-9">{{ curso.precio }}</strong>
+					<template v-if="curso.en_membresia">{{ ` ${__('or')} ` }}</template>
+				</template>
+				<strong v-if="curso.en_membresia" class="text-[var(--taar-acento)]">{{
+					curso.solo_anual ? __('with the annual pass') : __('with a pass')
+				}}</strong>
 			</span>
 		</slot>
 	</component>

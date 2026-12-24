@@ -5,16 +5,14 @@
 				<p class="text-[1rem] font-semibold text-ink-gray-9">
 					{{ __('Hi, {0}. Shall we paint?').format(nombre) }}
 				</p>
-				<button
-					type="button"
-					data-notifications-trigger
+				<router-link
+					:to="{ name: 'Avisos' }"
 					class="taar-foco taar-redondo"
 					:aria-label="
 						noLeidas
 							? __('Notifications ({0} unread)').format(noLeidas)
 							: __('Notifications')
 					"
-					@click="toggleNotifications"
 				>
 					<Bell class="size-5" :stroke-width="1.7" aria-hidden="true" />
 					<span
@@ -23,7 +21,7 @@
 						class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--taar-primary)] px-1 text-[0.6875rem] font-bold tabular-nums text-white"
 						>{{ contador }}</span
 					>
-				</button>
+				</router-link>
 			</header>
 
 			<router-link
@@ -149,7 +147,6 @@ import FilaCurso from '@/components/Estudio/FilaCurso.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PolaroidGrande from '@/components/Estudio/PolaroidGrande.vue'
 import TarjetaEnVivo from '@/components/Estudio/TarjetaEnVivo.vue'
-import { toggleNotifications } from '@/stores/notifications'
 import { usersStore } from '@/stores/user'
 import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { pasoActual } from '@/utils/caminoDelProyecto'

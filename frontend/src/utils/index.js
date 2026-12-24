@@ -547,6 +547,8 @@ const getSidebarItems = (forMobile = false) => {
 						'Yo',
 						'Membresia',
 						'Opinion',
+						'Avisos',
+						'Logros',
 						'Profile',
 						'ProfileAbout',
 						'ProfileCertificates',

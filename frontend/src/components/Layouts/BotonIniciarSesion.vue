@@ -4,19 +4,17 @@
 	     enterarse de por qué. Va arriba a la derecha, donde iría su campana: en
 	     la barra superior del móvil y en la cabecera de las pantallas que no la
 	     llevan (la ficha del curso). -->
-	<Button
+	<button
 		v-if="!session.isLoggedIn"
-		variant="solid"
-		size="md"
-		class="shrink-0"
+		type="button"
+		class="taar-boton !min-h-11 !w-auto shrink-0 !px-5 !text-[0.9375rem]"
 		@click="entrar"
 	>
 		{{ __('Log in') }}
-	</Button>
+	</button>
 </template>
 
 <script setup>
-import { Button } from 'frappe-ui'
 import { sessionStore } from '@/stores/session'
 
 // El store entero: desestructurado, `isLoggedIn` se queda congelado (App.vue).

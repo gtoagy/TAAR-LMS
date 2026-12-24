@@ -40,6 +40,15 @@
 			>
 				{{ boton }}
 			</component>
+			<button
+				v-if="detalles"
+				type="button"
+				class="taar-foco mx-auto -mb-3 mt-1 flex min-h-11 items-center px-2 text-[0.9375rem] font-bold underline"
+				:class="destacada ? 'text-current' : 'text-[var(--taar-acento)]'"
+				@click="$emit('detalles')"
+			>
+				{{ __('See everything it includes') }}
+			</button>
 		</div>
 	</section>
 </template>
@@ -57,5 +66,8 @@ defineProps({
 	href: { type: String, default: '' },
 	ruta: { type: Object, default: null },
 	destacada: { type: Boolean, default: false },
+	/** Pinta el enlace que abre todo lo que incluye (HojaIncluye.vue). */
+	detalles: { type: Boolean, default: false },
 })
+defineEmits(['detalles'])
 </script>
