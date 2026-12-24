@@ -1,7 +1,10 @@
 <template>
 	<!-- El camino del proyecto: una mancha por paso, unidas por la pincelada. Lo
 	     pintado va en color y lo que falta, punteado. -->
-	<div class="relative" :style="{ height: `${camino.alto}px` }">
+	<div
+		class="relative"
+		:style="{ height: `${camino.alto}px`, '--tapado': `${tapado}px` }"
+	>
 		<svg
 			aria-hidden="true"
 			:viewBox="`0 0 100 ${camino.alto}`"
@@ -233,8 +236,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useElementSize } from '@vueuse/core'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useElementSize, useEventListener } from '@vueuse/core'
 import { Check } from 'lucide-vue-next'
 import PincelIcon from '@/components/Icons/PincelIcon.vue'
 import Boceto from '@/components/Estudio/Boceto.vue'
@@ -245,6 +248,8 @@ import { colorDePintura } from '@/utils/pinturas'
 
 const props = defineProps({
 	proyecto: { type: Object, required: true },
+	/** Los píxeles de arriba que tapa el encabezado fijo. */
+	tapado: { type: Number, default: 0 },
 })
 
 const fallo = ref(false)
@@ -275,7 +280,7 @@ const camino = computed(() =>
 
 // Quien ya avanzó abre la pantalla en su paso, no en lo que ya pintó. En el
 // primero no hace falta: está arriba, junto al encabezado.
-onMounted(async () => {
+const centrar = async () => {
 	if (camino.value.actual === 0) return
 	await document.fonts?.ready
 	// Dos cuadros: en el primero se mide la tarjeta y el camino se acomoda.
@@ -284,7 +289,21 @@ onMounted(async () => {
 			elemento.value?.scrollIntoView({ block: 'center' }),
 		),
 	)
-})
+}
+onMounted(centrar)
+
+// La sesión en vivo llega después y hace crecer el encabezado: se vuelve a
+// centrar, salvo que ya haya movido la pantalla.
+const movida = ref(false)
+for (const gesto of ['wheel', 'touchmove', 'keydown'])
+	useEventListener(window, gesto, () => (movida.value = true), {
+		passive: true,
+		once: true,
+	})
+watch(
+	() => props.tapado,
+	() => !movida.value && centrar(),
+)
 
 const lugar = (i) => ({
 	left: `${camino.value.puntos[i].x}%`,
@@ -301,6 +320,8 @@ const etiqueta = (x) =>
 <style>
 /* El renglón entero de un paso se toca, no solo su mancha. */
 .taar-paso {
+	/* Con el teclado, el paso enfocado no queda debajo del encabezado. */
+	scroll-margin: calc(3rem + var(--tapado, 0px)) 0 var(--nav-safe);
 	position: absolute;
 	inset-inline: 0;
 	height: 0;
@@ -327,8 +348,9 @@ const etiqueta = (x) =>
 	border: 1px solid var(--taar-linea);
 	border-radius: 1.375rem;
 	background: var(--taar-tarjeta);
-	/* Al centrarla cuentan también su mancha, arriba, y la barra de abajo. */
-	scroll-margin: 9.5rem 0 var(--nav-safe);
+	/* Al centrarla cuentan también, arriba, su mancha y el encabezado fijo, y
+	   abajo, la barra. */
+	scroll-margin: calc(9.5rem + var(--tapado, 0px)) 0 var(--nav-safe);
 }
 .taar-tarjeta-del-camino::before {
 	content: '';

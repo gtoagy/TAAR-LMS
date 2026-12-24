@@ -87,14 +87,21 @@
 			v-else
 			class="mx-auto max-w-[26.25rem] lg:mx-0 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,22rem)_minmax(0,26.25rem)] lg:items-start lg:gap-20"
 		>
-			<div class="lg:sticky lg:top-9">
+			<!-- El encabezado no se va: el camino pasa por debajo. -->
+			<div
+				ref="encabezado"
+				class="lg:sticky lg:top-9"
+				:class="{ 'taar-encabezado-fijo': fijo }"
+			>
 				<section
 					class="overflow-hidden rounded-[1.25rem] border border-[var(--taar-linea)] bg-[var(--taar-tarjeta)]"
 				>
 					<div class="flex items-stretch">
-						<div class="min-w-0 flex-1 px-[1.125rem] py-4">
-							<h1 class="taar-titulo text-[1.6875rem]">{{ p.titulo }}</h1>
-							<p class="mt-1.5 text-[0.9375rem] text-ink-gray-6">
+						<div class="min-w-0 flex-1 px-[1.125rem] py-3 lg:py-4">
+							<h1 class="taar-titulo text-[1.5rem] lg:text-[1.6875rem]">
+								{{ p.titulo }}
+							</h1>
+							<p class="mt-1 text-[0.9375rem] text-ink-gray-6 lg:mt-1.5">
 								{{ avance }}
 							</p>
 						</div>
@@ -115,7 +122,7 @@
 						v-if="sesion || puedeProgramar"
 						:to="sesion ? rutaDelEnVivo : undefined"
 						:type="sesion ? undefined : 'button'"
-						class="taar-foco flex min-h-14 w-full items-center gap-3 border-t border-[var(--taar-linea)] px-[1.125rem] py-2 text-start text-[0.9375rem] leading-snug text-ink-gray-9"
+						class="taar-foco flex min-h-12 w-full items-center gap-3 border-t border-[var(--taar-linea)] px-[1.125rem] py-1.5 lg:min-h-14 text-start text-[0.9375rem] leading-snug text-ink-gray-9"
 						@click="sesion ? null : (programando = true)"
 					>
 						<Video
@@ -163,7 +170,7 @@
 				/>
 			</div>
 
-			<Camino class="mt-[1.625rem] lg:mt-0" :proyecto="p" />
+			<Camino class="mt-2.5 lg:mt-0" :proyecto="p" :tapado="fijo ? alto : 0" />
 		</div>
 
 		<ProgramarSesionModal v-if="programando" v-model="programando" />
@@ -173,6 +180,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { LoadingIndicator, usePageMeta } from 'frappe-ui'
+import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { ChevronRight, Package, Plus, Video } from 'lucide-vue-next'
 import { sessionStore } from '@/stores/session'
 import Camino from '@/components/Estudio/Camino.vue'
@@ -196,6 +204,14 @@ import {
 
 const { brand, isLoggedIn } = sessionStore()
 const programando = ref(false)
+
+// En la computadora va en su propia columna. Con el celular acostado no se fija:
+// se comería media pantalla.
+const encabezado = ref(null)
+const fijo = useMediaQuery('(max-width: 1023px) and (min-height: 480px)')
+const { height: alto } = useElementSize(encabezado, undefined, {
+	box: 'border-box',
+})
 
 onMounted(() => {
 	proyectoDelMes.fetch()
@@ -227,3 +243,28 @@ usePageMeta(() => ({
 	icon: brand.favicon,
 }))
 </script>
+
+<style scoped>
+.taar-encabezado-fijo {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	margin: -1.125rem -1.25rem 0;
+	padding: 1.125rem 1.25rem 0.375rem;
+	background: var(--surface-base);
+}
+/* El camino se desvanece al pasar por debajo, en vez de cortarse. */
+.taar-encabezado-fijo::after {
+	content: '';
+	position: absolute;
+	inset: 100% 0 auto;
+	height: 1rem;
+	background: linear-gradient(var(--surface-base), transparent);
+	pointer-events: none;
+}
+@media (min-width: 640px) {
+	.taar-encabezado-fijo {
+		margin-top: -2.25rem;
+	}
+}
+</style>

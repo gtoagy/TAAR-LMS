@@ -77,7 +77,9 @@ Lo que no es una pestaña vive dentro de una de ellas:
 - **Cursos** (`pages/Estudio/Catalogo.vue`): los suyos arriba y el resto por
   estantes. La lista con filtros es la del equipo, desde «Administrar».
 - **Proyecto** (`pages/Estudio/Proyecto.vue`): el camino del proyecto del mes y, en
-  su encabezado, la sesión en vivo. Abre centrado en el paso donde va el alumno.
+  su encabezado, la sesión en vivo y los materiales. Abre centrado en el paso donde
+  va el alumno, y el encabezado se queda fijo mientras el camino pasa por debajo
+  (menos con el celular acostado).
   `/en-vivo` sigue abriendo, porque los correos la enlazan. Las sesiones son de
   quien tiene membresía: a los demás, el aviso los lleva a verla (`rutaDelEnVivo`).
 
