@@ -113,7 +113,7 @@
 					<component
 						:is="sesion ? 'router-link' : 'button'"
 						v-if="sesion || puedeProgramar"
-						:to="sesion ? { name: 'EnVivo' } : undefined"
+						:to="sesion ? rutaDelEnVivo : undefined"
 						:type="sesion ? undefined : 'button'"
 						class="taar-foco flex min-h-14 w-full items-center gap-3 border-t border-[var(--taar-linea)] px-[1.125rem] py-2 text-start text-[0.9375rem] leading-snug text-ink-gray-9"
 						@click="sesion ? null : (programando = true)"
@@ -129,13 +129,22 @@
 						>
 							{{ __('Schedule a live session') }}
 						</span>
-						<strong v-else-if="abierta" class="flex-1 text-[1rem]">
+						<strong
+							v-else-if="abierta && entraAlEnVivo"
+							class="flex-1 text-[1rem]"
+						>
 							{{ __('Live now') }}
 						</strong>
 						<span v-else class="min-w-0 flex-1">
 							<strong class="text-[1rem]">{{ __('Live') }}:</strong>
 							{{ ' ' }}
 							<span class="inline-block">{{ fechaDeRenglon(sesion) }}</span>
+							<span
+								v-if="!entraAlEnVivo"
+								class="block text-[0.875rem] font-semibold text-[var(--taar-acento)]"
+							>
+								{{ __('It comes with the membership') }}
+							</span>
 						</span>
 						<component
 							:is="sesion ? ChevronRight : Plus"
@@ -177,9 +186,11 @@ import {
 } from '@/utils/estudio'
 import { pasoActual } from '@/utils/caminoDelProyecto'
 import {
+	entraAlEnVivo,
 	estaAbierta,
 	fechaDeRenglon,
 	pedirSesiones,
+	rutaDelEnVivo,
 	sesionesEnVivo,
 } from '@/utils/envivo'
 

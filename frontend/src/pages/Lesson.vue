@@ -1693,13 +1693,6 @@ usePageMeta(() => {
 	display: none;
 }
 
-@media (max-width: 767px) and (min-height: 501px) {
-	.taar-leccion #editor .taar-bloque-video {
-		position: sticky;
-		top: 4rem;
-		z-index: 5;
-	}
-}
 /* La pantalla completa de respaldo de Plyr va por encima de todo lo fijo. */
 body:has(.plyr--fullscreen-fallback)
 	.taar-con-video

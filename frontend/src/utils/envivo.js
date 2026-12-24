@@ -1,5 +1,5 @@
 import { createResource } from 'frappe-ui'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 /**
  * Las sesiones en vivo de revisión.
@@ -25,6 +25,17 @@ export function pedirSesiones() {
 	pedidas = true
 	sesionesEnVivo.fetch()
 }
+
+/** Las sesiones son de quien tiene membresía, y del equipo. Lo dice el servidor. */
+export const entraAlEnVivo = computed(
+	() =>
+		!!(sesionesEnVivo.data?.puede_entrar || sesionesEnVivo.data?.puede_moderar),
+)
+
+/** A dónde lleva un aviso de sesión: a quien no entra, a la membresía. */
+export const rutaDelEnVivo = computed(() => ({
+	name: entraAlEnVivo.value ? 'EnVivo' : 'Membresia',
+}))
 
 export function refrescarSesiones() {
 	sesionesEnVivo.reload()

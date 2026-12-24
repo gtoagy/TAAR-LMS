@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { Check } from 'lucide-vue-next'
 import PincelIcon from '@/components/Icons/PincelIcon.vue'
@@ -272,6 +272,19 @@ const camino = computed(() =>
 		terminado.value && !!props.proyecto.final,
 	),
 )
+
+// Quien ya avanzó abre la pantalla en su paso, no en lo que ya pintó. En el
+// primero no hace falta: está arriba, junto al encabezado.
+onMounted(async () => {
+	if (camino.value.actual === 0) return
+	await document.fonts?.ready
+	// Dos cuadros: en el primero se mide la tarjeta y el camino se acomoda.
+	requestAnimationFrame(() =>
+		requestAnimationFrame(() =>
+			elemento.value?.scrollIntoView({ block: 'center' }),
+		),
+	)
+})
 
 const lugar = (i) => ({
 	left: `${camino.value.puntos[i].x}%`,
@@ -314,6 +327,8 @@ const etiqueta = (x) =>
 	border: 1px solid var(--taar-linea);
 	border-radius: 1.375rem;
 	background: var(--taar-tarjeta);
+	/* Al centrarla cuentan también su mancha, arriba, y la barra de abajo. */
+	scroll-margin: 9.5rem 0 var(--nav-safe);
 }
 .taar-tarjeta-del-camino::before {
 	content: '';

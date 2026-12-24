@@ -4,7 +4,7 @@
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-7 text-ink-gray-9">
 		<router-link
 			v-if="sesion"
-			:to="{ name: 'EnVivo' }"
+			:to="rutaDelEnVivo"
 			class="taar-foco taar-tarjeta flex min-h-14 items-center gap-3.5 px-4 py-2.5 text-[0.9375rem] leading-snug"
 		>
 			<Video
@@ -12,12 +12,18 @@
 				:stroke-width="1.7"
 				aria-hidden="true"
 			/>
-			<strong v-if="estaAbierta(sesion)" class="flex-1">{{
+			<strong v-if="estaAbierta(sesion) && entraAlEnVivo" class="flex-1">{{
 				__('Live now')
 			}}</strong>
 			<span v-else class="min-w-0 flex-1">
 				<strong class="block">{{ __('Live') }}:</strong>
 				{{ fechaDeRenglon(sesion) }}
+				<span
+					v-if="!entraAlEnVivo"
+					class="block text-[0.875rem] font-semibold text-[var(--taar-acento)]"
+				>
+					{{ __('It comes with the membership') }}
+				</span>
 			</span>
 			<ChevronRight
 				class="size-[1.125rem] shrink-0 text-ink-gray-6"
@@ -81,7 +87,12 @@ import { ChevronRight, ImageUp, Play, Video } from 'lucide-vue-next'
 import Mancha from '@/components/Estudio/Mancha.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
 import { pasoActual } from '@/utils/caminoDelProyecto'
-import { estaAbierta, fechaDeRenglon } from '@/utils/envivo'
+import {
+	entraAlEnVivo,
+	estaAbierta,
+	fechaDeRenglon,
+	rutaDelEnVivo,
+} from '@/utils/envivo'
 import { rutaDeLeccion } from '@/utils/estudio'
 
 const props = defineProps({

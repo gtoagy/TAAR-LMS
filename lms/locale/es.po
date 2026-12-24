@@ -12407,10 +12407,10 @@ msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
 msgid "Welcome, {0}!"
-msgstr "¡Bienvenido, {0}!"
+msgstr "¡Bienvenid@, {0}!"
 
 msgid "Welcome!"
-msgstr "¡Bienvenido!"
+msgstr "¡Bienvenid@!"
 
 msgid "Create your password to log in."
 msgstr "Crea tu contraseña para entrar."
