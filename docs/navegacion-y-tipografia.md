@@ -33,6 +33,32 @@ Papel crema, tinta y morado. Todo vive en `frontend/src/styles/estudio.css`:
 - En oscuro, frappe-ui apaga las fotos. Las de las obras llevan `.taar-foto` para
   que se vean como son.
 
+### Las piezas
+
+Viven en `components/Estudio` y sus clases en `estudio.css`. Una pantalla nueva se
+arma con ellas antes de inventar otra:
+
+| Pieza | Para qué |
+|---|---|
+| `.taar-boton`, `.taar-boton-claro`, `.taar-redondo` | el botón principal, el que no lo es, y los redondos de arriba |
+| `.taar-tarjeta`, `.taar-etiqueta`, `.taar-foco` | caja, etiqueta y el contorno al usar el teclado |
+| `Campo` con `.taar-campo` | un campo con su etiqueta y su ayuda, siempre de 16 px o más |
+| `Mancha`, `PasosPintados`, `Camino` | los pasos de un proyecto: hecho, el que sigue y pendiente |
+| `Polaroid`, `PolaroidGrande` | las obras y la foto grande, pegadas con cinta |
+| `FilaCurso`, `TarjetaCurso`, `FilaYo` | un curso en renglón, un curso en estante, un renglón con flecha |
+| `Hoja` | lo que se abre encima: desde abajo en el teléfono, al centro en el ordenador |
+| `Salpicadura` | la celebración: al terminar un paso y al terminar la bienvenida |
+
+Los títulos grandes de estas pantallas ponen su tamaño en rem en la propia
+pantalla, y llevan `.taar-titulo`. Los siete pasos de la sección 5 son para lo demás.
+
+### La bienvenida
+
+`BienvenidaPago.vue` tapa la app entera hasta que se termina y no se puede cerrar.
+Cada quien pasa solo por los pasos que le faltan; eso lo decide el servidor. Las
+opciones de las preguntas también vienen de ahí: `utils/bienvenida.js` les pone
+foto y nombre corto a las que reconoce, y una nueva sale con su texto.
+
 ---
 
 ## 1. La barra inferior: una píldora
@@ -48,6 +74,8 @@ Lo que no es una pestaña vive dentro de una de ellas:
 - **Yo** (`pages/Estudio/Yo.vue`): sus obras, la membresía, los logros, los avisos,
   la ayuda, la comunidad, el tema y cerrar sesión. Para el equipo, además,
   «Administrar», con las demás pantallas de la lista.
+- **Cursos** (`pages/Estudio/Catalogo.vue`): los suyos arriba y el resto por
+  estantes. La lista con filtros es la del equipo, desde «Administrar».
 - **Proyecto** (`pages/Estudio/Proyecto.vue`): el camino del proyecto del mes y, en
   su encabezado, la sesión en vivo. `/en-vivo` sigue abriendo, porque los correos
   la enlazan.
@@ -154,10 +182,10 @@ deja todas las transiciones y animaciones en nada.
 ```
 
 `BarraSuperiorMovil.vue`. Solo en el móvil y solo en las pantallas de
-`PANTALLAS_CON_BARRA` (`navegacionMovil.js`): Inicio, Cursos, En vivo, Membresía,
-Mi perfil, Opinión y Soporte. Proyecto y Yo traen su propio encabezado. Lección, Detalle del curso y las pantallas de
-administración conservan su cabecera de upstream, que trae controles que hacen
-falta (el índice del curso, guardar, crear).
+`PANTALLAS_CON_BARRA` (`navegacionMovil.js`). Las del estudio (Inicio, Cursos y la
+ficha, Proyecto, Lección, Yo, Membresía y En vivo) traen su propio encabezado, con
+su `<h1>`. Las de administración conservan su cabecera de upstream, que trae
+controles que hacen falta (guardar, crear).
 
 ### El título sale de la ruta
 
@@ -174,7 +202,7 @@ Con la barra puesta, las pantallas no repiten su título. Su `<h1>` lleva
 ### Los lados: su perfil y sus avisos
 
 - **Izquierda, el avatar**, que lleva a «Yo». En las pantallas que se abren desde
-  otra (En vivo, Membresía, Mi perfil…) va una flecha a esa otra: `VOLVER_A` en
+  otra (Mi perfil, Opinión…) va una flecha a esa otra: `VOLVER_A` en
   `navegacionMovil.js`.
 - **Derecha, la campana.** Con el contador de avisos sin leer (de 9 en adelante,
   «9+») y abre el panel de avisos. El contador usa el recurso y la clave de caché

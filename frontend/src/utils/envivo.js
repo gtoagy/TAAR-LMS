@@ -221,29 +221,6 @@ export function zonaDeLaEscuela() {
 	return sesionesEnVivo.data?.zona_escuela || zonaDelNavegador()
 }
 
-/**
- * Qué hora lleva esa zona respecto de Greenwich, escrito corto: «GMT-6».
- *
- * Es lo que deja ver de un golpe si se eligió la que se quería. Cien
- * identificadores como `America/Mexico_City` se leen igual de bien estando mal
- * elegidos, y la primera sesión se programó a las cinco de la mañana por no ver
- * a tiempo una diferencia de estas.
- */
-export function desfaseDe(zona) {
-	try {
-		return (
-			new Intl.DateTimeFormat('en-US', {
-				timeZone: zona,
-				timeZoneName: 'shortOffset',
-			})
-				.formatToParts(new Date())
-				.find((parte) => parte.type === 'timeZoneName')?.value || ''
-		)
-	} catch (e) {
-		return ''
-	}
-}
-
 /** La fecha como la escriben los calendarios: 20260930T220000Z, siempre en UTC. */
 function selloUtc(fecha) {
 	return fecha
