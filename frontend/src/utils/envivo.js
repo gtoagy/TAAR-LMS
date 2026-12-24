@@ -169,6 +169,25 @@ export function fechaCorta(sesion) {
 	}).format(inicio)
 }
 
+/** «Martes 29 de diciembre, 6:00 p.m.» */
+export function fechaDeTarjeta(sesion) {
+	const inicio = inicioDe(sesion)
+	if (!inicio) return ''
+	const texto = new Intl.DateTimeFormat(idioma(), {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	})
+		.format(inicio)
+		.replace(',', '')
+	const hora = new Intl.DateTimeFormat(idioma(), {
+		hour: 'numeric',
+		minute: '2-digit',
+	}).format(inicio)
+	// Con espacios que no se parten: «7:00» arriba y «p.m.» abajo no se lee.
+	return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}, ${hora.replace(/\s/g, '\u00a0')}`
+}
+
 /** «martes 29, 6:00 p.m.»: para el renglón de «Proyecto», donde solo cabe eso. */
 export function fechaDeRenglon(sesion) {
 	const inicio = inicioDe(sesion)

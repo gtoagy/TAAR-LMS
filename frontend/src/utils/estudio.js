@@ -12,6 +12,11 @@ export const proyectoDelMes = createResource({
 	cache: 'Proyecto del mes TAAR',
 })
 
+export const catalogo = createResource({
+	url: 'taar_lms.estudio.cursos',
+	cache: 'Catálogo TAAR',
+})
+
 export const misObras = createResource({
 	url: 'taar_lms.estudio.mis_obras',
 	cache: 'Mis obras TAAR',
@@ -30,6 +35,22 @@ export function rutaDeLeccion(curso, numero) {
 		params: { courseName: curso, chapterNumber, lessonNumber },
 	}
 }
+
+/** A la lección que sigue; si no la hay, a la ficha del curso. */
+export function rutaParaSeguir(curso) {
+	return curso.inscrito && curso.sigue
+		? rutaDeLeccion(curso.curso, curso.sigue.numero)
+		: { name: 'CourseDetail', params: { courseName: curso.curso } }
+}
+
+/** Lo que tiene a medias, lo último que tocó primero. */
+export const aMedias = (cursos) =>
+	(cursos || [])
+		.filter((c) => c.inscrito && c.avance > 0 && c.avance < 100)
+		.sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)))
+
+/** Quien entra a los proyectos: con pase o con acceso de por vida. */
+export const tieneMembresia = (m) => !!(m?.is_member || m?.vitalicio)
 
 /** «Diciembre». La fecha llega como 2026-12-01, y a secas se leería en UTC. */
 export function mesDe(fecha) {

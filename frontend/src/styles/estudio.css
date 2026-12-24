@@ -26,6 +26,7 @@
 	--taar-cinta: rgb(255 250 117 / 0.92);
 	--taar-trazo: #a9a899;
 	--taar-aro: #dcd8c8;
+	--taar-pista: rgb(7 24 31 / 0.12);
 	--taar-pendiente: #e6e3d6;
 	--taar-pendiente-canto: #cfcbba;
 	--taar-pendiente-tinta: #5d666a;
@@ -57,6 +58,7 @@
 	--taar-linea: rgb(247 245 235 / 0.2);
 	--taar-trazo: #5f7078;
 	--taar-aro: #24363d;
+	--taar-pista: rgb(247 245 235 / 0.18);
 	--taar-pendiente: #1d3037;
 	--taar-pendiente-canto: #12212a;
 	--taar-pendiente-tinta: #a9b5b9;
@@ -151,4 +153,58 @@ html {
    ver, y van sobre papel. */
 [data-theme='dark'] .taar-foto {
 	filter: none;
+}
+
+.taar-cinta-grande {
+	position: absolute;
+	width: 5.375rem;
+	height: 1.5625rem;
+	background: rgb(255 250 117 / 0.86);
+}
+
+.taar-tarjeta {
+	border: 1px solid var(--taar-linea);
+	border-radius: 0.875rem;
+	background: var(--taar-tarjeta);
+}
+
+/* El botón que no es el principal. */
+.taar-boton-claro {
+	background: transparent;
+	color: var(--ink-gray-9);
+	box-shadow: inset 0 0 0 1px var(--ink-gray-9);
+}
+.taar-boton-claro:hover,
+.taar-boton-claro:active {
+	background: var(--taar-suave);
+}
+
+/* Los botones redondos de arriba: volver, buscar, avisos. */
+.taar-redondo {
+	position: relative;
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	flex: none;
+	place-items: center;
+	border: 1px solid var(--taar-trazo);
+	border-radius: 9999px;
+	color: var(--ink-gray-9);
+}
+
+.taar-etiqueta {
+	display: inline-flex;
+	min-height: 1.75rem;
+	align-items: center;
+	padding: 0 0.6875rem;
+	border-radius: 9999px;
+	background: var(--taar-suave);
+	color: var(--taar-acento);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+/* Lo que pide atención: el proyecto de este mes, un pago pendiente. */
+.taar-etiqueta-viva {
+	background: #fffa75;
+	color: #07181f;
 }

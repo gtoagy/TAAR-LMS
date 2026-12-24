@@ -12015,3 +12015,102 @@ msgstr "Intentar de nuevo"
 
 msgid "Active"
 msgstr "Activa"
+
+msgid "Not started"
+msgstr "Sin empezar"
+
+msgid "Next: {0}"
+msgstr "Sigue: {0}"
+
+msgid "{0} of {1} steps painted"
+msgstr "{0} de {1} pasos pintados"
+
+msgid "Coming soon"
+msgstr "Próximamente"
+
+msgid "This month"
+msgstr "Este mes"
+
+msgid "You are {0}% through"
+msgstr "Vas en {0}%"
+
+msgid "With the annual pass"
+msgstr "Con el pase anual"
+
+msgid "With the membership"
+msgstr "Con la membresía"
+
+msgid "Paint live with Tan"
+msgstr "Pinta en vivo con Tan"
+
+msgid "Come in, we already started"
+msgstr "Entra, ya empezamos"
+
+msgid "Search a course"
+msgstr "Buscar un curso"
+
+msgid "We could not load the courses."
+msgstr "No pudimos cargar los cursos."
+
+msgid "No course matches “{0}”."
+msgstr "Ningún curso coincide con «{0}»."
+
+msgid "Your course"
+msgstr "Tu curso"
+
+msgid "Monthly projects"
+msgstr "Proyectos del mes"
+
+msgid "From {0} a month"
+msgstr "Desde {0} al mes"
+
+msgid "A new one every month"
+msgstr "Uno nuevo cada mes"
+
+msgid "Monthly or annual pass"
+msgstr "Pase mensual o anual"
+
+msgid "Buy another course"
+msgstr "Compra otro curso"
+
+msgid "Buy a single course"
+msgstr "Compra un solo curso"
+
+msgid "{0}, yours forever"
+msgstr "{0}, tuyo para siempre"
+
+msgid "Hi, {0}. Shall we paint?"
+msgstr "Hola, {0}. ¿Pintamos?"
+
+msgid "Your payment did not go through."
+msgstr "No se procesó tu pago."
+
+msgid "Update your card."
+msgstr "Actualiza tu tarjeta."
+
+msgid "We could not load your studio"
+msgstr "No pudimos cargar tu estudio"
+
+msgid "Your courses"
+msgstr "Tus cursos"
+
+msgid "It comes with the membership"
+msgstr "Viene con la membresía"
+
+msgid "Continue with {0}"
+msgstr "Seguir con {0}"
+
+msgid "Start with {0}"
+msgstr "Empezar con {0}"
+
+msgid "See the course"
+msgstr "Ver el curso"
+
+msgid "Pick up where you left off"
+msgstr "Sigue pintando"
+
+msgid "See them all"
+msgstr "Ver todos"
+
+msgid "Begin"
+msgstr "Empezar"

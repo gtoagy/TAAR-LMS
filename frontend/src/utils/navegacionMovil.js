@@ -88,8 +88,6 @@ export function useNavegacionMovil() {
  * controles que hacen falta (el índice del curso, guardar, crear).
  */
 const PANTALLAS_CON_BARRA = [
-	'Home',
-	'Courses',
 	'EnVivo',
 	'Membresia',
 	'Profile',
