@@ -66,6 +66,16 @@ const routes = [
 		component: () => import('@/pages/Membresia.vue'),
 	},
 	{
+		path: '/proyecto',
+		name: 'Proyecto',
+		component: () => import('@/pages/Estudio/Proyecto.vue'),
+	},
+	{
+		path: '/yo',
+		name: 'Yo',
+		component: () => import('@/pages/Estudio/Yo.vue'),
+	},
+	{
 		path: '/en-vivo',
 		name: 'EnVivo',
 		component: () => import('@/pages/EnVivo.vue'),

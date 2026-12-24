@@ -1009,7 +1009,7 @@ const avisar = (err) => {
 	background: var(--gray-200);
 }
 .taar-segmentos i.hecho {
-	background: var(--taar-primary, #807fec);
+	background: var(--taar-primary, #605fd8);
 }
 
 .taar-titulo {
@@ -1071,7 +1071,7 @@ const avisar = (err) => {
 	transition: border-color 0.15s, background 0.15s;
 }
 .taar-tel.enfocado {
-	border-color: var(--taar-primary, #807fec);
+	border-color: var(--taar-primary, #605fd8);
 	background: var(--surface-elevation-1);
 }
 .taar-tel-lada {
@@ -1132,7 +1132,7 @@ const avisar = (err) => {
    usa el propio diálogo de frappe-ui. */
 .taar-buscador-campo:focus {
 	outline: none;
-	border-color: var(--taar-primary, #807fec);
+	border-color: var(--taar-primary, #605fd8);
 	background: var(--surface-elevation-1);
 }
 .taar-buscador-lista {
@@ -1167,7 +1167,7 @@ const avisar = (err) => {
 	background: var(--surface-gray-2);
 }
 .taar-buscador-lista button.elegido {
-	color: var(--taar-primary, #807fec);
+	color: var(--taar-primary, #605fd8);
 	font-weight: 600;
 }
 .taar-caja-dato {
@@ -1240,7 +1240,7 @@ const avisar = (err) => {
 	align-items: flex-start;
 }
 .taar-ventajas li > span:first-child {
-	color: var(--taar-primary, #807fec);
+	color: var(--taar-primary, #605fd8);
 	font-weight: 800;
 }
 
@@ -1305,12 +1305,12 @@ const avisar = (err) => {
 	background: var(--surface-elevation-1);
 }
 .taar-opcion[aria-pressed='true'] {
-	border-color: var(--taar-primary, #807fec);
+	border-color: var(--taar-primary, #605fd8);
 	background: rgba(128, 127, 236, 0.1);
 }
 .taar-opcion[aria-pressed='true'] .taar-marca {
-	border-color: var(--taar-primary, #807fec);
-	background: var(--taar-primary, #807fec);
+	border-color: var(--taar-primary, #605fd8);
+	background: var(--taar-primary, #605fd8);
 }
 .taar-opcion[aria-pressed='true'] .taar-marca::after {
 	content: '';
@@ -1329,7 +1329,7 @@ const avisar = (err) => {
 	color: var(--ink-gray-5);
 }
 .taar-pie a {
-	color: var(--taar-primary, #807fec);
+	color: var(--taar-primary, #605fd8);
 	font-weight: 600;
 	white-space: nowrap;
 }
@@ -1349,7 +1349,7 @@ const avisar = (err) => {
 }
 
 .taar-aviso {
-	border-left: 3px solid var(--taar-primary, #807fec);
+	border-left: 3px solid var(--taar-primary, #605fd8);
 	background: rgba(128, 127, 236, 0.09);
 	padding: 13px 15px;
 	border-radius: 0 10px 10px 0;
@@ -1374,7 +1374,7 @@ const avisar = (err) => {
 	font-weight: 600;
 	padding: 12px 24px;
 	border-radius: 58px;
-	background: var(--taar-primary, #807fec);
+	background: var(--taar-primary, #605fd8);
 	color: #fff;
 	text-decoration: none;
 	transition: background 0.15s, opacity 0.15s;
@@ -1405,7 +1405,7 @@ const avisar = (err) => {
 	color: var(--ink-gray-6);
 }
 .taar-atras:hover {
-	color: var(--taar-primary, #807fec);
+	color: var(--taar-primary, #605fd8);
 }
 
 /* En el teléfono el asistente ocupa lo que necesita y los campos van uno debajo

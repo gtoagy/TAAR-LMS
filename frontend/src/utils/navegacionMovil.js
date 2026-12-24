@@ -3,25 +3,17 @@ import { useRoute } from 'vue-router'
 import { getSidebarLinks } from '@/utils'
 import { useSettings } from '@/stores/settings'
 import { usersStore } from '@/stores/user'
-import { pedirSesiones } from '@/utils/envivo'
-import { pedirEnlacesDeAyuda } from '@/utils/ayuda'
 import { useScreenSize } from '@/utils/composables'
 
 /**
  * La navegación del móvil, sacada de la lista única de `getSidebarLinks`.
  *
- * Todo es `computed` a propósito. Antes la barra se armaba una sola vez, cuando
- * llegaba la usuaria, y lo que llegaba después no la cambiaba: «En vivo» solo
- * aparecía si las sesiones ya estaban en caché en ese instante. Ahora cualquier
- * dato que llegue tarde (sesiones, programas, flags, los enlaces de ayuda)
- * redibuja la barra solo.
+ * Todo es `computed` a propósito: cualquier dato que llegue tarde (la sesión,
+ * los programas, las banderas de LMS Settings) redibuja la barra solo.
  *
  * Reglas (docs/navegacion-y-tipografia.md):
- * - Como mucho cuatro destinos con `pestana`, más «Más». Nunca una sexta.
- * - Lo que no es pestaña vive en la hoja de «Más», agrupado como en la lista,
- *   salvo lo marcado con `barraSuperior` (su perfil y sus avisos), que va arriba.
- * - Si la ruta actual vive en «Más», se marca «Más». En su perfil no se marca
- *   ninguna pestaña: se marca su avatar en la barra superior.
+ * - Cuatro destinos. Sin sesión son tres: Inicio no existe para un invitado.
+ * - Lo que no cabe en la barra vive en «Yo», no en una hoja de «Más».
  */
 
 /** La clave con la que LMS Settings apaga un destino: «Live sessions» → live_sessions. */
@@ -33,15 +25,12 @@ export function esDeLaRuta(item, route) {
 	return route.matched.some((r) => item.activeFor.includes(r.name))
 }
 
-/** @param {import('vue').Ref<boolean>} hojaAbierta si la hoja de «Más» está abierta */
-export function useNavegacionMovil(hojaAbierta) {
+export function useNavegacionMovil() {
 	const route = useRoute()
 	const { userResource } = usersStore()
 	const { sidebarSettings, programs } = useSettings()
 
 	if (!sidebarSettings.fetched && !sidebarSettings.loading) sidebarSettings.reload()
-	pedirSesiones()
-	pedirEnlacesDeAyuda()
 	watch(
 		() => userResource.data,
 		(usuaria) => {
@@ -73,40 +62,28 @@ export function useNavegacionMovil(hojaAbierta) {
 			.slice(0, 4)
 	)
 
-	/** Lo que va detrás de «Más», con sus grupos. */
-	const gruposMas = computed(() => {
-		const enBarra = new Set(pestanas.value)
-		return grupos.value
-			.map((g) => ({
-				...g,
-				items: g.items.filter((i) => !enBarra.has(i) && !i.barraSuperior),
-			}))
-			.filter((g) => g.items.length)
-	})
-
-	const rutaEnMas = computed(() =>
-		gruposMas.value.some((g) => g.items.some((i) => esDeLaRuta(i, route)))
+	/** Lo que no es pestaña: el apartado «Administrar» de «Yo». */
+	const administrar = computed(() =>
+		grupos.value
+			.flatMap((g) => g.items)
+			.filter((i) => !i.pestana && !i.action)
 	)
 
-	/**
-	 * La columna marcada. Con la hoja de «Más» abierta se marca «Más». `null` =
-	 * ninguna: una ruta que no sale en la píldora (su perfil, una lección).
-	 */
+	/** La pestaña marcada. `null` = una ruta que no sale en la barra. */
 	const indiceActivo = computed(() => {
-		if (hojaAbierta.value) return pestanas.value.length
 		const i = pestanas.value.findIndex((t) => esDeLaRuta(t, route))
-		if (i !== -1) return i
-		return rutaEnMas.value ? pestanas.value.length : null
+		return i === -1 ? null : i
 	})
 
-	return { grupos, pestanas, gruposMas, indiceActivo }
+	return { pestanas, administrar, indiceActivo }
 }
 
 /**
  * Las pantallas que llevan la barra superior del móvil, con el único <h1>.
  *
  * Es una lista cerrada a propósito: solo las que ya escondían su propia cabecera
- * en el móvil, o que son de TanArtistic. Lección, Detalle del curso y las
+ * en el móvil, o que son de TanArtistic. Proyecto y Yo no están: traen su propio
+ * encabezado. Lección, Detalle del curso y las
  * pantallas de administración conservan su cabecera de upstream, que trae
  * controles que hacen falta (el índice del curso, guardar, crear).
  */
@@ -121,8 +98,23 @@ const PANTALLAS_CON_BARRA = [
 	'Seguimiento',
 ]
 
-/** Títulos de pantallas que no salen en la navegación. */
-const TITULOS_EXTRA = { Opinion: 'Your experience' }
+/** Títulos de las pantallas que no salen en la navegación. */
+const TITULOS_EXTRA = {
+	EnVivo: 'Live sessions',
+	Membresia: 'Membership',
+	Profile: 'Profile',
+	Opinion: 'Your experience',
+}
+
+/** Las que se abren desde otra: arriba a la izquierda llevan la flecha a ella. */
+const VOLVER_A = {
+	EnVivo: 'Proyecto',
+	Membresia: 'Yo',
+	Profile: 'Yo',
+	Opinion: 'Yo',
+	Soporte: 'Yo',
+	Seguimiento: 'Yo',
+}
 
 /**
  * El título de la barra superior, sacado de la ruta y de la misma lista de
@@ -155,6 +147,7 @@ export function useTituloMovil() {
 	})
 
 	const etiquetaTitulo = computed(() => (titulo.value ? 'h2' : 'h1'))
+	const volverA = computed(() => VOLVER_A[route.matched[0]?.name] || null)
 
-	return { titulo, etiquetaTitulo }
+	return { titulo, etiquetaTitulo, volverA }
 }

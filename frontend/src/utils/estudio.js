@@ -1,0 +1,56 @@
+import { createResource } from 'frappe-ui'
+
+/**
+ * Los datos de «Proyecto» y «Yo» (taar_lms/estudio.py).
+ *
+ * Sin `auto`: este archivo se importa antes de que main.js registre el fetcher
+ * de Frappe (ver utils/ayuda.js). Cada pantalla los pide al abrirse, y así el
+ * avance está al día cuando se vuelve de una lección.
+ */
+export const proyectoDelMes = createResource({
+	url: 'taar_lms.estudio.proyecto',
+	cache: 'Proyecto del mes TAAR',
+})
+
+export const misObras = createResource({
+	url: 'taar_lms.estudio.mis_obras',
+	cache: 'Mis obras TAAR',
+})
+
+export const membresia = createResource({
+	url: 'taar_lms.api.get_my_membership',
+	cache: 'Mi membresía TAAR',
+})
+
+/** La ruta de una lección a partir de su número: «2-3». */
+export function rutaDeLeccion(curso, numero) {
+	const [chapterNumber, lessonNumber] = numero.split('-')
+	return {
+		name: 'Lesson',
+		params: { courseName: curso, chapterNumber, lessonNumber },
+	}
+}
+
+/** «Diciembre». La fecha llega como 2026-12-01, y a secas se leería en UTC. */
+export function mesDe(fecha) {
+	const [anio, mes] = String(fecha || '').split(/[- ]/)
+	if (!mes) return ''
+	const nombre = new Date(anio, mes - 1, 1).toLocaleDateString(
+		window.lang || 'es',
+		{ month: 'long' },
+	)
+	return nombre.charAt(0).toUpperCase() + nombre.slice(1)
+}
+
+/** El renglón de Membresía en «Yo»: qué tiene, en pocas palabras. */
+export function resumenDeMembresia(m) {
+	if (!m) return ''
+	if (m.vitalicio) return __('Lifetime access')
+	if (!m.is_member) return __('See the passes')
+	if (m.status === 'En mora') return __('Payment pending')
+	if (m.cancel_at_period_end && m.period_end)
+		return __('Until {0}').format(m.period_end)
+	if (m.plan === 'Anual') return __('Annual pass, active')
+	if (m.plan === 'Mensual') return __('Monthly pass, active')
+	return __('Active')
+}

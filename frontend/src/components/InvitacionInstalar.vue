@@ -243,13 +243,13 @@ const pasos = computed(() => [
 
 <style>
 .taar-invitacion-instalar {
-	background: rgb(128 127 236 / 0.08);
+	background: var(--taar-suave);
 }
 .taar-invitacion-icono {
-	color: var(--taar-nav-icono-activo);
+	color: var(--taar-acento);
 }
 .taar-invitacion-numero {
-	background: rgb(128 127 236 / 0.15);
-	color: var(--taar-nav-texto-activo);
+	background: var(--taar-suave);
+	color: var(--ink-gray-9);
 }
 </style>

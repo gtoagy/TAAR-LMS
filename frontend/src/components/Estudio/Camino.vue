@@ -1,0 +1,331 @@
+<template>
+	<!-- El camino del proyecto: una mancha por paso, unidas por la pincelada. Lo
+	     pintado va en color y lo que falta, punteado. -->
+	<div class="relative" :style="{ height: `${camino.alto}px` }">
+		<svg
+			aria-hidden="true"
+			:viewBox="`0 0 100 ${camino.alto}`"
+			preserveAspectRatio="none"
+			class="absolute inset-0 h-full w-full overflow-visible"
+		>
+			<template v-for="(tramo, i) in camino.tramos" :key="i">
+				<g v-if="tramo.pintado" fill="none" stroke-linecap="round">
+					<path
+						:d="tramo.d"
+						:stroke="colorDePintura(i).color"
+						stroke-width="30"
+						vector-effect="non-scaling-stroke"
+					/>
+					<!-- El brillo de las cerdas, corrido a los lados del trazo. -->
+					<path
+						:d="tramo.d"
+						transform="translate(-2.2)"
+						stroke="#fff"
+						stroke-opacity="0.5"
+						stroke-width="2.5"
+						stroke-dasharray="70 22"
+						vector-effect="non-scaling-stroke"
+					/>
+					<path
+						:d="tramo.d"
+						transform="translate(1.7)"
+						stroke="#fff"
+						stroke-opacity="0.3"
+						stroke-width="1.5"
+						stroke-dasharray="50 36"
+						vector-effect="non-scaling-stroke"
+					/>
+				</g>
+				<path
+					v-else
+					:d="tramo.d"
+					fill="none"
+					stroke="var(--taar-trazo)"
+					stroke-width="2.5"
+					stroke-dasharray="2 9"
+					stroke-linecap="round"
+					vector-effect="non-scaling-stroke"
+				/>
+			</template>
+		</svg>
+
+		<ol>
+			<li v-for="(paso, i) in proyecto.pasos" :key="paso.leccion">
+				<template v-if="i === camino.actual">
+					<span
+						class="absolute grid size-[7.625rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-surface-base"
+						:style="lugar(i)"
+					>
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 122 122"
+							class="absolute inset-0 -rotate-90"
+						>
+							<circle
+								cx="61"
+								cy="61"
+								r="57.5"
+								fill="none"
+								stroke="var(--taar-aro)"
+								stroke-width="7"
+							/>
+							<circle
+								v-if="hechos"
+								cx="61"
+								cy="61"
+								r="57.5"
+								fill="none"
+								stroke="var(--taar-acento)"
+								stroke-width="7"
+								stroke-linecap="round"
+								pathLength="100"
+								:stroke-dasharray="`${(hechos / proyecto.pasos.length) * 100} 100`"
+							/>
+						</svg>
+						<span class="relative grid place-items-center text-white">
+							<Mancha :orden="1" estado="actual" :lado="88" />
+							<PincelIcon
+								class="absolute mb-1 size-9"
+								:stroke-width="2"
+								aria-hidden="true"
+							/>
+						</span>
+					</span>
+
+					<div
+						ref="tarjeta"
+						aria-current="step"
+						class="taar-tarjeta-del-camino"
+						:style="{ top: `${camino.tarjeta}px` }"
+					>
+						<h2 class="taar-titulo text-[1.875rem]">{{ paso.nombre }}</h2>
+						<p
+							v-if="paso.frase"
+							class="mt-2 text-[1rem] leading-snug text-ink-gray-6"
+						>
+							{{ paso.frase }}
+						</p>
+						<router-link
+							:to="rutaDeLeccion(proyecto.curso, paso.numero)"
+							class="taar-boton mt-4"
+						>
+							{{ __('Paint this step') }}
+						</router-link>
+						<!-- La introducción no es un paso, pero quien empieza la necesita. -->
+						<router-link
+							v-if="i === 0 && proyecto.intro && !proyecto.intro.hecha"
+							:to="rutaDeLeccion(proyecto.curso, proyecto.intro.numero)"
+							class="taar-foco mt-2 flex min-h-11 items-center justify-center text-[0.9375rem] font-semibold text-ink-gray-9"
+						>
+							{{ __('Watch the introduction first') }}
+						</router-link>
+					</div>
+				</template>
+
+				<router-link
+					v-else
+					:to="rutaDeLeccion(proyecto.curso, paso.numero)"
+					class="taar-paso taar-foco"
+					:style="{ top: `${camino.puntos[i].y}px` }"
+				>
+					<span
+						class="absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center"
+						:style="{ left: `${camino.puntos[i].x}%` }"
+					>
+						<Mancha
+							:orden="i"
+							:estado="paso.hecho ? 'hecho' : 'pendiente'"
+							:lado="paso.hecho ? 72 : 66"
+						/>
+						<component
+							:is="paso.hecho ? Check : PincelIcon"
+							aria-hidden="true"
+							class="absolute mb-1 size-7"
+							:class="
+								paso.hecho
+									? 'text-[#07181f]'
+									: 'text-[var(--taar-pendiente-tinta)]'
+							"
+							:stroke-width="2.2"
+						/>
+					</span>
+					<span
+						class="absolute -translate-y-1/2"
+						:style="etiqueta(camino.puntos[i].x)"
+					>
+						<strong
+							class="block text-[1.0625rem] font-bold leading-tight"
+							:class="paso.hecho ? 'text-ink-gray-9' : 'text-ink-gray-6'"
+							>{{ paso.nombre }}</strong
+						>
+						<span v-if="paso.hecho" class="text-[0.875rem] text-ink-gray-6">
+							{{ __('Done') }}
+						</span>
+					</span>
+				</router-link>
+			</li>
+
+			<!-- La obra, al final. -->
+			<li>
+				<span
+					class="absolute left-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-base p-1.5"
+					:class="
+						entregada
+							? 'border-[3px] border-[var(--taar-acento)]'
+							: 'border-[2.5px] border-dashed border-[var(--taar-trazo)]'
+					"
+					:style="{ top: `${camino.obra.y}px` }"
+				>
+					<Boceto
+						v-if="!entregada && !terminado"
+						:src="proyecto.portada"
+						class="size-28 rounded-full"
+					/>
+					<img
+						v-else
+						:src="
+							fallo
+								? proyecto.portada
+								: proyecto.final?.foto || proyecto.portada
+						"
+						alt=""
+						class="taar-foto block size-28 rounded-full object-cover"
+						@error="fallo = true"
+					/>
+				</span>
+				<div
+					v-if="terminado && proyecto.final"
+					ref="tarjeta"
+					class="taar-tarjeta-del-camino text-center"
+					:style="{ top: `${camino.tarjeta}px` }"
+				>
+					<h2 class="taar-titulo text-[1.875rem]">
+						{{ entregada ? __('It is on your wall') : __('You finished it!') }}
+					</h2>
+					<p class="mt-2 text-[1rem] leading-snug text-ink-gray-6">
+						{{
+							entregada
+								? __('Your piece is already part of your collection.')
+								: __('Upload your photo to hang it on your wall.')
+						}}
+					</p>
+					<router-link
+						:to="
+							entregada
+								? { name: 'Yo' }
+								: rutaDeLeccion(proyecto.curso, proyecto.final.numero)
+						"
+						class="taar-boton mt-4"
+					>
+						{{ entregada ? __('See your pieces') : __('Upload your photo') }}
+					</router-link>
+				</div>
+				<strong
+					v-else
+					class="absolute inset-x-0 text-center text-[1.0625rem] font-bold text-ink-gray-9"
+					:style="{ top: `${camino.obra.y + 72}px` }"
+				>
+					{{ __('Your piece in your collection') }}
+				</strong>
+			</li>
+		</ol>
+	</div>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue'
+import { useElementSize } from '@vueuse/core'
+import { Check } from 'lucide-vue-next'
+import PincelIcon from '@/components/Icons/PincelIcon.vue'
+import Boceto from '@/components/Estudio/Boceto.vue'
+import Mancha from '@/components/Estudio/Mancha.vue'
+import { rutaDeLeccion } from '@/utils/estudio'
+import { trazarCamino } from '@/utils/caminoDelProyecto'
+import { colorDePintura } from '@/utils/pinturas'
+
+const props = defineProps({
+	proyecto: { type: Object, required: true },
+})
+
+const fallo = ref(false)
+const hechos = computed(
+	() => props.proyecto.pasos.filter((p) => p.hecho).length,
+)
+const terminado = computed(() => hechos.value === props.proyecto.pasos.length)
+const entregada = computed(() => !!props.proyecto.final?.entregada)
+
+// Dentro de un v-for la referencia llega como lista; en la de la obra, suelta.
+const tarjeta = ref(null)
+const elemento = computed(() =>
+	Array.isArray(tarjeta.value) ? tarjeta.value[0] : tarjeta.value,
+)
+const { height } = useElementSize(
+	elemento,
+	{ height: 180 },
+	{ box: 'border-box' },
+)
+
+const camino = computed(() =>
+	trazarCamino(
+		props.proyecto.pasos,
+		height.value || 180,
+		terminado.value && !!props.proyecto.final,
+	),
+)
+
+const lugar = (i) => ({
+	left: `${camino.value.puntos[i].x}%`,
+	top: `${camino.value.puntos[i].y}px`,
+})
+
+/** El nombre va del lado que tenga más sitio, pegado a su mancha. */
+const etiqueta = (x) =>
+	x < 50
+		? { left: `calc(${x}% + 3.1rem)`, right: 0 }
+		: { right: `calc(${100 - x}% + 3.1rem)`, left: 0, textAlign: 'right' }
+</script>
+
+<style>
+/* El renglón entero de un paso se toca, no solo su mancha. */
+.taar-paso {
+	position: absolute;
+	inset-inline: 0;
+	height: 0;
+}
+.taar-paso::before {
+	content: '';
+	position: absolute;
+	inset: -2.4rem 0;
+}
+.taar-paso:focus-visible {
+	outline: none;
+}
+.taar-paso:focus-visible strong {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+.taar-tarjeta-del-camino {
+	position: absolute;
+	inset-inline: 0;
+	z-index: 1;
+	padding: 1.25rem;
+	border: 1px solid var(--taar-linea);
+	border-radius: 1.375rem;
+	background: var(--taar-tarjeta);
+}
+.taar-tarjeta-del-camino::before {
+	content: '';
+	position: absolute;
+	top: -0.5rem;
+	left: calc(50% - 0.625rem);
+	width: 1.25rem;
+	height: 1.25rem;
+	border: solid var(--taar-linea);
+	border-width: 1px 0 0 1px;
+	border-radius: 3px;
+	background: var(--taar-tarjeta);
+	transform: rotate(45deg);
+}
+</style>

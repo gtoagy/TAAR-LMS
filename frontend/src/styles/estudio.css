@@ -1,0 +1,154 @@
+/*
+ * ── «El estudio»: la identidad de la app ─────────────────────────────
+ * Papel crema, tinta y morado. El estándar, en docs/navegacion-y-tipografia.md.
+ *
+ * Los tokens de frappe-ui se redefinen aquí en vez de tocar cada pantalla: las
+ * de upstream toman el papel solas y las propias usan los --taar-* de abajo.
+ */
+@font-face {
+	font-family: 'League Spartan';
+	src: url('../assets/fonts/LeagueSpartan-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Manrope';
+	src: url('../assets/fonts/Manrope-Variable.woff2') format('woff2');
+	font-weight: 200 800;
+	font-display: swap;
+}
+
+:root {
+	--taar-tarjeta: #fffffe;
+	--taar-acento: #4b4ac0;
+	--taar-suave: #e7e0fa;
+	--taar-linea: rgb(7 24 31 / 0.16);
+	--taar-cinta: rgb(255 250 117 / 0.92);
+	--taar-trazo: #a9a899;
+	--taar-aro: #dcd8c8;
+	--taar-pendiente: #e6e3d6;
+	--taar-pendiente-canto: #cfcbba;
+	--taar-pendiente-tinta: #5d666a;
+
+	--taar-primary: #605fd8;
+	--taar-primary-hover: #5453c8;
+	--taar-primary-active: #4b4ac0;
+
+	--surface-base: #f7f5eb;
+	--surface-sidebar: #f7f5eb;
+	--surface-gray-1: #f1eee1;
+	--surface-gray-2: #ebe7d8;
+	--surface-gray-3: #e2ddcb;
+	--surface-gray-4: #d3cdb9;
+	--ink-gray-9: #07181f;
+	--ink-gray-8: #14262d;
+	--ink-gray-7: #2c3d44;
+	--ink-gray-6: #4c595f;
+	--ink-gray-5: #5d666a;
+	--outline-gray-1: #e4e0d0;
+	--outline-gray-2: #d8d3c1;
+	--outline-gray-3: #c4bfad;
+}
+
+[data-theme='dark'] {
+	--taar-tarjeta: #15252b;
+	--taar-acento: #b9b0ff;
+	--taar-suave: #2f2e5c;
+	--taar-linea: rgb(247 245 235 / 0.2);
+	--taar-trazo: #5f7078;
+	--taar-aro: #24363d;
+	--taar-pendiente: #1d3037;
+	--taar-pendiente-canto: #12212a;
+	--taar-pendiente-tinta: #a9b5b9;
+
+	--surface-base: #07181f;
+	--surface-sidebar: #07181f;
+	--surface-gray-1: #0f2027;
+	--surface-gray-2: #15252b;
+	--surface-gray-3: #20333a;
+	--surface-gray-4: #2c4048;
+	--surface-elevation-1: #15252b;
+	--surface-elevation-2: #1a2d34;
+	--surface-elevation-3: #263a42;
+	--ink-gray-9: #f7f5eb;
+	--ink-gray-8: #ebe9df;
+	--ink-gray-7: #d3d6d2;
+	--ink-gray-6: #a9b5b9;
+	--ink-gray-5: #93a1a6;
+	--outline-gray-1: #1d3037;
+	--outline-gray-2: #2a3f47;
+	--outline-gray-3: #3b525b;
+}
+
+html {
+	background: var(--surface-base);
+	font-family: 'Manrope', system-ui, sans-serif;
+}
+
+/* Los títulos de las pantallas propias. El tamaño lo pone quien lo usa. */
+.taar-titulo {
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1;
+	color: var(--ink-gray-9);
+	text-wrap: balance;
+}
+
+.taar-boton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.625rem;
+	width: 100%;
+	min-height: 3.25rem;
+	padding: 0.5rem 1.625rem;
+	border-radius: 9999px;
+	background: var(--taar-primary);
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 700;
+	text-align: center;
+	transition: background 0.15s ease;
+}
+.taar-boton:hover {
+	background: var(--taar-primary-hover);
+}
+.taar-boton:active {
+	background: var(--taar-primary-active);
+}
+
+.taar-boton:focus-visible,
+.taar-foco:focus-visible {
+	outline: 2px solid var(--taar-acento);
+	outline-offset: 3px;
+}
+
+/* La foto pegada con cinta. Siempre es papel blanco, también en oscuro. */
+.taar-polaroid {
+	position: relative;
+	display: block;
+	padding: 0.5rem 0.5rem 0.75rem;
+	background: #fff;
+	color: #07181f;
+	box-shadow: 0 10px 22px rgb(3 18 12 / 0.3);
+}
+.taar-polaroid img {
+	display: block;
+	width: 100%;
+	object-fit: cover;
+}
+.taar-cinta {
+	position: absolute;
+	top: -0.7rem;
+	left: 50%;
+	width: 3.875rem;
+	height: 1.3125rem;
+	background: var(--taar-cinta);
+}
+
+/* frappe-ui apaga las fotos en oscuro. Las de las obras no: son lo que se vino a
+   ver, y van sobre papel. */
+[data-theme='dark'] .taar-foto {
+	filter: none;
+}

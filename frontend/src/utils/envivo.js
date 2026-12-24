@@ -1,5 +1,5 @@
 import { createResource } from 'frappe-ui'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 /**
  * Las sesiones en vivo de revisión.
@@ -29,11 +29,6 @@ export function pedirSesiones() {
 export function refrescarSesiones() {
 	sesionesEnVivo.reload()
 }
-
-export const haySesiones = computed(
-	() =>
-		!!sesionesEnVivo.data?.proxima || !!sesionesEnVivo.data?.anteriores?.length
-)
 
 /**
  * Un reloj compartido que avanza cada 30 segundos.
@@ -172,6 +167,18 @@ export function fechaCorta(sesion) {
 		hour: 'numeric',
 		minute: '2-digit',
 	}).format(inicio)
+}
+
+/** «martes 29, 6:00 p.m.»: para el renglón de «Proyecto», donde solo cabe eso. */
+export function fechaDeRenglon(sesion) {
+	const inicio = inicioDe(sesion)
+	if (!inicio) return ''
+	const dia = new Intl.DateTimeFormat(idioma(), { weekday: 'long' }).format(inicio)
+	const hora = new Intl.DateTimeFormat(idioma(), {
+		hour: 'numeric',
+		minute: '2-digit',
+	}).format(inicio)
+	return `${dia} ${inicio.getDate()}, ${hora}`
 }
 
 /**

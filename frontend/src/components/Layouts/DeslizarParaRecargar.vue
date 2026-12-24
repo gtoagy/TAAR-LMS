@@ -168,6 +168,6 @@ onUnmounted(() => {
 	transform: translate(-50%, -2.25rem);
 }
 .taar-recarga-lista {
-	color: var(--taar-nav-icono-activo);
+	color: var(--taar-acento);
 }
 </style>

@@ -34,7 +34,7 @@
 					class="rounded-lg border p-6 text-start"
 					:class="
 						membership.data.status === 'En mora'
-							? 'border-orange-300 bg-orange-50'
+							? 'border-outline-amber-1 bg-surface-amber-1'
 							: 'border-outline-gray-2 bg-surface-base'
 					"
 				>
@@ -51,7 +51,7 @@
 					</div>
 					<p
 						v-if="membership.data.status === 'En mora'"
-						class="mb-2 text-body text-orange-700"
+						class="mb-2 text-body text-ink-amber-8"
 					>
 						{{
 							conPaypal

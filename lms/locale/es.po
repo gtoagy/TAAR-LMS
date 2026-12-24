@@ -10544,7 +10544,7 @@ msgstr "Ahora mismo no tienes esta invitación."
 
 #: frontend/src/pages/Soporte.vue
 msgid "Student support"
-msgstr "Soporte a alumnas"
+msgstr "Soporte a alumnos"
 
 #: frontend/src/pages/Soporte.vue
 msgid "This page is for the school team."
@@ -11840,3 +11840,178 @@ msgstr "Pueden compartir mi obra en las redes de TanArtistic"
 #: frontend/src/components/Assignment.vue
 msgid "Only with your first name."
 msgstr "Solo con tu nombre de pila."
+
+#. TanArtistic: «El estudio» (Proyecto y Yo)
+msgid "Main"
+msgstr "Principal"
+
+msgid "Project of the month"
+msgstr "Proyecto del mes"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Me"
+msgstr "Yo"
+
+msgid "Manage"
+msgstr "Administrar"
+
+msgid "Materials"
+msgstr "Materiales"
+
+msgid "We could not load the project"
+msgstr "No pudimos cargar el proyecto"
+
+msgid "The project of the month will show up here"
+msgstr "Aquí verás el proyecto del mes"
+
+msgid "See the courses"
+msgstr "Ver los cursos"
+
+msgid "Paint a new project every month"
+msgstr "Pinta un proyecto nuevo cada mes"
+
+msgid "It comes with the membership, from {0} a month."
+msgstr "Viene con la membresía, desde {0} al mes."
+
+msgid "It comes with the membership."
+msgstr "Viene con la membresía."
+
+msgid "Your course is still yours."
+msgstr "Tu curso sigue siendo tuyo."
+
+msgid "See the membership"
+msgstr "Ver la membresía"
+
+msgid "You are on step {0} of {1}"
+msgstr "Vas en el paso {0} de {1}"
+
+msgid "All painted: only your photo is missing"
+msgstr "Ya pintaste todo: solo falta tu foto"
+
+msgid "Finished"
+msgstr "Terminado"
+
+msgid "Paint this step"
+msgstr "Pintar este paso"
+
+msgid "Watch the introduction first"
+msgstr "Ver primero la introducción"
+
+msgid "It is on your wall"
+msgstr "Ya está en tu pared"
+
+msgid "You finished it!"
+msgstr "¡La terminaste!"
+
+msgid "Your piece is already part of your collection."
+msgstr "Tu obra ya es parte de tu colección."
+
+msgid "Upload your photo to hang it on your wall."
+msgstr "Sube tu foto para colgarla en tu pared."
+
+msgid "See your pieces"
+msgstr "Ver tus obras"
+
+msgid "Upload your photo"
+msgstr "Sube tu foto"
+
+msgid "Your piece in your collection"
+msgstr "Tu obra en tu colección"
+
+msgid "Edit my profile"
+msgstr "Editar mi perfil"
+
+msgid "Your pieces"
+msgstr "Tus obras"
+
+msgid "We could not load your pieces."
+msgstr "No pudimos cargar tus obras."
+
+msgid "Your first piece goes here"
+msgstr "Tu primera obra va aquí"
+
+msgid "Finish your project to hang it on your wall."
+msgstr "Termina tu proyecto para colgarla en tu pared."
+
+msgid "Go paint"
+msgstr "Empezar a pintar"
+
+msgid "Finish your course to hang it on your wall."
+msgstr "Termina tu curso para colgarla en tu pared."
+
+msgid "Keep painting"
+msgstr "Seguir pintando"
+
+msgid "{0} of {1} steps"
+msgstr "Vas en {0} de {1}"
+
+msgid "Your studio"
+msgstr "Tu estudio"
+
+msgid "Log in to see your courses and your pieces."
+msgstr "Inicia sesión para ver tus cursos y tus obras."
+
+msgid "Alerts"
+msgstr "Avisos"
+
+msgid "unread"
+msgstr "sin leer"
+
+msgid "Help on WhatsApp"
+msgstr "Ayuda por WhatsApp"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "No finished pieces yet"
+msgstr "Aún sin obras terminadas"
+
+msgid "1 finished piece"
+msgstr "1 obra terminada"
+
+msgid "{0} finished pieces"
+msgstr "{0} obras terminadas"
+
+msgid "1 certificate"
+msgstr "1 certificado"
+
+msgid "{0} certificates"
+msgstr "{0} certificados"
+
+msgid "Lifetime access"
+msgstr "Acceso de por vida"
+
+msgid "See the passes"
+msgstr "Ver los pases"
+
+msgid "Payment pending"
+msgstr "Pago pendiente"
+
+msgid "Until {0}"
+msgstr "Hasta el {0}"
+
+msgid "Annual pass, active"
+msgstr "Pase anual, activo"
+
+msgid "Monthly pass, active"
+msgstr "Pase mensual, activo"
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+msgid "Active"
+msgstr "Activa"
