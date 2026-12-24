@@ -4,7 +4,7 @@
 	<div class="min-w-0">
 		<label
 			:for="id"
-			class="mb-2 block text-[0.9375rem] font-semibold text-ink-gray-9"
+			class="mb-2 block !text-[0.9375rem] !font-semibold !text-ink-gray-9"
 		>
 			{{ etiqueta }}
 			<span v-if="opcional" class="font-normal text-ink-gray-6"

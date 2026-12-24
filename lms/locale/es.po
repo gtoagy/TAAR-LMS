@@ -10399,7 +10399,7 @@ msgid "Your account"
 msgstr "Tu cuenta"
 
 msgid "Not your email?"
-msgstr "¿no es tu correo?"
+msgstr "¿No es tu correo?"
 
 msgid "Here is where your access and your invoices arrive."
 msgstr "Aquí te llegan tus accesos y tus facturas."
@@ -12378,3 +12378,147 @@ msgstr "Ver mis recibos"
 
 msgid "That is where you change your account or card"
 msgstr "Ahí cambias tu cuenta o tarjeta"
+
+msgid "You already have an account"
+msgstr "Ya tienes una cuenta"
+
+msgid "Log in with your usual password and your purchase is there."
+msgstr "Entra con la contraseña de siempre y ahí está tu compra."
+
+msgid "Your account is"
+msgstr "Tu cuenta es"
+
+msgid "All set, {0}!"
+msgstr "¡Todo listo, {0}!"
+
+msgid "All set!"
+msgstr "¡Todo listo!"
+
+msgid "Start here"
+msgstr "Empieza por aquí"
+
+msgid "Start the project"
+msgstr "Empezar el proyecto"
+
+msgid "Go to Home"
+msgstr "Ir a Inicio"
+
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+msgid "Welcome, {0}!"
+msgstr "¡Bienvenido, {0}!"
+
+msgid "Welcome!"
+msgstr "¡Bienvenido!"
+
+msgid "Create your password to log in."
+msgstr "Crea tu contraseña para entrar."
+
+msgid "Minimum 8 characters."
+msgstr "Mínimo 8 caracteres."
+
+msgid "You log in with"
+msgstr "Entras con"
+
+msgid "Your details"
+msgstr "Tus datos"
+
+msgid "Check that they are right."
+msgstr "Revisa que estén bien."
+
+msgid "This is where we write to you."
+msgstr "Por aquí te escribimos."
+
+msgid "Country code"
+msgstr "Lada del país"
+
+msgid "Birthday"
+msgstr "Cumpleaños"
+
+msgid "To wish you a happy one."
+msgstr "Para felicitarte ese día."
+
+msgid "Birthday: day"
+msgstr "Cumpleaños: día"
+
+msgid "Birthday: month"
+msgstr "Cumpleaños: mes"
+
+msgid "Month"
+msgstr "Mes"
+
+msgid "This is how we know what to teach you."
+msgstr "Así sabemos qué enseñarte."
+
+msgid "With this we tell you where to start."
+msgstr "Con esto te decimos por dónde empezar."
+
+msgid "Ask questions, share your artwork and keep up with what is new."
+msgstr "Haz preguntas, comparte tus obras y entérate de lo nuevo."
+
+msgid "Need help? Write to us"
+msgstr "¿Necesitas ayuda? Escríbenos"
+
+msgid "What would you like to paint next?"
+msgstr "¿Qué te gustaría pintar después?"
+
+msgid "What would you like to paint first?"
+msgstr "¿Qué te gustaría pintar primero?"
+
+msgid "Choose the day and the month of your birthday, or leave both empty."
+msgstr "Elige el día y el mes de tu cumpleaños, o deja los dos vacíos."
+
+msgid "Your course is waiting for you."
+msgstr "Tu curso ya te está esperando."
+
+msgid "You chose {0}: this one is for you."
+msgstr "Elegiste {0}: este es para ti."
+
+msgid "It is the project we are painting this month."
+msgstr "Es el proyecto que pintamos este mes."
+
+msgid "Your courses are waiting for you."
+msgstr "Tus cursos ya te están esperando."
+
+msgid "Write your password."
+msgstr "Escribe tu contraseña."
+
+msgid "That password is not right. Try again or ask for a link."
+msgstr "Esa contraseña no es. Intenta de nuevo o pide un enlace."
+
+msgid "Hide password"
+msgstr "Ocultar la contraseña"
+
+msgid "Show password"
+msgstr "Ver la contraseña"
+
+msgid "An example chat from the group: someone asks which brush to use for fur, two classmates suggest one and they share the result"
+msgstr "Ejemplo de una conversación del grupo: alguien pregunta con qué pincel hacer el pelaje, dos compañeros le recomiendan uno y comparte el resultado"
+
+msgid "Tan painting"
+msgstr "Tan pintando"
+
+msgid "Realistic pets"
+msgstr "Mascotas realistas"
+
+msgid "pets"
+msgstr "mascotas"
+
+msgid "Portraits of people"
+msgstr "Retratos de personas"
+
+msgid "portraits"
+msgstr "retratos"
+
+msgid "Fundamentals: color, light and shadow"
+msgstr "Fundamentos: color, luces y sombras"
+
+msgid "fundamentals"
+msgstr "fundamentos"
+
+msgid "A bit of everything"
+msgstr "Un poco de todo"
+
+msgid "Go in"
+msgstr "Entrar"

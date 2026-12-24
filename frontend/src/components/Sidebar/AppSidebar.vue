@@ -699,10 +699,3 @@ onUnmounted(() => {
 	socket.off('publish_lms_notifications')
 })
 </script>
-
-<style>
-/* El logo es tinta sobre transparente: en oscuro se le da la vuelta. */
-[data-theme='dark'] .taar-logo {
-	filter: invert(1);
-}
-</style>
