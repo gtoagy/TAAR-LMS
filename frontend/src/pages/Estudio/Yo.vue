@@ -270,6 +270,7 @@ import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { useScreenSize } from '@/utils/composables'
 import { useNavegacionMovil } from '@/utils/navegacionMovil'
 import { applyTheme, theme } from '@/utils/theme'
+import { eligiendoVista } from '@/utils/vistaEstudiante'
 import {
 	esDelEquipo,
 	membresia,
@@ -326,6 +327,8 @@ const certificados = computed(() => {
 })
 
 const destinoDe = (item) => {
+	if (item.action === 'verComoEstudiante')
+		return { accion: () => (eligiendoVista.value = true) }
 	if (item.to?.startsWith('http')) return { href: item.to }
 	if (item.to?.includes('@')) return { href: `mailto:${item.to}` }
 	return { ruta: { name: item.to } }

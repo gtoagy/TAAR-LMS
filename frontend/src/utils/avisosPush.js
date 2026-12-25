@@ -4,6 +4,7 @@ import { notifications } from '@/stores/notifications'
 import { sessionStore } from '@/stores/session'
 import { esInstalada, esIOS } from '@/utils/appInstalable'
 import { getLmsBasePath } from '@/utils/basePath'
+import { avisarQueNoSePuede, vista } from '@/utils/vistaEstudiante'
 
 /**
  * Los avisos con la app cerrada, en este aparato.
@@ -170,6 +171,8 @@ async function suscribir() {
 let enVuelo = null
 
 export function asegurarSuscripcion() {
+	// En la vista de estudiante, el aparato es de quien administra: no se toca.
+	if (vista) return Promise.resolve(estadoPush.value)
 	if (!enVuelo) {
 		enVuelo = suscribir()
 			.then((estado) => {
@@ -191,6 +194,10 @@ export function asegurarSuscripcion() {
  * Por eso la configuración tiene que haber llegado antes de pintar el botón.
  */
 export async function activarAvisos() {
+	if (vista) {
+		avisarQueNoSePuede()
+		return estadoPush.value
+	}
 	marcarApagado(false)
 	if (!soportaPush()) return estadoSinSuscripcion()
 	let permiso = Notification.permission
@@ -227,6 +234,7 @@ async function darDeBaja() {
 
 /** Apagarlos solo en este aparato: los demás siguen recibiendo. */
 export async function apagarAvisos() {
+	if (vista) return avisarQueNoSePuede()
 	await darDeBaja()
 	marcarApagado(true)
 	estadoPush.value = 'apagado'
@@ -318,7 +326,7 @@ export function arrancarAvisosPush(router) {
 
 /** El estado al día. Con permiso ya dado, además vuelve a registrar el aparato. */
 export async function refrescarEstadoPush() {
-	if (soportaPush() && Notification.permission === 'granted') {
+	if (!vista && soportaPush() && Notification.permission === 'granted') {
 		return asegurarSuscripcion()
 	}
 	// También sin PushManager: en un iPhone sin instalar hace falta saber si hay

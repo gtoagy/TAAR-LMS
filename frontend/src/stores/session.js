@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { createResource } from 'frappe-ui'
 import { usersStore } from './user'
+import { salirDeLaVista, vista } from '@/utils/vistaEstudiante'
 import { computed, reactive, ref } from 'vue'
 
 export const sessionStore = defineStore('lms-session', () => {
@@ -33,6 +34,8 @@ export const sessionStore = defineStore('lms-session', () => {
 	// Primero deja de recibir avisos en este aparato. Se importa al salir porque
 	// avisosPush.js ya importa este store.
 	async function salir() {
+		// La sesión es la de administración: salir es volver a ella.
+		if (vista) return salirDeLaVista()
 		const { soltarAparato } = await import('@/utils/avisosPush')
 		await soltarAparato()
 		return logout.submit()
