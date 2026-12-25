@@ -73,7 +73,7 @@
 							<Retrato
 								v-else
 								class="size-12 text-[1.375rem]"
-								:foto="n.from_user_details?.user_image"
+								:foto="fotoDe(n)"
 								:nombre="n.from_user_details?.full_name"
 							/>
 							<span class="min-w-0 flex-1">
@@ -120,6 +120,9 @@ import { sessionStore } from '@/stores/session'
 import { delServidor } from '@/utils/estudio'
 import { enlaceDelSitio, navegarDentro } from '@/utils/avisosPush'
 
+// Los avisos automáticos no los manda una persona: llevan la cara de la escuela.
+const LOGO = '/assets/lms/frontend/manifest/apple-icon-180.png'
+
 const dayjs = inject('$dayjs')
 const router = useRouter()
 const { brand, isLoggedIn } = sessionStore()
@@ -138,6 +141,10 @@ const asunto = (n) =>
 		ALLOWED_TAGS: ['b', 'strong'],
 		ALLOWED_ATTR: [],
 	})
+const fotoDe = (n) =>
+	!n.from_user || n.from_user === 'Administrator'
+		? LOGO
+		: n.from_user_details?.user_image
 const esDeSesion = (n) => /\/en-vivo/.test(n.link || '')
 const hayNuevos = computed(() => notifications.data?.some((n) => !n.read))
 
