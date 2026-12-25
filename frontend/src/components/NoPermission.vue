@@ -1,50 +1,43 @@
 <template>
-	<div class="bg-surface-base w-full h-full">
-		<div class="w-fit mx-auto mt-56 text-center p-4">
-			<div class="text-5xl-semibold text-ink-gray-5 pb-4 mb-2 border-b">
-				{{ __('Not Permitted') }}
-			</div>
-			<div v-if="user.data" class="px-5 py-3">
-				<div class="text-ink-gray-5">
-					{{ __('You do not have permission to access this page.') }}
-				</div>
-				<router-link
-					:to="{
-						name: 'Courses',
-					}"
-				>
-					<Button variant="solid" class="mt-2 w-full">
-						{{ __('Checkout Courses') }}
-					</Button>
-				</router-link>
-			</div>
-			<div class="px-5 py-3">
-				<div class="text-ink-gray-5">
-					{{ __('You are not permitted to access this page.') }}
-				</div>
-				<Button @click="redirectToLogin()" class="mt-4 w-full" variant="solid">
-					{{ __('Login') }}
-				</Button>
-			</div>
+	<div class="w-full px-5 pb-10 pt-[1.125rem] sm:px-10 sm:pt-9">
+		<div class="max-w-md">
+			<h1 class="taar-titulo text-[1.875rem] sm:text-[2.625rem]">
+				{{
+					user.data ? __('This page is not for you') : __('Log in to see it')
+				}}
+			</h1>
+			<p class="mt-3 text-[1.0625rem] leading-normal text-ink-gray-6">
+				{{
+					user.data
+						? __('Your account does not have access to this page.')
+						: __('Use the email of your purchase.')
+				}}
+			</p>
+			<router-link
+				v-if="user.data"
+				:to="{ name: 'Courses' }"
+				class="taar-boton mt-6 sm:!inline-flex sm:!w-auto"
+			>
+				{{ __('Go to my courses') }}
+			</router-link>
+			<a
+				v-else
+				:href="`/login?redirect-to=${encodeURIComponent(aqui)}`"
+				class="taar-boton mt-6 sm:!inline-flex sm:!w-auto"
+			>
+				{{ __('Log in') }}
+			</a>
 		</div>
 	</div>
 </template>
 <script setup>
 import { inject } from 'vue'
-import { Button, usePageMeta } from 'frappe-ui'
+import { usePageMeta } from 'frappe-ui'
 import { sessionStore } from '../stores/session'
 
 const user = inject('$user')
 const { brand } = sessionStore()
+const aqui = window.location.pathname + window.location.search
 
-const redirectToLogin = () => {
-	window.location.href = '/login'
-}
-
-usePageMeta(() => {
-	return {
-		title: __('Not Permitted'),
-		icon: brand.favicon,
-	}
-})
+usePageMeta(() => ({ title: __('Not Permitted'), icon: brand.favicon }))
 </script>

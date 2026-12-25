@@ -5,7 +5,10 @@
 			     layouts pintan aquí su <slot />, así que la invitación acompaña a
 			     la alumna por toda la escuela sin tocar ninguno de ellos. -->
 			<BarraResena />
-			<InvitacionInstalar v-if="!settings.data?.disable_pwa" :con-banner="isMobile" />
+			<InvitacionInstalar
+				v-if="!settings.data?.disable_pwa"
+				:con-banner="isMobile"
+			/>
 			<router-view />
 		</Layout>
 		<!-- El asistente de bienvenida vive aquí arriba y no dentro del catálogo,
@@ -17,14 +20,13 @@
 			v-model="mostrarAsistente"
 			:session-id="sessionIdPago"
 		/>
-		<NotificationPanel />
 		<Dialogs />
 	</FrappeUIProvider>
 </template>
 <script setup>
 import { FrappeUIProvider } from 'frappe-ui'
 import { Dialogs } from '@/utils/dialogs'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { useScreenSize } from './utils/composables'
 import { useSettings } from '@/stores/settings'
 import { useRoute } from 'vue-router'
@@ -33,11 +35,18 @@ import MobileLayout from './components/Layouts/MobileLayout.vue'
 import NoSidebarLayout from './components/Layouts/NoSidebarLayout.vue'
 import InvitacionInstalar from '@/components/InvitacionInstalar.vue'
 import BarraResena from '@/components/BarraResena.vue'
-import BienvenidaPago from '@/components/BienvenidaPago.vue'
-import NotificationPanel from '@/components/Notifications/NotificationPanel.vue'
 import { usersStore } from '@/stores/user'
+import { esDelEquipo } from '@/utils/estudio'
 import { sessionStore } from '@/stores/session'
-import { recogerPagoPendiente, olvidarPagoPendiente } from '@/utils/pagoPendiente'
+import {
+	recogerPagoPendiente,
+	olvidarPagoPendiente,
+} from '@/utils/pagoPendiente'
+
+// Solo se ve una vez en la vida de cada cuenta: no viaja con el resto.
+const BienvenidaPago = defineAsyncComponent(
+	() => import('@/components/BienvenidaPago.vue'),
+)
 
 const { isMobile } = useScreenSize()
 const route = useRoute()
@@ -51,6 +60,15 @@ const sessionIdPago = ref(recogerPagoPendiente())
 const mostrarAsistente = ref(false)
 
 const { userResource } = usersStore()
+
+// Con la cara del estudio, también los botones y ventanas que siguen siendo de
+// frappe-ui. El equipo se queda con los compactos (styles/estudio.css).
+watchEffect(() => {
+	document.documentElement.toggleAttribute(
+		'data-alumno',
+		!esDelEquipo(userResource.data),
+	)
+})
 // El store entero y no `const { isLoggedIn } = ...`: al desestructurarlo, pinia
 // entrega el valor ya desenvuelto y no el computed, así que la variable se queda
 // congelada en lo que valiera al cargar la página. Leyéndolo como propiedad
@@ -70,7 +88,7 @@ watch(
 	([pago, falta]) => {
 		if (pago || falta) mostrarAsistente.value = true
 	},
-	{ immediate: true }
+	{ immediate: true },
 )
 
 watch(mostrarAsistente, (abierto) => {
@@ -87,7 +105,7 @@ watch(mostrarAsistente, (abierto) => {
 // avisar. Así, la tarea y el cuestionario que viven dentro de una lección
 // (?fromLesson=1) salían con la barra lateral metida en el recuadro.
 const noSidebar = computed(
-	() => !!route.query.fromLesson || route.path === '/persona'
+	() => !!route.query.fromLesson || route.path === '/persona',
 )
 
 const Layout = computed(() => {

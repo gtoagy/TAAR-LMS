@@ -1,142 +1,152 @@
 <template>
-	<!-- En el móvil sobra: el rastro «Cursos» repite el nombre de la pestaña que
-	     ya está marcada en la barra de abajo, y se queda con una franja de
-	     pantalla que en un teléfono hace falta. De sm en adelante, igual. -->
-	<LayoutHeader class="hidden sm:flex">
-		<template #left-header>
-			<Breadcrumbs :items="breadcrumbs" />
+	<!-- Lo que ve todo el mundo. La lista de abajo, con sus filtros y borradores,
+	     es la herramienta de quien prepara el catálogo. -->
+	<Catalogo v-if="!administrando" :esDelEquipo="gestiona">
+		<template v-if="gestiona" #acciones>
+			<Button @click="administrando = true">{{ __('Manage') }}</Button>
 		</template>
-		<template #right-header>
-			<Dropdown
-				placement="right"
-				side="bottom"
-				v-if="canCreateCourse()"
-				:options="courseMenu"
-			>
-				<template v-slot="{ open }">
-					<Button variant="solid">
-						<template #prefix>
-							<span class="lucide-plus size-4" />
-						</template>
-						{{ __('Create') }}
-						<template #suffix>
-							<span
-								:class="[
-									'lucide-chevron-down ms-1 size-4 transform transition-transform',
-									open ? 'rotate-180' : '',
-								]"
-							/>
-						</template>
-					</Button>
-				</template>
-			</Dropdown>
-		</template>
-	</LayoutHeader>
+	</Catalogo>
+	<template v-else>
+		<LayoutHeader>
+			<template #left-header>
+				<Breadcrumbs :items="breadcrumbs" />
+			</template>
+			<template #right-header>
+				<Dropdown
+					placement="right"
+					side="bottom"
+					v-if="canCreateCourse()"
+					:options="courseMenu"
+				>
+					<template v-slot="{ open }">
+						<Button variant="solid">
+							<template #prefix>
+								<span class="lucide-plus size-4" />
+							</template>
+							{{ __('Create') }}
+							<template #suffix>
+								<span
+									:class="[
+										'lucide-chevron-down ms-1 size-4 transform transition-transform',
+										open ? 'rotate-180' : '',
+									]"
+								/>
+							</template>
+						</Button>
+					</template>
+				</Dropdown>
+			</template>
+		</LayoutHeader>
 
-	<!-- En móvil la página crece con su contenido; solo en sm+ llena la altura -->
-	<div class="flex flex-col p-5 pb-10 sm:min-h-0 sm:flex-1">
-		<div
-			class="mb-5 flex flex-col justify-between space-y-4 lg:flex-row lg:items-center lg:space-y-0"
-		>
-			<h2 class="text-heading font-semibold text-ink-gray-9">
-				{{ __('All Courses') }}
-			</h2>
-			<!-- gap y no space-y: el selector de categoría viene envuelto en un
+		<!-- En móvil la página crece con su contenido; solo en sm+ llena la altura -->
+		<div class="flex flex-col p-5 pb-10 sm:min-h-0 sm:flex-1">
+			<div
+				class="mb-5 flex flex-col justify-between space-y-4 lg:flex-row lg:items-center lg:space-y-0"
+			>
+				<h2 class="text-heading font-semibold text-ink-gray-9">
+					{{ __('All Courses') }}
+				</h2>
+				<!-- gap y no space-y: el selector de categoría viene envuelto en un
 			     display:contents, que se come el margen y lo dejaba pegado al
 			     buscador. -->
-			<div class="flex flex-col gap-4 lg:flex-row lg:items-center">
-				<TabButtons :buttons="courseTabs" v-model="currentTab" class="w-fit" />
-
-				<FormControl
-					v-model="title"
-					:placeholder="__('Search')"
-					type="text"
-					class="w-full lg:w-40"
-					@input="updateCourses()"
-				>
-					<template #prefix>
-						<span class="lucide-search size-4 text-ink-gray-5" />
-					</template>
-				</FormControl>
-
-				<ClearableCombobox
-					v-if="categories.data?.length"
-					v-model="currentCategory"
-					:options="categories.data.filter((c) => c.value)"
-					:placeholder="__('Category')"
-					@update:modelValue="updateCourses()"
-					class="w-full lg:w-40"
-				/>
-
-				<Tooltip
-					v-if="settings.data?.certifications"
-					:text="__('Only show courses that offer a certificate')"
-				>
-					<FormControl
-						type="checkbox"
-						v-model="certification"
-						:label="__('Certification')"
-						@change="updateCourses()"
+				<div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+					<TabButtons
+						:buttons="courseTabs"
+						v-model="currentTab"
+						class="w-fit"
 					/>
-				</Tooltip>
+
+					<FormControl
+						v-model="title"
+						:placeholder="__('Search')"
+						type="text"
+						class="w-full lg:w-40"
+						@input="updateCourses()"
+					>
+						<template #prefix>
+							<span class="lucide-search size-4 text-ink-gray-5" />
+						</template>
+					</FormControl>
+
+					<ClearableCombobox
+						v-if="categories.data?.length"
+						v-model="currentCategory"
+						:options="categories.data.filter((c) => c.value)"
+						:placeholder="__('Category')"
+						@update:modelValue="updateCourses()"
+						class="w-full lg:w-40"
+					/>
+
+					<Tooltip
+						v-if="settings.data?.certifications"
+						:text="__('Only show courses that offer a certificate')"
+					>
+						<FormControl
+							type="checkbox"
+							v-model="certification"
+							:label="__('Certification')"
+							@change="updateCourses()"
+						/>
+					</Tooltip>
+				</div>
 			</div>
-		</div>
-		<SkeletonLoader
-			v-if="courses.list.loading && !courses.data"
-			variant="cards"
-			:count="8"
-		/>
-		<div
-			v-else-if="courses.data?.length"
-			class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-		>
-			<template v-for="course in courses.data" :key="course.name">
-				<!-- Prelanzamiento: la tarjeta se ve, pero no se abre. Un <div> y
+			<SkeletonLoader
+				v-if="courses.list.loading && !courses.data"
+				variant="cards"
+				:count="8"
+			/>
+			<div
+				v-else-if="courses.data?.length"
+				class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+			>
+				<template v-for="course in courses.data" :key="course.name">
+					<!-- Prelanzamiento: la tarjeta se ve, pero no se abre. Un <div> y
 				     no un enlace desactivado a propósito: así no sale el cursor de
 				     mano, no se llega con el tabulador y el lector de pantalla no
 				     lo canta como enlace. Prometer una puerta que da a una ficha
 				     vacía es peor que no ponerla. -->
-				<div v-if="esEscaparate(course)">
-					<CourseCard :course="course" />
-				</div>
-				<router-link v-else :to="courseCardRoute(course)">
-					<CourseCard :course="course" />
-				</router-link>
-			</template>
-		</div>
-		<!-- Esta pantalla es lo primero que ve una alumna al terminar el asistente
+					<div v-if="esEscaparate(course)">
+						<CourseCard :course="course" />
+					</div>
+					<router-link v-else :to="courseCardRoute(course)">
+						<CourseCard :course="course" />
+					</router-link>
+				</template>
+			</div>
+			<!-- Esta pantalla es lo primero que ve una alumna al terminar el asistente
 		     de bienvenida, así que tiene que estar escrita y no salir a medio
 		     traducir. Y "Mis cursos" vacío no significa lo mismo que el catálogo
 		     vacío: uno dice "todavía no tienes", el otro "todavía no hay". -->
-		<div v-else-if="!courses.list.loading" class="flex-1">
-			<EmptyStateLayout
-				v-if="currentTab === 'enrolled'"
-				icon="lucide-book-open"
-				:title="__('You have no courses yet')"
-				:description="
-					__(
-						'As soon as your payment is confirmed they appear here. It usually takes a few seconds.'
-					)
-				"
-			/>
-			<EmptyStateLayout
-				v-else
-				icon="lucide-book-open"
-				:title="__('No courses found')"
-				:description="
-					__('There are no courses right now. New ones are on the way!')
-				"
-			/>
+			<div v-else-if="!courses.list.loading" class="flex-1">
+				<EmptyStateLayout
+					v-if="currentTab === 'enrolled'"
+					icon="lucide-book-open"
+					:title="__('You have no courses yet')"
+					:description="
+						__(
+							'As soon as your payment is confirmed they appear here. It usually takes a few seconds.',
+						)
+					"
+				/>
+				<EmptyStateLayout
+					v-else
+					icon="lucide-book-open"
+					:title="__('No courses found')"
+					:description="
+						__('There are no courses right now. New ones are on the way!')
+					"
+				/>
+			</div>
+			<div
+				v-if="!courses.list.loading && courses.hasNextPage"
+				class="flex justify-center mt-5"
+			>
+				<Button @click="courses.next()">
+					{{ __('Load More') }}
+				</Button>
+			</div>
 		</div>
-		<div
-			v-if="!courses.list.loading && courses.hasNextPage"
-			class="flex justify-center mt-5"
-		>
-			<Button @click="courses.next()">
-				{{ __('Load More') }}
-			</Button>
-		</div>
-	</div>
+	</template>
 	<NewCourseModal
 		v-if="showCourseModal"
 		v-model="showCourseModal"
@@ -166,6 +176,7 @@ import { computed, inject, onMounted, ref, watch } from 'vue'
 import { sessionStore } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { canCreateCourse, courseCardRoute } from '@/utils'
+import Catalogo from '@/pages/Estudio/Catalogo.vue'
 import CourseCard from '@/components/CourseCard.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import EmptyStateLayout from '@/components/Layouts/EmptyStateLayout.vue'
@@ -190,10 +201,23 @@ const router = useRouter()
 const showCourseModal = ref(false)
 const showCourseImportModal = ref(false)
 
-onMounted(() => {
-	setFiltersFromQuery()
+const gestiona = computed(
+	() =>
+		!!(
+			user.data?.is_moderator ||
+			user.data?.is_instructor ||
+			user.data?.is_evaluator
+		),
+)
+const administrando = ref(false)
+watch(administrando, (si) => {
+	if (!si) return
 	updateCourses()
 	getCourseCount()
+})
+
+onMounted(() => {
+	setFiltersFromQuery()
 
 	// Al volver de Stripe con la membresía recién pagada, el identificador de la
 	// sesión se guarda en el navegador y el asistente lo recoge desde App.vue.
@@ -217,6 +241,8 @@ const setFiltersFromQuery = () => {
 	if (queries.get('newCourse') == '1') {
 		showCourseModal.value = true
 	}
+	// Un enlace guardado de la lista de administrar abre la lista.
+	if (gestiona.value && queries.size) administrando.value = true
 }
 
 const courses = createListResource({
@@ -356,22 +382,17 @@ watch(currentTab, () => {
 })
 
 const courseTabs = computed(() => {
-	const gestiona =
-		user.data?.is_moderator ||
-		user.data?.is_instructor ||
-		user.data?.is_evaluator
-
 	// "Publicado" solo dice algo frente a "Sin publicar": para el alumno, que
 	// nunca ve los borradores, es jerga de administración.
 	let tabs = [
 		{
-			label: gestiona ? __('Published') : __('All courses'),
+			label: gestiona.value ? __('Published') : __('All courses'),
 			value: 'live',
 		},
 	]
 	// "Próximamente" es una herramienta de quien prepara el catálogo. Para la
 	// alumna era una pestaña más que casi siempre lleva a una pantalla vacía.
-	if (gestiona) {
+	if (gestiona.value) {
 		tabs.push({ label: __('Upcoming'), value: 'upcoming' })
 		tabs.push({ label: __('Created'), value: 'created' })
 		tabs.push({ label: __('Unpublished'), value: 'unpublished' })
@@ -413,7 +434,7 @@ const courseMenu = computed(() => {
 // Quien lleva el catálogo entra igual al curso en prelanzamiento: la tarjeta
 // apagada es para la alumna, y desde aquí es la única puerta para ir a montarlo.
 const gestionaCatalogo = computed(() =>
-	Boolean(user.data?.is_moderator || user.data?.is_instructor)
+	Boolean(user.data?.is_moderator || user.data?.is_instructor),
 )
 
 const esEscaparate = (course) =>

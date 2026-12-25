@@ -1,32 +1,29 @@
 <template>
-	<Dialog
-		v-model:open="show"
-		:title="__('Write a Review')"
-		size="xl"
-		:actions="[
-			{
-				label: __('Send'),
-				variant: 'solid',
-				onClick: ({ close }) => submitReview(close),
-			},
-		]"
-	>
-		<template #default>
-			<div class="flex flex-col gap-4">
-				<Rating v-model="review.rating" :label="__('Rating')" />
-				<FormControl
-					:label="__('Review')"
-					type="textarea"
+	<Hoja v-model="show" :titulo="__('Write a Review')">
+		<form class="grid gap-5 pt-3" novalidate @submit.prevent="submitReview">
+			<Rating v-model="review.rating" :label="__('Rating')" size="xl" />
+			<Campo v-slot="{ id }" :etiqueta="__('Review')" opcional>
+				<textarea
+					:id="id"
 					v-model="review.review"
-					:rows="5"
+					class="taar-campo"
+					rows="4"
 				/>
-			</div>
-		</template>
-	</Dialog>
+			</Campo>
+			<p v-if="error" role="alert" class="text-[0.9375rem] text-ink-red-6">
+				{{ error }}
+			</p>
+			<button type="submit" class="taar-boton" :disabled="createReview.loading">
+				{{ __('Send') }}
+			</button>
+		</form>
+	</Hoja>
 </template>
 <script setup lang="ts">
-import { Dialog, FormControl, createResource, toast, Rating } from 'frappe-ui'
-import { reactive } from 'vue'
+import { createResource, Rating } from 'frappe-ui'
+import { reactive, ref } from 'vue'
+import Campo from '@/components/Estudio/Campo.vue'
+import Hoja from '@/components/Estudio/Hoja.vue'
 import type { Resource } from '@/types/api'
 
 const show = defineModel<boolean>()
@@ -49,29 +46,34 @@ const createReview = createResource({
 			doc: {
 				doctype: 'LMS Course Review',
 				course: props.courseName,
-				...review,
+				review: review.review,
+				rating: review.rating / 5,
 			},
 		}
 	},
 })
 
-function submitReview(close: () => void) {
-	review.rating = review.rating / 5
-	createReview.submit(review, {
-		validate() {
-			if (!review.rating) {
-				return __('Please enter a rating.')
-			}
+const error = ref('')
+
+function submitReview() {
+	error.value = ''
+	if (!review.rating) {
+		error.value = __('Please enter a rating.')
+		return
+	}
+	createReview.submit(
+		{},
+		{
+			onSuccess() {
+				reviews.value?.reload()
+				hasReviewed.value?.reload()
+				show.value = false
+			},
+			onError(err: { messages?: string[] }) {
+				error.value =
+					err.messages?.[0] ?? __('Your review could not be sent.')
+			},
 		},
-		onSuccess() {
-			reviews.value?.reload()
-			hasReviewed.value?.reload()
-		},
-		onError(err: { messages?: string[] } | string) {
-			const msg = typeof err === 'string' ? err : err.messages?.[0] ?? 'Error'
-			toast.error(msg)
-		},
-	})
-	close()
+	)
 }
 </script>

@@ -10399,7 +10399,7 @@ msgid "Your account"
 msgstr "Tu cuenta"
 
 msgid "Not your email?"
-msgstr "¿no es tu correo?"
+msgstr "¿No es tu correo?"
 
 msgid "Here is where your access and your invoices arrive."
 msgstr "Aquí te llegan tus accesos y tus facturas."
@@ -10544,7 +10544,7 @@ msgstr "Ahora mismo no tienes esta invitación."
 
 #: frontend/src/pages/Soporte.vue
 msgid "Student support"
-msgstr "Soporte a alumnas"
+msgstr "Soporte a alumnos"
 
 #: frontend/src/pages/Soporte.vue
 msgid "This page is for the school team."
@@ -11076,11 +11076,11 @@ msgstr "Voy a asistir"
 
 #: frontend/src/components/ProximaSesion.vue
 msgid "You're signed up"
-msgstr "Ya estás anotada"
+msgstr "Vas a asistir"
 
 #: frontend/src/components/ProximaSesion.vue
 msgid "Add to my calendar"
-msgstr "Añadir a mi calendario"
+msgstr "Agregar a mi calendario"
 
 #: frontend/src/utils/envivo.js
 msgid "your local time"
@@ -11840,3 +11840,847 @@ msgstr "Pueden compartir mi obra en las redes de TanArtistic"
 #: frontend/src/components/Assignment.vue
 msgid "Only with your first name."
 msgstr "Solo con tu nombre de pila."
+
+#. TanArtistic: «El estudio» (Proyecto y Yo)
+msgid "Main"
+msgstr "Principal"
+
+msgid "Project of the month"
+msgstr "Proyecto del mes"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Me"
+msgstr "Yo"
+
+msgid "Manage"
+msgstr "Administrar"
+
+msgid "Materials"
+msgstr "Materiales"
+
+msgid "We could not load the project"
+msgstr "No pudimos cargar el proyecto"
+
+msgid "The project of the month will show up here"
+msgstr "Aquí verás el proyecto del mes"
+
+msgid "See the courses"
+msgstr "Ver los cursos"
+
+msgid "Paint a new project every month"
+msgstr "Pinta un proyecto nuevo cada mes"
+
+msgid "It comes with the membership, from {0} a month."
+msgstr "Viene con la membresía, desde {0} al mes."
+
+msgid "It comes with the membership."
+msgstr "Viene con la membresía."
+
+msgid "Your course is still yours."
+msgstr "Tu curso sigue siendo tuyo."
+
+msgid "See the membership"
+msgstr "Ver la membresía"
+
+msgid "You are on step {0} of {1}"
+msgstr "Vas en el paso {0} de {1}"
+
+msgid "All painted: only your photo is missing"
+msgstr "Ya pintaste todo: solo falta tu foto"
+
+msgid "Finished"
+msgstr "Terminado"
+
+msgid "Paint this step"
+msgstr "Pintar este paso"
+
+msgid "Watch the introduction first"
+msgstr "Ver primero la introducción"
+
+msgid "It is on your wall"
+msgstr "Ya está en tu pared"
+
+msgid "You finished it!"
+msgstr "¡La terminaste!"
+
+msgid "Your piece is already part of your collection."
+msgstr "Tu obra ya es parte de tu colección."
+
+msgid "Upload your photo to hang it on your wall."
+msgstr "Sube tu foto para colgarla en tu pared."
+
+msgid "See your pieces"
+msgstr "Ver tus obras"
+
+msgid "Upload your photo"
+msgstr "Sube tu foto"
+
+msgid "Your piece in your collection"
+msgstr "Tu obra en tu colección"
+
+msgid "Edit my profile"
+msgstr "Editar mi perfil"
+
+msgid "Your pieces"
+msgstr "Tus obras"
+
+msgid "We could not load your pieces."
+msgstr "No pudimos cargar tus obras."
+
+msgid "Your first piece goes here"
+msgstr "Tu primera obra va aquí"
+
+msgid "Finish your project to hang it on your wall."
+msgstr "Termina tu proyecto para colgarla en tu pared."
+
+msgid "Go paint"
+msgstr "Empezar a pintar"
+
+msgid "Finish your course to hang it on your wall."
+msgstr "Termina tu curso para colgarla en tu pared."
+
+msgid "Keep painting"
+msgstr "Seguir pintando"
+
+msgid "{0} of {1} steps"
+msgstr "Vas en {0} de {1}"
+
+msgid "Your studio"
+msgstr "Tu estudio"
+
+msgid "Log in to see your courses and your pieces."
+msgstr "Inicia sesión para ver tus cursos y tus obras."
+
+msgid "Alerts"
+msgstr "Avisos"
+
+msgid "unread"
+msgstr "sin leer"
+
+msgid "Help on WhatsApp"
+msgstr "Ayuda por WhatsApp"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "No finished pieces yet"
+msgstr "Aún sin obras terminadas"
+
+msgid "1 finished piece"
+msgstr "1 obra terminada"
+
+msgid "{0} finished pieces"
+msgstr "{0} obras terminadas"
+
+msgid "1 certificate"
+msgstr "1 certificado"
+
+msgid "{0} certificates"
+msgstr "{0} certificados"
+
+msgid "Lifetime access"
+msgstr "Acceso de por vida"
+
+msgid "See the passes"
+msgstr "Ver los pases"
+
+msgid "Payment pending"
+msgstr "Pago pendiente"
+
+msgid "Until {0}"
+msgstr "Hasta el {0}"
+
+msgid "Annual pass, active"
+msgstr "Pase anual, activo"
+
+msgid "Monthly pass, active"
+msgstr "Pase mensual, activo"
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+msgid "Active"
+msgstr "Activa"
+
+msgid "Not started"
+msgstr "Sin empezar"
+
+msgid "Next: {0}"
+msgstr "Sigue: {0}"
+
+msgid "{0} of {1} steps painted"
+msgstr "{0} de {1} pasos pintados"
+
+msgid "Coming soon"
+msgstr "Próximamente"
+
+msgid "This month"
+msgstr "Este mes"
+
+msgid "You are {0}% through"
+msgstr "Vas en {0}%"
+
+msgid "With the annual pass"
+msgstr "Con el pase anual"
+
+msgid "With the membership"
+msgstr "Con la membresía"
+
+msgid "Paint live with Tan"
+msgstr "Pinta en vivo con Tan"
+
+msgid "Come in, we already started"
+msgstr "Entra, ya empezamos"
+
+msgid "Search a course"
+msgstr "Buscar un curso"
+
+msgid "We could not load the courses."
+msgstr "No pudimos cargar los cursos."
+
+msgid "No course matches “{0}”."
+msgstr "Ningún curso coincide con «{0}»."
+
+msgid "Your course"
+msgstr "Tu curso"
+
+msgid "Monthly projects"
+msgstr "Proyectos del mes"
+
+msgid "From {0} a month"
+msgstr "Desde {0} al mes"
+
+msgid "A new one every month"
+msgstr "Uno nuevo cada mes"
+
+msgid "Monthly or annual pass"
+msgstr "Pase mensual o anual"
+
+msgid "Buy another course"
+msgstr "Compra otro curso"
+
+msgid "Buy a single course"
+msgstr "Compra un solo curso"
+
+msgid "{0}, yours forever"
+msgstr "{0}, tuyo para siempre"
+
+msgid "Hi, {0}. Shall we paint?"
+msgstr "Hola, {0}. ¿Pintamos?"
+
+msgid "Your payment did not go through."
+msgstr "No se procesó tu pago."
+
+msgid "Update your card."
+msgstr "Actualiza tu tarjeta."
+
+msgid "We could not load your studio"
+msgstr "No pudimos cargar tu estudio"
+
+msgid "Your courses"
+msgstr "Tus cursos"
+
+msgid "It comes with the membership"
+msgstr "Viene con la membresía"
+
+msgid "Continue with {0}"
+msgstr "Seguir con {0}"
+
+msgid "Start with {0}"
+msgstr "Empezar con {0}"
+
+msgid "See the course"
+msgstr "Ver el curso"
+
+msgid "Pick up where you left off"
+msgstr "Sigue pintando"
+
+msgid "See them all"
+msgstr "Ver todos"
+
+msgid "Begin"
+msgstr "Empezar"
+
+msgid "Steps"
+msgstr "Pasos"
+
+msgid "You are here"
+msgstr "Vas aquí"
+
+msgid "We could not load the materials."
+msgstr "No pudimos cargar los materiales."
+
+msgid "Step {0} done!"
+msgstr "¡Paso {0} listo!"
+
+msgid "You painted it all!"
+msgstr "¡Ya pintaste todo!"
+
+msgid "You have filled {0} of {1} spots"
+msgstr "Ya llenaste {0} de {1} manchas"
+
+msgid "That is all for today"
+msgstr "Por hoy terminé"
+
+msgid "Mark as Incomplete"
+msgstr "Marcar como pendiente"
+
+msgid "Lesson {0} of {1}"
+msgstr "Lección {0} de {1}"
+
+msgid "Next lesson"
+msgstr "Siguiente lección"
+
+msgid "I finished this step"
+msgstr "Terminé este paso"
+
+msgid "I finished this lesson"
+msgstr "Terminé esta lección"
+
+msgid "This lesson could not be marked as complete."
+msgstr "No pudimos guardar tu avance. Intenta de nuevo."
+
+msgid "Answer the quiz in this lesson to complete it."
+msgstr "Contesta el cuestionario de esta lección para terminarla."
+
+msgid "Submit the assignment in this lesson to complete it."
+msgstr "Entrega la tarea de esta lección para terminarla."
+
+msgid "Download PDF"
+msgstr "Descargar PDF"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "Edit the session"
+msgstr "Editar la sesión"
+
+msgid "New session"
+msgstr "Nueva sesión"
+
+msgid "What you will see"
+msgstr "Qué van a ver"
+
+msgid "{0} time."
+msgstr "Hora de {0}."
+
+msgid "The meeting is created by itself in {0} and the link shows up 15 minutes before."
+msgstr "La reunión se crea sola en {0} y el enlace aparece 15 minutos antes."
+
+msgid "1 hour"
+msgstr "1 hora"
+
+msgid "1 hour and a half"
+msgstr "1 hora y media"
+
+msgid "{0} minutes"
+msgstr "{0} minutos"
+
+msgid "{0} hours"
+msgstr "{0} horas"
+
+msgid "The session was not saved."
+msgstr "No se guardó la sesión."
+
+msgid "Tan in her studio"
+msgstr "Tan en su estudio"
+
+msgid "Schedule another session"
+msgstr "Programar otra sesión"
+
+msgid "Cancel this session"
+msgstr "Cancelar esta sesión"
+
+msgid "We ask you before deleting it"
+msgstr "Te preguntamos antes de borrarla"
+
+msgid "1 person is going"
+msgstr "1 va a asistir"
+
+msgid "{0} people are going"
+msgstr "{0} van a asistir"
+
+msgid "Watch it again"
+msgstr "Volver a verlo"
+
+msgid "If it does not open, write to us on WhatsApp."
+msgstr "Si no te abre, escríbenos por WhatsApp."
+
+msgid "This course does not come with your monthly pass."
+msgstr "Este curso no viene en tu pase mensual."
+
+msgid "Choose how you want to have it:"
+msgstr "Elige cómo quieres tenerlo:"
+
+msgid "Only this course"
+msgstr "Solo este curso"
+
+msgid "A single payment and it is yours forever."
+msgstr "Un solo pago y es tuyo para siempre."
+
+msgid "Buy the course"
+msgstr "Comprar el curso"
+
+msgid "Start the course"
+msgstr "Empezar el curso"
+
+msgid "1 lesson"
+msgstr "1 lección"
+
+msgid "{0} lessons"
+msgstr "{0} lecciones"
+
+msgid "Monthly pass"
+msgstr "Pase mensual"
+
+msgid "This course and a new project every month."
+msgstr "Este curso y un proyecto nuevo cada mes."
+
+msgid "a month"
+msgstr "al mes"
+
+msgid "Choose the monthly"
+msgstr "Elegir el mensual"
+
+msgid "Annual pass"
+msgstr "Pase anual"
+
+msgid "Every course and the monthly projects."
+msgstr "Todos los cursos y los proyectos del mes."
+
+msgid "a year"
+msgstr "al año"
+
+msgid "Choose the annual"
+msgstr "Elegir el anual"
+
+msgid "Change to the annual pass"
+msgstr "Cambiar al pase anual"
+
+msgid "We could not open the course. Try again."
+msgstr "No pudimos abrir el curso. Intenta de nuevo."
+
+msgid "We could not load your membership."
+msgstr "No pudimos cargar tu membresía."
+
+msgid "Price"
+msgstr "Precio"
+
+msgid "Choose your pass to paint the projects and courses of TanArtistic."
+msgstr "Elige tu pase para pintar los proyectos y cursos de TanArtistic."
+
+msgid "Every course, with {0}"
+msgstr "Todos los cursos, con {0}"
+
+msgid "Every course"
+msgstr "Todos los cursos"
+
+msgid "A new project every month"
+msgstr "Un proyecto nuevo cada mes"
+
+msgid "Every course, only until {0}"
+msgstr "Todos los cursos, solo hasta el {0}"
+
+msgid "{0} courses"
+msgstr "{0} cursos"
+
+msgid "Cancel my pass"
+msgstr "Cancelar mi pase"
+
+msgid "Your pass"
+msgstr "Tu pase"
+
+msgid "A single month"
+msgstr "Un solo mes"
+
+msgid "Your gift"
+msgstr "Tu regalo"
+
+msgid "Active pass"
+msgstr "Activo"
+
+msgid "Canceled"
+msgstr "Cancelado"
+
+msgid "Expired pass"
+msgstr "Vencido"
+
+msgid "Renews on"
+msgstr "Se renueva"
+
+msgid "Expires on"
+msgstr "Vence"
+
+msgid "Ends on"
+msgstr "Termina"
+
+msgid "You do not have to renew anything."
+msgstr "No tienes que renovar nada."
+
+msgid "It does not renew by itself. You can renew it at the same price."
+msgstr "No se renueva solo. Puedes renovarlo al mismo precio."
+
+msgid "Your pass already expired. You can still renew it at the same price."
+msgstr "Tu pase ya venció. Todavía puedes renovarlo al mismo precio."
+
+msgid "It does not renew by itself."
+msgstr "No se renueva solo."
+
+msgid "Subscribe for {0} a month. Your first payment comes when this one ends."
+msgstr "Suscríbete por {0} al mes. Tu primer pago se hace cuando termine este."
+
+msgid "Your payment did not go through. You still have access; update your card to keep it."
+msgstr "No se procesó tu pago. Sigues teniendo acceso; actualiza tu tarjeta para no perderlo."
+
+msgid "Your payment did not go through. You still have access; check your payment method in PayPal to keep it."
+msgstr "No se procesó tu pago. Sigues teniendo acceso; revisa tu método de pago en PayPal para no perderlo."
+
+msgid "You keep your access until that day."
+msgstr "Conservas tu acceso hasta ese día."
+
+msgid "You keep your access until that day. After that you can choose a new pass."
+msgstr "Conservas tu acceso hasta ese día. Después puedes elegir otro pase."
+
+msgid "Update my card"
+msgstr "Actualizar mi tarjeta"
+
+msgid "Subscribe"
+msgstr "Suscríbete"
+
+msgid "Reactivate my pass"
+msgstr "Reactivar mi pase"
+
+msgid "You keep your access until {0}"
+msgstr "Conservas tu acceso hasta el {0}"
+
+msgid "Adds {0} for {1} a year"
+msgstr "Suma {0} por {1} al año"
+
+msgid "Change my card"
+msgstr "Cambiar mi tarjeta"
+
+msgid "See my receipts"
+msgstr "Ver mis recibos"
+
+msgid "That is where you change your account or card"
+msgstr "Ahí cambias tu cuenta o tarjeta"
+
+msgid "You already have an account"
+msgstr "Ya tienes una cuenta"
+
+msgid "Log in with your usual password and your purchase is there."
+msgstr "Entra con la contraseña de siempre y ahí está tu compra."
+
+msgid "Your account is"
+msgstr "Tu cuenta es"
+
+msgid "All set, {0}!"
+msgstr "¡Todo listo, {0}!"
+
+msgid "All set!"
+msgstr "¡Todo listo!"
+
+msgid "Start here"
+msgstr "Empieza por aquí"
+
+msgid "Start the project"
+msgstr "Empezar el proyecto"
+
+msgid "Go to Home"
+msgstr "Ir a Inicio"
+
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+msgid "Welcome, {0}!"
+msgstr "¡Bienvenid@, {0}!"
+
+msgid "Welcome!"
+msgstr "¡Bienvenid@!"
+
+msgid "Create your password to log in."
+msgstr "Crea tu contraseña para entrar."
+
+msgid "Minimum 8 characters."
+msgstr "Mínimo 8 caracteres."
+
+msgid "You log in with"
+msgstr "Entras con"
+
+msgid "Your details"
+msgstr "Tus datos"
+
+msgid "Check that they are right."
+msgstr "Revisa que estén bien."
+
+msgid "This is where we write to you."
+msgstr "Por aquí te escribimos."
+
+msgid "Country code"
+msgstr "Lada del país"
+
+msgid "Birthday"
+msgstr "Cumpleaños"
+
+msgid "To wish you a happy one."
+msgstr "Para felicitarte ese día."
+
+msgid "Birthday: day"
+msgstr "Cumpleaños: día"
+
+msgid "Birthday: month"
+msgstr "Cumpleaños: mes"
+
+msgid "Month"
+msgstr "Mes"
+
+msgid "This is how we know what to teach you."
+msgstr "Así sabemos qué enseñarte."
+
+msgid "With this we tell you where to start."
+msgstr "Con esto te decimos por dónde empezar."
+
+msgid "Ask questions, share your artwork and keep up with what is new."
+msgstr "Haz preguntas, comparte tus obras y entérate de lo nuevo."
+
+msgid "Need help? Write to us"
+msgstr "¿Necesitas ayuda? Escríbenos"
+
+msgid "What would you like to paint next?"
+msgstr "¿Qué te gustaría pintar después?"
+
+msgid "What would you like to paint first?"
+msgstr "¿Qué te gustaría pintar primero?"
+
+msgid "Choose the day and the month of your birthday, or leave both empty."
+msgstr "Elige el día y el mes de tu cumpleaños, o deja los dos vacíos."
+
+msgid "Your course is waiting for you."
+msgstr "Tu curso ya te está esperando."
+
+msgid "You chose {0}: this one is for you."
+msgstr "Elegiste {0}: este es para ti."
+
+msgid "It is the project we are painting this month."
+msgstr "Es el proyecto que pintamos este mes."
+
+msgid "Your courses are waiting for you."
+msgstr "Tus cursos ya te están esperando."
+
+msgid "Write your password."
+msgstr "Escribe tu contraseña."
+
+msgid "That password is not right. Try again or ask for a link."
+msgstr "Esa contraseña no es. Intenta de nuevo o pide un enlace."
+
+msgid "Hide password"
+msgstr "Ocultar la contraseña"
+
+msgid "Show password"
+msgstr "Ver la contraseña"
+
+msgid "An example chat from the group: someone asks which brush to use for fur, two classmates suggest one and they share the result"
+msgstr "Ejemplo de una conversación del grupo: alguien pregunta con qué pincel hacer el pelaje, dos compañeros le recomiendan uno y comparte el resultado"
+
+msgid "Tan painting"
+msgstr "Tan pintando"
+
+msgid "Realistic pets"
+msgstr "Mascotas realistas"
+
+msgid "pets"
+msgstr "mascotas"
+
+msgid "Portraits of people"
+msgstr "Retratos de personas"
+
+msgid "portraits"
+msgstr "retratos"
+
+msgid "Fundamentals: color, light and shadow"
+msgstr "Fundamentos: color, luces y sombras"
+
+msgid "fundamentals"
+msgstr "fundamentos"
+
+msgid "A bit of everything"
+msgstr "Un poco de todo"
+
+msgid "Go in"
+msgstr "Entrar"
+
+msgid "Change my photo"
+msgstr "Cambiar mi foto"
+
+msgid "Upload my photo"
+msgstr "Subir mi foto"
+
+msgid "and it is yours forever"
+msgstr "y es tuyo siempre"
+
+msgid "Or with"
+msgstr "O con"
+
+msgid "the annual pass"
+msgstr "el pase anual"
+
+msgid "{0} a year"
+msgstr "{0} al año"
+
+msgid "any pass"
+msgstr "cualquier pase"
+
+msgid "from {0} a month"
+msgstr "desde {0} al mes"
+
+msgid "Every month"
+msgstr "Cada mes"
+
+msgid "Live with Tan"
+msgstr "En vivo con Tan"
+
+msgid "To look at how your piece is going."
+msgstr "Para revisar cómo va tu obra."
+
+msgid "The community"
+msgstr "La comunidad"
+
+msgid "The students WhatsApp group."
+msgstr "El grupo de WhatsApp de los alumnos."
+
+msgid "Only in the annual pass."
+msgstr "Solo en el pase anual."
+
+msgid "On its own it costs {0}."
+msgstr "Suelto cuesta {0}."
+
+msgid "{0} more courses and workshops"
+msgstr "{0} cursos y workshops más"
+
+msgid "{0} come with the annual pass."
+msgstr "{0} vienen con el pase anual."
+
+msgid "Choose it for {0} a year"
+msgstr "Elegir por {0} al año"
+
+msgid "Choose it for {0} a month"
+msgstr "Elegir por {0} al mes"
+
+msgid "This month, {0}."
+msgstr "Este mes, {0}."
+
+msgid "And the previous ones: {0}."
+msgstr "Y los anteriores: {0}."
+
+msgid "and more"
+msgstr "y más"
+
+msgid "Your profile"
+msgstr "Tu perfil"
+
+msgid "@yourusername"
+msgstr "@tuusuario"
+
+msgid "About you"
+msgstr "Sobre ti"
+
+msgid "Tell us what you like to paint"
+msgstr "Cuéntanos qué te gusta pintar"
+
+msgid "Saving..."
+msgstr "Guardando..."
+
+msgid "We could not load your profile. Close and try again."
+msgstr "No pudimos cargar tu perfil. Cierra e intenta de nuevo."
+
+msgid "Write your name."
+msgstr "Escribe tu nombre."
+
+msgid "Your profile was saved"
+msgstr "Guardamos tu perfil"
+
+msgid "Alerts on this phone"
+msgstr "Avisos en este celular"
+
+msgid "Alerts on this computer"
+msgstr "Avisos en esta computadora"
+
+msgid "They are blocked. Allow them in your phone or browser settings."
+msgstr "Están bloqueados. Actívalos en los ajustes de tu celular o navegador."
+
+msgid "On iPhone they arrive with the app installed."
+msgstr "En iPhone llegan con la app instalada."
+
+msgid "or"
+msgstr "o"
+
+msgid "with the annual pass"
+msgstr "con el pase anual"
+
+msgid "with a pass"
+msgstr "con un pase"
+
+msgid "See everything it includes"
+msgstr "Ver todo lo que incluye"
+
+msgid "When you finish, open TanArtistic from its new icon and turn them on in Alerts."
+msgstr "Al terminar, abre TanArtistic desde su nuevo ícono y activa los avisos en Yo > Avisos."
+
+msgid "This page is not for you"
+msgstr "No puedes ver esta página"
+
+msgid "Log in to see it"
+msgstr "Inicia sesión para verla"
+
+msgid "Your account does not have access to this page."
+msgstr "Tu cuenta no tiene acceso a esta página."
+
+msgid "Use the email of your purchase."
+msgstr "Entra con el correo de tu compra."
+
+msgid "We could not load your alerts."
+msgstr "No pudimos cargar tus avisos."
+
+msgid "Nothing new for now"
+msgstr "Nada nuevo por ahora"
+
+msgid "Here you will see when someone replies to you or a live session is about to start."
+msgstr "Aquí verás cuando alguien te responda o esté por empezar un en vivo."
+
+msgid "Mark as read"
+msgstr "Marcar como leídos"
+
+msgid "This week"
+msgstr "Esta semana"
+
+msgid "Earlier"
+msgstr "Antes"
+
+msgid "Your first certificate goes here"
+msgstr "Tu primer certificado va aquí"
+
+msgid "You get one when you finish a course."
+msgstr "Lo recibes al terminar un curso."
+
+msgid "We could not find this profile."
+msgstr "No encontramos este perfil."
+
+msgid "Courses you can buy"
+msgstr "Cursos que puedes comprar"
+
+msgid "Prices in Mexican pesos."
+msgstr "Precios en pesos mexicanos."

@@ -1,6 +1,6 @@
 <template>
 	<div class="flex flex-col h-full">
-		<div class="bg-surface-gray-1 px-5 py-5 border-b">
+		<div class="border-b px-5 py-5">
 			<div class="text-xl-semibold text-ink-gray-9 leading-snug">
 				{{ courseTitle }}
 			</div>
@@ -12,7 +12,7 @@
 				class="h-1 w-full rounded-full bg-surface-gray-2 overflow-hidden mt-2"
 			>
 				<div
-					class="h-full bg-surface-green-3 transition-all"
+					class="h-full bg-[var(--taar-primary)] transition-all"
 					:style="{ width: `${displayedProgress}%` }"
 				/>
 			</div>
@@ -83,7 +83,7 @@
 						<span class="truncate flex-1">{{ lesson.title }}</span>
 						<CircleCheck
 							v-if="lesson.is_complete"
-							class="size-4 stroke-1.5 shrink-0 text-green-700 fill-none"
+							class="size-4 stroke-1.5 shrink-0 text-[var(--taar-acento)] fill-none"
 						/>
 						<Circle v-else class="size-4 stroke-1.5 shrink-0 text-ink-gray-4" />
 					</component>

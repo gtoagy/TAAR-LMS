@@ -157,11 +157,7 @@
 			<router-view :profile="profile" :key="profile.data?.name" />
 		</div>
 	</div>
-	<EditProfile
-		v-model="showProfileModal"
-		v-model:reloadProfile="profile"
-		:profile="profile"
-	/>
+	<HojaPerfil v-if="isSessionUser()" v-model="showProfileModal" @guardado="profile.reload()" />
 </template>
 <script setup>
 import {
@@ -182,7 +178,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { convertToTitleCase } from '@/utils'
 import UserAvatar from '@/components/UserAvatar.vue'
 import NoPermission from '@/components/NoPermission.vue'
-import EditProfile from '@/components/Modals/EditProfile.vue'
+import HojaPerfil from '@/components/Estudio/HojaPerfil.vue'
 import { configuracionPush } from '@/utils/avisosPush'
 
 const { user, brand } = sessionStore()

@@ -152,10 +152,8 @@
 
 <script setup lang="ts">
 import { sanitizeRichHTML } from '@/utils/sanitizeRichHTML'
-import { computed, inject, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { createResource, Badge, toast } from 'frappe-ui'
-import { recordarPagoPendiente } from '@/utils/pagoPendiente'
+import { computed, inject, watch } from 'vue'
+import { createResource, Badge } from 'frappe-ui'
 import { formatAmount, formatEnrollments, formatRating } from '@/utils/'
 import type { SessionUser } from '@/types/api'
 import CourseCardOverlay from '@/components/CourseCardOverlay.vue'
@@ -173,24 +171,6 @@ const props = defineProps<{
 }>()
 
 const user = inject<SessionUser>('$user')
-const route = useRoute()
-
-// Al volver de Stripe tras comprar el curso. El asistente de bienvenida se abre
-// desde App.vue: aquí solo se guarda el identificador del pago para que no se
-// pierda si recarga, y se recarga la ficha para que el curso aparezca ya suyo.
-onMounted(() => {
-	if (route.query.compra === 'exitosa') {
-		if (route.query.session_id) {
-			recordarPagoPendiente(String(route.query.session_id), 'curso')
-		}
-		if (user?.data) {
-			toast.success(
-				__('Purchase successful! Your access will be ready in a few seconds.')
-			)
-			setTimeout(() => props.course.reload(), 4000)
-		}
-	}
-})
 
 const enrolledLabel = computed<string>(() =>
 	formatEnrollments(props.course.data?.enrollments)

@@ -231,6 +231,7 @@ const estado = computed(() => {
 				detalle: __('Nothing reaches it until it is registered.'),
 				boton: __('Register this device'),
 			}
+		case 'apagado':
 		case 'sin-preguntar':
 			return {
 				icono: BellOff,

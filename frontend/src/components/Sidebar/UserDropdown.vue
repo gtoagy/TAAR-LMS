@@ -81,7 +81,7 @@ import SettingsModal from '@/components/Settings/Settings.vue'
 import { Moon, Sun } from 'lucide-vue-next'
 
 const router = useRouter()
-const { logout, branding } = sessionStore()
+const { salir, branding } = sessionStore()
 let { userResource } = usersStore()
 const settingsStore = useSettings()
 let { isLoggedIn } = sessionStore()
@@ -203,7 +203,7 @@ const userDropdownOptions = computed(() => {
 					icon: 'lucide-log-out',
 					label: __('Log out'),
 					onClick: () => {
-						logout.submit().then(() => {
+						salir().then(() => {
 							isLoggedIn = false
 						})
 					},
