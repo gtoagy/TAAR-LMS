@@ -2,7 +2,7 @@
 	<div class="relative flex h-full flex-col">
 		<div class="h-full flex-1">
 			<div
-				class="flex h-screen-dvh pt-[env(safe-area-inset-top)] text-base bg-surface-base"
+				class="taar-bajo-borde flex h-screen-dvh text-base bg-surface-base"
 			>
 				<div class="w-full overflow-auto" id="scrollContainer">
 					<slot />

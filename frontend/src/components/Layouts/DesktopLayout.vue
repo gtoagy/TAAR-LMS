@@ -1,5 +1,5 @@
 <template>
-	<div class="flex h-screen w-screen">
+	<div class="taar-bajo-borde flex h-screen w-screen">
 		<div class="h-full border-e bg-surface-sidebar">
 			<AppSidebar />
 		</div>

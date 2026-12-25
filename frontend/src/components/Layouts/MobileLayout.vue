@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="relative flex h-screen-dvh flex-col pt-[env(safe-area-inset-top)]"
+		class="taar-bajo-borde relative flex h-screen-dvh flex-col"
 	>
 		<BarraSuperiorMovil />
 

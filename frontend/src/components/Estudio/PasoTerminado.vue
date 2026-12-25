@@ -4,7 +4,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="taar-paso-terminado"
-			class="fixed inset-0 z-50 overflow-y-auto bg-surface-base text-ink-gray-9"
+			class="taar-bajo-borde fixed inset-0 z-50 overflow-y-auto bg-surface-base text-ink-gray-9"
 			@keydown.esc="$emit('cerrar')"
 		>
 			<div

@@ -11,7 +11,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="taar-bienvenida"
-			class="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-surface-base text-ink-gray-9"
+			class="taar-bajo-borde fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-surface-base text-ink-gray-9"
 		>
 			<div v-if="cargando" class="grid min-h-full place-items-center">
 				<LoadingIndicator class="size-6 text-ink-gray-5" />
