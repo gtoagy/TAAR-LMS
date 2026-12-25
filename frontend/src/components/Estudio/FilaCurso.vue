@@ -5,11 +5,9 @@
 		:to="ruta || rutaParaSeguir(curso)"
 		class="taar-foco taar-tarjeta flex items-center gap-3.5 p-2.5 text-ink-gray-9"
 	>
-		<img
+		<FotoCurso
 			:src="curso.portada"
-			alt=""
-			loading="lazy"
-			class="taar-foto size-[5.25rem] shrink-0 rounded-lg object-cover"
+			class="size-[5.25rem] shrink-0 rounded-lg"
 		/>
 		<span class="flex min-w-0 flex-1 flex-col gap-1.5">
 			<strong class="text-[1rem] font-bold leading-tight">{{
@@ -32,6 +30,7 @@
 import { computed } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
 import BarraAvance from '@/components/Estudio/BarraAvance.vue'
+import FotoCurso from '@/components/Estudio/FotoCurso.vue'
 import { rutaParaSeguir } from '@/utils/estudio'
 
 const props = defineProps({

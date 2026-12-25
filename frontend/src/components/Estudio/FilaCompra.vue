@@ -5,11 +5,9 @@
 		class="taar-foco taar-tarjeta flex gap-3.5 !rounded-[1.125rem] p-[0.6875rem] text-ink-gray-9"
 	>
 		<span class="relative w-[6.5rem] shrink-0">
-			<img
+			<FotoCurso
 				:src="curso.portada"
-				alt=""
-				loading="lazy"
-				class="taar-foto absolute inset-0 size-full rounded-[0.625rem] object-cover"
+				class="absolute inset-0 size-full rounded-[0.625rem]"
 			/>
 		</span>
 		<span class="min-w-0 flex-1 py-1 text-[0.9375rem] leading-snug">
@@ -34,6 +32,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import FotoCurso from '@/components/Estudio/FotoCurso.vue'
 import { membresia, sinMoneda } from '@/utils/estudio'
 
 const props = defineProps({ curso: { type: Object, required: true } })
