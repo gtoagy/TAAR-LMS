@@ -12,6 +12,10 @@ import { FrappeUI, setConfig, frappeRequest, pageMetaPlugin } from 'frappe-ui'
 import { telemetryPlugin } from 'frappe-ui/frappe'
 import { arrancarAppInstalable } from '@/utils/appInstalable'
 import { arrancarAvisosPush } from '@/utils/avisosPush'
+import { applyTheme, theme } from '@/utils/theme'
+
+// Antes de pintar nada: quien eligió oscuro no debe ver un destello de claro.
+applyTheme(theme.value === 'dark' ? 'dark' : 'light')
 
 let pinia = createPinia()
 let app = createApp(App)

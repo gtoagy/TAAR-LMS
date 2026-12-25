@@ -3,32 +3,15 @@ import {
 	createResource,
 	getCachedResource,
 } from 'frappe-ui'
-import { ref } from 'vue'
-
-// Slide-over panel visibility (module-level singleton, CRM pattern). Both the
-// sidebar trigger and the panel import this directly.
-export const panelVisible = ref(false)
-
-export function toggleNotifications() {
-	panelVisible.value = !panelVisible.value
-}
-
-export function openNotifications() {
-	panelVisible.value = true
-}
-
-export function closeNotifications() {
-	panelVisible.value = false
-}
 
 // One list of ALL notifications (read + unread), like CRM. Unread state is
-// shown per-row with a dot. Fetched on panel open.
+// shown per-row with a dot. La pide pages/Estudio/Avisos.vue al abrirse.
 export const notifications = createListResource({
 	doctype: 'Notification Log',
 	url: 'lms.lms.api.get_notifications',
 	filters: {},
 	auto: false,
-	cache: 'LMS Notifications',
+	// Sin `cache`: se guarda en el navegador y no se borra al cerrar sesión.
 })
 
 const refreshSidebarCount = () => {

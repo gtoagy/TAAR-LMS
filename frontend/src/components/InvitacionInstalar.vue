@@ -4,9 +4,9 @@
 	     de una en una con ella (utils/avisosDeArriba.js). -->
 	<div
 		v-if="visible"
-		class="taar-invitacion-instalar flex shrink-0 items-center gap-3 border-b border-outline-gray-1 ps-4"
+		class="taar-invitacion-instalar flex shrink-0 items-center gap-2 border-b border-outline-gray-1 ps-4 min-[360px]:gap-3"
 	>
-		<Download class="size-4 shrink-0 taar-invitacion-icono" aria-hidden="true" />
+		<Download class="hidden size-4 shrink-0 taar-invitacion-icono min-[360px]:block" aria-hidden="true" />
 		<p class="min-w-0 flex-1 py-2.5 text-body text-ink-gray-8">
 			{{
 				conAvisos
@@ -14,9 +14,14 @@
 					: __('Install TanArtistic and open your classes with one tap.')
 			}}
 		</p>
-		<Button variant="solid" size="md" :loading="instalando" @click="instalar">
+		<button
+			type="button"
+			class="taar-boton !min-h-11 !w-auto shrink-0 !px-4 !text-[0.9375rem]"
+			:disabled="instalando"
+			@click="instalar"
+		>
 			{{ ios ? __('See how') : __('Install') }}
-		</Button>
+		</button>
 		<button
 			type="button"
 			class="grid size-11 shrink-0 place-items-center rounded-full text-ink-gray-6 active:bg-surface-gray-2"
@@ -29,8 +34,7 @@
 
 	<!-- La guía del iPhone. Existe porque iOS no tiene ningún aviso de «instalar
 	     esta app»: si no se lo pedimos nosotros, no pasa. -->
-	<Dialog v-model:open="guiaAbierta" :title="__('Install TanArtistic on your iPhone')">
-		<template #default>
+	<Hoja v-model="guiaAbierta" :titulo="__('Install TanArtistic on your iPhone')">
 			<p class="text-support text-ink-gray-6">
 				{{
 					__(
@@ -83,19 +87,19 @@
 				{{
 					conAvisos
 						? __(
-								'When you finish, open TanArtistic from its new icon and turn on notifications in your profile.'
+								'When you finish, open TanArtistic from its new icon and turn them on in Alerts.'
 							)
 						: __('When you finish, open TanArtistic from its new icon.')
 				}}
 			</p>
-		</template>
-	</Dialog>
+	</Hoja>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { Button, Dialog, toast } from 'frappe-ui'
+import { toast } from 'frappe-ui'
 import { Check, Download, KeyRound, Plus, Share, X } from 'lucide-vue-next'
+import Hoja from '@/components/Estudio/Hoja.vue'
 import { sessionStore } from '@/stores/session'
 import { avisoDeArriba } from '@/utils/avisosDeArriba'
 import { configuracionPush } from '@/utils/avisosPush'
@@ -243,13 +247,13 @@ const pasos = computed(() => [
 
 <style>
 .taar-invitacion-instalar {
-	background: rgb(128 127 236 / 0.08);
+	background: var(--taar-suave);
 }
 .taar-invitacion-icono {
-	color: var(--taar-nav-icono-activo);
+	color: var(--taar-acento);
 }
 .taar-invitacion-numero {
-	background: rgb(128 127 236 / 0.15);
-	color: var(--taar-nav-texto-activo);
+	background: var(--taar-suave);
+	color: var(--ink-gray-9);
 }
 </style>

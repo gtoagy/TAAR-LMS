@@ -14,24 +14,79 @@ ventana mide más de 640 y los prefijos de Tailwind se equivocarían.
 
 ---
 
+## 0. «El estudio»: color y letra
+
+Papel crema, tinta y morado. Todo vive en `frontend/src/styles/estudio.css`:
+
+- **Los tokens de frappe-ui se redefinen** (`--surface-*`, `--ink-gray-*`,
+  `--outline-gray-*`) en claro y en oscuro. Así las pantallas de upstream toman el
+  papel solas y no hay que tocarlas.
+- **Lo propio usa los `--taar-*`**: `--taar-tarjeta`, `--taar-acento` (iconos y lo
+  activo), `--taar-primary` (botones), `--taar-suave` (fondos marcados),
+  `--taar-linea` (bordes). Nunca un color escrito a mano en una pantalla.
+- **Manrope** para todo y **League Spartan** solo en títulos, con `.taar-titulo`.
+  Las dos se sirven desde `src/assets/fonts`.
+- Las pinturas de los pasos están en `utils/pinturas.js`.
+- **La app abre en claro.** El oscuro lo elige cada quien en «Yo»; `main.js` lo
+  aplica antes de pintar y `utils/theme.ts` cambia también el color de la barra
+  del teléfono.
+- En oscuro, frappe-ui apaga las fotos. Las de las obras llevan `.taar-foto` para
+  que se vean como son.
+
+### Las piezas
+
+Viven en `components/Estudio` y sus clases en `estudio.css`. Una pantalla nueva se
+arma con ellas antes de inventar otra:
+
+| Pieza | Para qué |
+|---|---|
+| `.taar-boton`, `.taar-boton-claro`, `.taar-redondo` | el botón principal, el que no lo es, y los redondos de arriba |
+| `.taar-tarjeta`, `.taar-etiqueta`, `.taar-foco` | caja, etiqueta y el contorno al usar el teclado |
+| `Campo` con `.taar-campo` | un campo con su etiqueta y su ayuda, siempre de 16 px o más |
+| `Mancha`, `PasosPintados`, `Camino` | los pasos de un proyecto: hecho, el que sigue y pendiente |
+| `Polaroid`, `PolaroidGrande` | las obras y la foto grande, pegadas con cinta |
+| `FilaCurso`, `TarjetaCurso`, `FilaYo` | un curso en renglón, un curso en estante, un renglón con flecha |
+| `Hoja` | lo que se abre encima: desde abajo en el teléfono, al centro en el ordenador |
+| `Salpicadura` | la celebración: al terminar un paso y al terminar la bienvenida |
+
+Los títulos grandes de estas pantallas ponen su tamaño en rem en la propia
+pantalla, y llevan `.taar-titulo`. Los siete pasos de la sección 5 son para lo demás.
+
+### La bienvenida
+
+`BienvenidaPago.vue` tapa la app entera hasta que se termina y no se puede cerrar.
+Cada quien pasa solo por los pasos que le faltan; eso lo decide el servidor. Las
+opciones de las preguntas también vienen de ahí: `utils/bienvenida.js` les pone
+foto y nombre corto a las que reconoce, y una nueva sale con su texto.
+
+---
+
 ## 1. La barra inferior: una píldora
 
 ```
-( Inicio · Cursos · En vivo · Membresía · Más )
+( Inicio · Cursos · Proyecto · Yo )
 ```
 
-### Cuatro destinos y «Más». Nunca una sexta
+### Cuatro destinos, y no hay «Más»
 
-Con más de cinco columnas cada una baja de los 44 px que pide el dedo. Si hace
-falta un destino nuevo, entra en la hoja de «Más». Nada de desplazamiento
-horizontal: una barra que se arrastra esconde la mitad de la navegación.
+Lo que no es una pestaña vive dentro de una de ellas:
 
-El orden: la pantalla casa primero y después por uso real. Membresía va en la
-barra por dinero y no por frecuencia: es donde se paga y se renueva.
+- **Yo** (`pages/Estudio/Yo.vue`): sus obras, la membresía, los logros, los avisos,
+  la ayuda, la comunidad, el tema y cerrar sesión. Para el equipo, además,
+  «Administrar», con las demás pantallas de la lista.
+- **Cursos** (`pages/Estudio/Catalogo.vue`): los suyos arriba y el resto por
+  estantes. La lista con filtros es la del equipo, desde «Administrar».
+- **Proyecto** (`pages/Estudio/Proyecto.vue`): el camino del proyecto del mes y, en
+  su encabezado, la sesión en vivo y los materiales. Abre centrado en el paso donde
+  va el alumno, y el encabezado se queda fijo mientras el camino pasa por debajo
+  (menos con el celular acostado).
+  `/en-vivo` sigue abriendo, porque los correos la enlazan. Las sesiones son de
+  quien tiene membresía: a los demás, el aviso los lleva a verla (`rutaDelEnVivo`).
 
-«En vivo» solo existe si hay sesiones (o para quien modera). Sin ella la píldora
-queda en cuatro columnas y todo sigue cuadrando, porque se divide entre las que
-haya.
+Sin sesión son tres: Inicio no existe para un invitado.
+
+En el ordenador son los mismos cuatro, y debajo un grupo aparte con lo de
+administrar. El menú del logo (ajustes, aplicaciones) es solo del equipo.
 
 ### Una sola lista
 
@@ -42,27 +97,25 @@ misma lista alimenta el panel lateral del ordenador y la navegación del móvil
 | Campo | Qué hace |
 |---|---|
 | `pestana: n` | va en la píldora, en la posición `n` (de la 1 a la 4) |
-| `etiquetaCorta` | la etiqueta de la pestaña cuando la larga no cabe («Live») |
-| `onlyMobile` | solo en el móvil (Mi perfil, Cerrar sesión) |
-| `barraSuperior` | en el móvil vive en la barra superior, no en «Más» |
+| `etiquetaCorta` | la etiqueta de la pestaña cuando la larga no cabe («Proyecto») |
 | `activeFor` | las rutas que marcan ese destino; mira también las rutas hijas |
 
-Lo demás va a la hoja de «Más», agrupado como en la lista. Hoy, para una alumna:
-Soporte, Comunidad y Cerrar sesión. Los WhatsApp de soporte y comunidad salen de
-`utils/ayuda.js`, que se pide con `pedirEnlacesDeAyuda()`: un recurso que
-arranca al importarse sale antes de que `main.js` registre el fetcher de Frappe y
-recibe el HTML de la página en vez del JSON.
+Lo que no lleva `pestana` sale en «Administrar», dentro de «Yo». Los WhatsApp de
+soporte y comunidad salen de `utils/ayuda.js`, que se pide con
+`pedirEnlacesDeAyuda()`: un recurso que arranca al importarse sale antes de que
+`main.js` registre el fetcher de Frappe y recibe el HTML de la página en vez del
+JSON. Lo mismo vale para los de `utils/estudio.js`.
 
-La barra se arma con `computed`: lo que llega tarde (sesiones, programas, las
-banderas de LMS Settings, los enlaces de ayuda) la redibuja sola. Hasta que se
+La barra se arma con `computed`: lo que llega tarde (la sesión, los programas, las
+banderas de LMS Settings) la redibuja sola. Hasta que se
 sabe qué destinos apagó LMS Settings no se pinta nada, para que no salgan un
 instante los que están apagados.
 
 ### Qué se marca
 
-- La pestaña de la ruta actual.
-- «Más» si la hoja está abierta o si la ruta actual vive dentro de ella.
-- Nada en Mi perfil: ahí se marca el avatar de la barra superior.
+La pestaña de la ruta actual: su icono y su etiqueta en `--taar-acento`, y la
+etiqueta en negrita. En vivo marca Proyecto; Membresía y Mi perfil marcan Yo
+(`activeFor`).
 
 ### Las medidas de la píldora
 
@@ -70,16 +123,16 @@ Viven en `:root` de `frontend/src/index.css`, porque el área de scroll y los
 avisos tienen que librarla con el mismo número:
 
 ```css
---nav-h: 3.5rem;                                       /* 56 px de píldora */
+--nav-h: 3.75rem;                                      /* 60 px de píldora */
 --nav-borde: max(0.75rem, env(safe-area-inset-bottom)); /* aire de abajo */
 --nav-safe: calc(var(--nav-h) + var(--nav-borde) + 0.75rem);
 --topbar-h: 3.25rem;                                   /* 52 px de barra superior */
 ```
 
 - Flota a 12 px de los lados, con un ancho máximo de 28 rem.
-- 56 px de alto menos 6 px de relleno: cada pestaña mide 44.
-- El borde va como sombra (`0 0 0 1px`) para no comerse esos 44 px.
-- Fondo translúcido con desenfoque; sin soporte, fondo sólido.
+- El borde va como sombra (`0 0 0 1px`) para no comerse el alto de la
+  pestaña.
+- Fondo sólido, `--taar-tarjeta`.
 - Una pantalla con `h-full` en la raíz se desbordaría de su caja y dejaría el
   hueco en medio, con su final detrás de la píldora: `MobileLayout.vue` la hace
   crecer con su contenido (`.taar-area-scroll > .h-full`).
@@ -91,14 +144,11 @@ avisos tienen que librarla con el mismo número:
 
 ### Color y contraste
 
-- Pestaña inactiva en `ink-gray-6` (#525252). `ink-gray-5` da 4.2:1 y no llega al
-  mínimo para letra de 12 px.
-- Pestaña activa: el icono en #605fd8 (`--taar-nav-icono-activo`) y la etiqueta en
-  la tinta de la marca. #807fec sobre el selector no llega al 3:1 que pide un
-  icono.
-- «Membresía» mide 63 px a 12 px: la etiqueta de la pestaña va sin el espaciado
-  extra del preset para que quepa en un teléfono de 375 px. Si alguien sube mucho
-  la letra, se corta con puntos suspensivos.
+- Pestaña inactiva en `ink-gray-6`. `ink-gray-5` no llega al 4.5:1 que pide la
+  letra de 12 px.
+- Pestaña activa en `--taar-acento`, que es más claro en oscuro.
+- La etiqueta va sin el espaciado extra del preset. Si alguien sube mucho la
+  letra, se corta con puntos suspensivos.
 
 ---
 
@@ -109,33 +159,19 @@ avisos tienen que librarla con el mismo número:
 del escritorio se ve bien.
 
 `MobileLayout.vue` libra la muesca con `pt-[env(safe-area-inset-top)]`, la
-píldora libra el indicador de inicio con `--nav-borde`, y el panel de avisos, que
-en el móvil ocupa la pantalla entera, lleva su propio relleno arriba.
+píldora libra el indicador de inicio con `--nav-borde`.
 
 ### Capas
 
 | Capa | Qué |
 |---|---|
-| `z-30` | Barra superior; panel de avisos (fijo, pantalla entera) |
-| `z-20` | Píldora y hoja de «Más» |
-| `z-10` | Fondo oscuro de la hoja de «Más» |
-
-La píldora queda por encima del fondo de la hoja: tocar otra pestaña con la hoja
-abierta navega directo.
+| `z-50` | Las hojas (`Estudio/Hoja.vue`) y su velo: la que se abre encima tapa a la otra |
+| `z-30` | Barra superior |
+| `z-20` | Píldora |
 
 ---
 
-## 3. El selector se mueve
-
-Se mueve el selector y no el icono, para que el ojo siga de dónde a dónde fue:
-
-```css
-transition: transform 0.34s cubic-bezier(0.32, 1.14, 0.44, 1);
-```
-
-El selector mide exactamente una columna y se desplaza en múltiplos de su propio
-ancho (`translateX(indice * 100%)`): con columnas iguales es un salto exacto sin
-medir nada.
+## 3. Movimiento
 
 `prefers-reduced-motion` está en `index.css`, que es un archivo que se importa, y
 deja todas las transiciones y animaciones en nada.
@@ -145,14 +181,14 @@ deja todas las transiciones y animaciones en nada.
 ## 4. La barra superior
 
 ```
-[avatar]        Título de la pantalla        [campana]
+[avatar o flecha]   Título de la pantalla    [campana]
 ```
 
 `BarraSuperiorMovil.vue`. Solo en el móvil y solo en las pantallas de
-`PANTALLAS_CON_BARRA` (`navegacionMovil.js`): Inicio, Cursos, En vivo, Membresía,
-Mi perfil, Opinión y Soporte. Lección, Detalle del curso y las pantallas de
-administración conservan su cabecera de upstream, que trae controles que hacen
-falta (el índice del curso, guardar, crear).
+`PANTALLAS_CON_BARRA` (`navegacionMovil.js`). Las del estudio (Inicio, Cursos y la
+ficha, Proyecto, Lección, Yo, Membresía, Avisos, Logros, la reseña y En vivo) traen su propio encabezado, con
+su `<h1>`. Las de administración conservan su cabecera de upstream, que trae
+controles que hacen falta (guardar, crear).
 
 ### El título sale de la ruta
 
@@ -168,34 +204,33 @@ Con la barra puesta, las pantallas no repiten su título. Su `<h1>` lleva
 
 ### Los lados: su perfil y sus avisos
 
-- **Izquierda, el avatar.** Lleva a Mi perfil; ahí se marca con un aro del color
-  de la pestaña activa, porque es el sitio donde está.
+- **Izquierda, el avatar**, que lleva a «Yo». En las pantallas que se abren desde
+  otra (Soporte, Seguimiento…) va una flecha a esa otra: `VOLVER_A` en
+  `navegacionMovil.js`.
 - **Derecha, la campana.** Con el contador de avisos sin leer (de 9 en adelante,
-  «9+») y abre el panel de avisos. El contador usa el recurso y la clave de caché
-  del panel lateral, así que al marcar uno como leído baja solo, y se recarga con
-  el socket `publish_lms_notifications`. El botón lleva
-  `data-notifications-trigger`: sin él, el clic que abre el panel cuenta como clic
-  fuera y lo vuelve a cerrar.
+  «9+») y lleva a la pantalla «Avisos». El contador usa el recurso y la clave de
+  caché del panel lateral, así que al marcar uno como leído baja solo, y se recarga
+  con el socket `publish_lms_notifications`.
 - Las dos columnas miden 44 px, para que el título quede centrado.
+
+### Lo que sigue siendo de Frappe
+
+Comentarios, entregas, cuestionarios y ventanas usan componentes de frappe-ui. Para
+los alumnos toman la forma de los del estudio en `styles/estudio.css`, con el
+atributo `data-alumno` que `App.vue` pone en `<html>`. El equipo ve los de siempre.
+Lo mismo con el perfil: `Estudio/Perfil.vue` para los alumnos y `Profile.vue`, con
+sus pestañas, para el equipo.
 
 ### Sin sesión: «Iniciar sesión» arriba a la derecha
 
 `BotonIniciarSesion.vue`. Quien no ha entrado ve el botón morado «Iniciar sesión»
 arriba a la derecha, donde iría su campana, y el título de la pantalla pasa a la
-izquierda. Antes vivía dentro de «Más», y la alumna que llegaba sin sesión veía el
-catálogo con candados sin enterarse de por qué.
+izquierda. Proyecto y Yo no llevan la barra: ahí el botón está en Yo.
 
 - Sale en la barra superior y, en las pantallas que no la llevan (la ficha del
   curso), en `LayoutHeader.vue`.
 - Al entrar vuelve a la pantalla donde estaba (`redirect-to`).
 - En el ordenador sigue siendo el botón morado del pie del panel lateral.
-
-Sin sesión, detrás de «Más» solo queda Soporte. Cuando hay una sola cosa, la
-píldora la enseña directamente en esa columna en vez de abrir una hoja para
-elegir entre uno (`unico` en `BarraMovil.vue`).
-
-Diferencia con Wapido: allá el avatar abre el menú de la cuenta. Aquí va directo a
-Mi perfil y «Cerrar sesión» se queda en «Más».
 
 ### Deslizar hacia abajo recarga, solo con la app instalada
 
@@ -334,7 +369,8 @@ tocan.
 - [ ] El script de iOS en el `<head>`, y comprobado en el HTML de `/lms`
 - [ ] `prefers-reduced-motion` en `index.css`
 - [ ] Una sola lista de destinos (`getSidebarLinks`)
-- [ ] Cuatro destinos y «Más» en la píldora; nunca una sexta columna
+- [ ] Cuatro destinos en la píldora, sin «Más»
+- [ ] Colores solo con los tokens de `estudio.css`, revisados en claro y oscuro
 - [ ] Barra superior con el único `<h1>`, el avatar y la campana
 - [ ] Deslizar hacia abajo para recargar, solo con la app instalada
 - [ ] Cero tamaños en píxeles: `grep -rnE 'text-\[[0-9.]+px\]' frontend/src`

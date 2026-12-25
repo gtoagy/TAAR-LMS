@@ -1,0 +1,405 @@
+/*
+ * ── «El estudio»: la identidad de la app ─────────────────────────────
+ * Papel crema, tinta y morado. El estándar, en docs/navegacion-y-tipografia.md.
+ *
+ * Los tokens de frappe-ui se redefinen aquí en vez de tocar cada pantalla: las
+ * de upstream toman el papel solas y las propias usan los --taar-* de abajo.
+ */
+@font-face {
+	font-family: 'League Spartan';
+	src: url('../assets/fonts/LeagueSpartan-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Manrope';
+	src: url('../assets/fonts/Manrope-Variable.woff2') format('woff2');
+	font-weight: 200 800;
+	font-display: swap;
+}
+
+:root {
+	--taar-tarjeta: #fffffe;
+	--taar-acento: #4b4ac0;
+	--taar-suave: #e7e0fa;
+	--taar-linea: rgb(7 24 31 / 0.16);
+	--taar-cinta: rgb(255 250 117 / 0.92);
+	--taar-trazo: #a9a899;
+	--taar-aro: #dcd8c8;
+	--taar-pista: rgb(7 24 31 / 0.12);
+	--taar-pendiente: #e6e3d6;
+	--taar-pendiente-canto: #cfcbba;
+	--taar-pendiente-tinta: #5d666a;
+
+	--taar-primary: #605fd8;
+	--taar-primary-hover: #5453c8;
+	--taar-primary-active: #4b4ac0;
+
+	--surface-base: #f7f5eb;
+	--surface-sidebar: #f7f5eb;
+	--surface-gray-1: #f1eee1;
+	--surface-gray-2: #ebe7d8;
+	--surface-gray-3: #e2ddcb;
+	--surface-gray-4: #d3cdb9;
+	--ink-gray-9: #07181f;
+	--ink-gray-8: #14262d;
+	--ink-gray-7: #2c3d44;
+	--ink-gray-6: #4c595f;
+	--ink-gray-5: #5d666a;
+	--outline-gray-1: #e4e0d0;
+	--outline-gray-2: #d8d3c1;
+	--outline-gray-3: #c4bfad;
+}
+
+[data-theme='dark'] {
+	--taar-tarjeta: #15252b;
+	--taar-acento: #b9b0ff;
+	--taar-suave: #2f2e5c;
+	--taar-linea: rgb(247 245 235 / 0.2);
+	--taar-trazo: #5f7078;
+	--taar-aro: #24363d;
+	--taar-pista: rgb(247 245 235 / 0.18);
+	--taar-pendiente: #1d3037;
+	--taar-pendiente-canto: #12212a;
+	--taar-pendiente-tinta: #a9b5b9;
+
+	--surface-base: #07181f;
+	--surface-sidebar: #07181f;
+	--surface-gray-1: #0f2027;
+	--surface-gray-2: #15252b;
+	--surface-gray-3: #20333a;
+	--surface-gray-4: #2c4048;
+	--surface-elevation-1: #15252b;
+	--surface-elevation-2: #1a2d34;
+	--surface-elevation-3: #263a42;
+	--ink-gray-9: #f7f5eb;
+	--ink-gray-8: #ebe9df;
+	--ink-gray-7: #d3d6d2;
+	--ink-gray-6: #a9b5b9;
+	--ink-gray-5: #93a1a6;
+	--outline-gray-1: #1d3037;
+	--outline-gray-2: #2a3f47;
+	--outline-gray-3: #3b525b;
+}
+
+html {
+	background: var(--surface-base);
+	font-family: 'Manrope', system-ui, sans-serif;
+}
+
+/* Los títulos de las pantallas propias. El tamaño lo pone quien lo usa. */
+.taar-titulo {
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1;
+	color: var(--ink-gray-9);
+	text-wrap: balance;
+}
+
+.taar-boton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.625rem;
+	width: 100%;
+	min-height: 3.25rem;
+	padding: 0.5rem 1.625rem;
+	border-radius: 9999px;
+	background: var(--taar-primary);
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 700;
+	text-align: center;
+	transition: background 0.15s ease;
+}
+.taar-boton:hover {
+	background: var(--taar-primary-hover);
+}
+.taar-boton:active {
+	background: var(--taar-primary-active);
+}
+
+.taar-boton:focus-visible,
+.taar-foco:focus-visible {
+	outline: 2px solid var(--taar-acento);
+	outline-offset: 3px;
+}
+
+/* La foto pegada con cinta. Siempre es papel blanco, también en oscuro. */
+.taar-polaroid {
+	position: relative;
+	display: block;
+	padding: 0.5rem 0.5rem 0.75rem;
+	background: #fff;
+	color: #07181f;
+	box-shadow: 0 10px 22px rgb(3 18 12 / 0.3);
+}
+.taar-polaroid img {
+	display: block;
+	width: 100%;
+	object-fit: cover;
+}
+.taar-cinta {
+	position: absolute;
+	top: -0.7rem;
+	left: 50%;
+	width: 3.875rem;
+	height: 1.3125rem;
+	background: var(--taar-cinta);
+}
+
+/* frappe-ui apaga las fotos en oscuro. Las de las obras no: son lo que se vino a
+   ver, y van sobre papel. */
+[data-theme='dark'] .taar-foto {
+	filter: none;
+}
+
+.taar-cinta-grande {
+	position: absolute;
+	width: 5.375rem;
+	height: 1.5625rem;
+	background: rgb(255 250 117 / 0.86);
+}
+
+.taar-tarjeta {
+	border: 1px solid var(--taar-linea);
+	border-radius: 0.875rem;
+	background: var(--taar-tarjeta);
+}
+
+/* El botón que no es el principal. */
+.taar-boton-claro {
+	background: transparent;
+	color: var(--ink-gray-9);
+	box-shadow: inset 0 0 0 1px var(--ink-gray-9);
+}
+.taar-boton-claro:hover,
+.taar-boton-claro:active {
+	background: var(--taar-suave);
+}
+
+/* Los botones redondos de arriba: volver, buscar, avisos. */
+.taar-redondo {
+	position: relative;
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	flex: none;
+	place-items: center;
+	border: 1px solid var(--taar-trazo);
+	border-radius: 9999px;
+	color: var(--ink-gray-9);
+}
+
+.taar-etiqueta {
+	display: inline-flex;
+	min-height: 1.75rem;
+	align-items: center;
+	padding: 0 0.6875rem;
+	border-radius: 9999px;
+	background: var(--taar-suave);
+	color: var(--taar-acento);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+/* Lo que pide atención: el proyecto de este mes, un pago pendiente. */
+.taar-etiqueta-viva {
+	background: #fffa75;
+	color: #07181f;
+}
+
+/* ── Lo que se lee: el texto de una lección y la lista de materiales ──── */
+.taar-lectura .ce-block {
+	margin-block: 0.5rem;
+}
+.taar-lectura .ce-paragraph {
+	padding: 0;
+	color: var(--ink-gray-9);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.taar-lectura .ce-header {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1.1;
+	color: var(--ink-gray-9);
+}
+.taar-lectura .cdx-block:is(.embed-tool, .cdx-simple-image) img,
+.taar-lectura .ce-block img {
+	margin: 0;
+	width: auto;
+	max-width: 100%;
+	max-height: 34rem;
+	border: 0;
+	border-radius: 0.875rem;
+}
+.taar-lectura .codex-editor__redactor {
+	padding-bottom: 0 !important;
+}
+
+.taar-lectura .ce-block[hidden] + .ce-block .ce-header {
+	margin-top: 0;
+}
+
+/* Materiales: cada cosa con su mancha. */
+.taar-materiales .cdx-nested-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.taar-materiales .cdx-nested-list__item {
+	display: flex;
+	min-height: 3rem;
+	align-items: center;
+	gap: 0.875rem;
+	margin: 0;
+	padding: 0.625rem 0;
+	border-bottom: 1px solid var(--taar-linea);
+	font-size: 1.0625rem;
+	line-height: 1.35;
+}
+.taar-materiales .cdx-nested-list__item::before,
+.taar-indicacion::before {
+	content: '' !important;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: var(--mancha) center / contain no-repeat;
+	mask: var(--mancha) center / contain no-repeat;
+}
+.taar-materiales .cdx-nested-list__item::before {
+	--mancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4c10-1 19 6 19 18 1 12-8 21-20 20C11 43 4 34 5 23 5 12 13 5 24 4z'/%3E%3C/svg%3E");
+	position: static;
+	width: 1rem;
+	height: 1rem;
+	background: var(--taar-acento);
+}
+
+/* Las indicaciones de un paso: al tocarlas se pintan (utils/indicaciones.js). */
+.cdx-nested-list:has(> .taar-indicacion) {
+	margin: 0.25rem 0;
+	padding: 0;
+	list-style: none;
+}
+.taar-indicacion {
+	display: flex !important;
+	min-height: 3.75rem;
+	align-items: center;
+	gap: 1rem;
+	margin: 0 !important;
+	padding: 0.5rem 0 !important;
+	border-radius: 0.875rem;
+	cursor: pointer;
+	color: var(--ink-gray-9);
+	font-size: 1.0625rem;
+	line-height: 1.4;
+	-webkit-tap-highlight-color: transparent;
+}
+.taar-indicacion::before {
+	--mancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M22 5c12-3 22 7 21 18-1 13-9 20-19 20C12 44 3 36 5 24 6 14 12 7 22 5z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+	position: static !important;
+	width: 2.75rem;
+	height: 2.75rem;
+}
+.taar-indicacion[aria-checked='true']::before {
+	-webkit-mask: none;
+	mask: none;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M22 5c12-3 22 7 21 18-1 13-9 20-19 20C12 44 3 36 5 24 6 14 12 7 22 5z' fill='%23f4b79a'/%3E%3Cpath d='M16 25l6 6 11-13' stroke='%2307181f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.taar-campo {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	min-height: 3.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--taar-trazo);
+	border-radius: 0.875rem;
+	background-color: var(--taar-tarjeta);
+	color: var(--ink-gray-9);
+	/* 16 px o más: con menos, el iPhone acerca la página al tocar el campo. */
+	font-size: 1rem;
+	line-height: 1.5;
+}
+.taar-campo:focus {
+	border-color: var(--taar-acento);
+	outline: 2px solid var(--taar-acento);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+.taar-campo::placeholder {
+	color: var(--ink-gray-6);
+}
+[data-theme='dark'] .taar-campo {
+	color-scheme: dark;
+}
+.taar-boton:disabled {
+	opacity: 0.6;
+}
+
+/* El logo es tinta sobre transparente: en oscuro se le da la vuelta. */
+[data-theme='dark'] .taar-logo {
+	filter: invert(1);
+}
+
+/* ── Lo que todavía es de Frappe, con la cara del estudio ────────────────────
+   Comentarios, entregas, cuestionarios y ventanas usan los botones de frappe-ui.
+   Para los alumnos (App.vue pone `data-alumno` en <html>) toman aquí la forma de
+   los nuestros; el equipo conserva los suyos, compactos, que en las tablas de
+   administración hacen falta. frappe-ui no les pone una marca propia, así que se
+   reconocen por las clases de Button.vue: revisarlas al actualizarlo. */
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(.h-7, .h-8, .h-10):not(
+		.w-7,
+		.w-8,
+		.w-10
+	) {
+	height: auto;
+	min-height: 2.75rem;
+	padding: 0.375rem 1.25rem;
+	border-radius: 9999px;
+	font-size: 0.9375rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(.w-7, .w-8, .w-10) {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border-radius: 9999px;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-10 {
+	background: var(--taar-primary);
+	color: #fff;
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-10:hover {
+	background: var(--taar-primary-hover);
+}
+html[data-alumno]
+	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-2:not(
+		:disabled
+	) {
+	background: var(--taar-suave);
+	color: var(--ink-gray-9);
+}
+html[data-alumno] .dialog-content {
+	border-radius: 1.5rem;
+	background: var(--surface-base);
+}
+html[data-alumno] .dialog-content > .bg-surface-elevation-1 {
+	background: transparent;
+}
+html[data-alumno] .dialog-content .text-4xl-semibold {
+	font-family: 'League Spartan', 'Manrope', sans-serif;
+	font-size: 1.625rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.035em;
+}

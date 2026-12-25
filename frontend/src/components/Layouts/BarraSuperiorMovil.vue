@@ -4,8 +4,8 @@
 	     cabecera se queda con el subtítulo y las acciones. Solo va en las
 	     pantallas de PANTALLAS_CON_BARRA; en las demás no se pinta nada.
 
-	     A los lados, lo que es de ella y no un destino: su perfil a la izquierda
-	     y sus avisos a la derecha. Sin sesión no hay ninguno de los dos: el
+	     A la izquierda, la flecha si se llegó desde otra pantalla o su foto si
+	     no, que lleva a «Yo»; a la derecha, sus avisos. Sin sesión no hay ninguno de los dos: el
 	     título va a la izquierda y a la derecha, «Iniciar sesión». -->
 	<header
 		v-if="titulo"
@@ -17,18 +17,23 @@
 		"
 	>
 		<router-link
-			v-if="perfil"
-			:to="perfil"
+			v-if="session.isLoggedIn && volverA"
+			:to="{ name: volverA }"
+			class="taar-barra-boton text-ink-gray-8"
+			:aria-label="__('Back')"
+		>
+			<ArrowLeft class="size-5" :stroke-width="1.75" />
+		</router-link>
+		<router-link
+			v-else-if="userResource.data"
+			:to="{ name: 'Yo' }"
 			class="taar-barra-boton"
-			:aria-label="__('Profile')"
-			:aria-current="enMiPerfil ? 'page' : undefined"
+			:aria-label="__('Me')"
 		>
 			<Avatar
 				size="xl"
 				:label="userResource.data.full_name"
 				:image="userResource.data.user_image"
-				class="taar-barra-avatar"
-				:class="{ 'taar-barra-avatar-activo': enMiPerfil }"
 			/>
 		</router-link>
 		<span v-else-if="session.isLoggedIn" />
@@ -40,84 +45,42 @@
 			{{ titulo }}
 		</h1>
 
-		<!-- `data-notifications-trigger`: sin él, el clic que abre el panel cuenta
-		     como clic fuera del panel y lo vuelve a cerrar en el acto. -->
-		<button
+		<router-link
 			v-if="userResource.data"
-			type="button"
+			:to="{ name: 'Avisos' }"
 			class="taar-barra-boton justify-self-end text-ink-gray-7"
-			data-notifications-trigger
-			aria-haspopup="dialog"
-			:aria-expanded="panelVisible"
 			:aria-label="etiquetaAvisos"
-			@click="toggleNotifications"
 		>
 			<Bell class="size-5" :stroke-width="1.75" />
 			<span v-if="noLeidas" class="taar-contador absolute end-1.5 top-1.5">
 				{{ contador }}
 			</span>
-		</button>
+		</router-link>
 		<BotonIniciarSesion v-else-if="!session.isLoggedIn" />
 	</header>
 </template>
 
 <script setup>
-import { computed, inject, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { Avatar, createResource } from 'frappe-ui'
-import { Bell } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { Avatar } from 'frappe-ui'
+import { ArrowLeft, Bell } from 'lucide-vue-next'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
-import { panelVisible, toggleNotifications } from '@/stores/notifications'
+import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { useTituloMovil } from '@/utils/navegacionMovil'
 import BotonIniciarSesion from '@/components/Layouts/BotonIniciarSesion.vue'
 
-const route = useRoute()
-const { titulo } = useTituloMovil()
+const { titulo, volverA } = useTituloMovil()
 // El store entero para `isLoggedIn`: desestructurado se queda congelado.
 const session = sessionStore()
-const { user } = session
 const { userResource } = usersStore()
-const socket = inject('$socket')
 
-const perfil = computed(() =>
-	userResource.data?.username
-		? { name: 'Profile', params: { username: userResource.data.username } }
-		: null
-)
-const enMiPerfil = computed(
-	() =>
-		route.matched[0]?.name === 'Profile' &&
-		route.params.username === userResource.data?.username
-)
-
-/* ── Notificaciones sin leer ─────────────────────────────────────────────────
-   El mismo recurso y la misma clave de caché que el panel lateral del
-   ordenador: al marcar una como leída, stores/notifications.js lo recarga y el
-   contador se entera sin pedir nada más. */
-const sinLeer = createResource({
-	cache: 'Unread Notifications Count',
-	url: 'frappe.client.get_count',
-	makeParams() {
-		return {
-			doctype: 'Notification Log',
-			filters: { for_user: user, read: 0 },
-		}
-	},
-	auto: !!user,
-})
-const noLeidas = computed(() => (user ? sinLeer.data || 0 : 0))
-const contador = computed(() => (noLeidas.value > 9 ? '9+' : noLeidas.value))
+const { noLeidas, contador } = useAvisosSinLeer()
 const etiquetaAvisos = computed(() =>
 	noLeidas.value
 		? __('Notifications ({0} unread)').format(noLeidas.value)
 		: __('Notifications')
 )
-
-const alLlegarAviso = () => sinLeer.reload()
-onMounted(() => socket?.on('publish_lms_notifications', alLlegarAviso))
-// Con el handler: `off` sin él quitaría también el del panel lateral.
-onUnmounted(() => socket?.off('publish_lms_notifications', alLlegarAviso))
 </script>
 
 <style>
@@ -137,14 +100,6 @@ onUnmounted(() => socket?.off('publish_lms_notifications', alLlegarAviso))
 .taar-barra-boton:focus-visible {
 	outline: 2px solid var(--taar-primary);
 	outline-offset: -2px;
-}
-
-/* En su perfil, el avatar se marca con el mismo color que la pestaña activa:
-   es el sitio donde está, aunque no sea una pestaña. */
-.taar-barra-avatar-activo {
-	box-shadow:
-		0 0 0 2px var(--surface-base),
-		0 0 0 4px var(--taar-nav-icono-activo);
 }
 
 /* El contador de avisos. El aro del color de fondo lo despega de la campana. */

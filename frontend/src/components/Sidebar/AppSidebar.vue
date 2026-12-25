@@ -7,20 +7,44 @@
 			class="flex flex-col overflow-y-auto flex-1 min-h-0"
 			:class="sidebarStore.isSidebarCollapsed ? 'items-center' : ''"
 		>
-			<UserDropdown :isCollapsed="sidebarStore.isSidebarCollapsed" />
+			<!-- El menú del logo es de quien administra: ajustes, apps y escritorio.
+			     Lo de un alumno (perfil, tema, cerrar sesión) está en «Yo». -->
+			<UserDropdown
+				v-if="esDelEquipo"
+				:isCollapsed="sidebarStore.isSidebarCollapsed"
+			/>
+			<router-link
+				v-else
+				:to="{ name: user ? 'Home' : 'Courses' }"
+				class="taar-foco flex h-16 shrink-0 items-center"
+				:class="sidebarStore.isSidebarCollapsed ? 'justify-center' : 'px-5'"
+				:aria-label="__('Home')"
+			>
+				<span
+					v-if="sidebarStore.isSidebarCollapsed"
+					class="taar-titulo text-title"
+					>T</span
+				>
+				<img v-else src="@/assets/taar-logo.webp" alt="" class="taar-logo w-32" />
+			</router-link>
 			<div class="flex flex-col" v-if="sidebarSettings.data">
 				<div v-for="link in sidebarLinks" class="mx-2 my-2.5">
 					<div
-						v-if="!link.hideLabel"
-						class="mb-2 mt-3 flex cursor-pointer gap-1.5 px-1 text-base-medium text-ink-gray-5 transition-all duration-300 ease-in-out"
+						v-if="
+							!link.principal &&
+							link.items.length > 1 &&
+							!sidebarStore.isSidebarCollapsed
+						"
+						class="mb-2 mt-3 flex gap-1.5 px-2 text-base-medium text-ink-gray-5"
 					>
-						<span>{{ __(link.label) }}</span>
+						<span>{{ esDelEquipo ? __(link.label) : __('More') }}</span>
 					</div>
 					<nav class="space-y-1">
 						<div v-for="item in link.items">
 							<SidebarLink
 								:link="item"
 								:isCollapsed="sidebarStore.isSidebarCollapsed"
+								:principal="link.principal"
 							/>
 						</div>
 					</nav>
@@ -93,56 +117,6 @@
 					)
 				}}
 			</div>
-			<div
-				v-if="
-					isStudent && !profileIsComplete && !sidebarStore.isSidebarCollapsed
-				"
-				class="flex flex-col gap-3 text-ink-gray-9 py-2.5 px-3 bg-surface-base shadow-sm rounded-md"
-			>
-				<div class="flex flex-col text-p-sm gap-1">
-					<div class="inline-flex gap-1">
-						<span class="lucide-user h-4 my-0.5 shrink-0" />
-						<div class="font-medium">
-							{{ __('Complete your profile') }}
-						</div>
-					</div>
-					<div class="text-ink-gray-7 leading-5">
-						{{ __('Highlight what makes you unique and show your skills.') }}
-					</div>
-				</div>
-				<router-link
-					:to="{
-						name: 'Profile',
-						params: {
-							username: userResource.data?.username,
-						},
-					}"
-				>
-					<Button :label="__('My Profile')" class="w-full">
-						<template #prefix>
-							<span class="lucide-chevrons-right h-4 w-4 text-ink-gray-7" />
-						</template>
-					</Button>
-				</router-link>
-			</div>
-			<Tooltip
-				v-if="
-					isStudent && !profileIsComplete && sidebarStore.isSidebarCollapsed
-				"
-				:text="__('Complete your profile')"
-			>
-				<router-link
-					:to="{
-						name: 'Profile',
-						params: {
-							username: userResource.data?.username,
-						},
-					}"
-					class="flex items-center justify-center"
-				>
-					<span class="lucide-user size-4 text-ink-gray-7 cursor-pointer" />
-				</router-link>
-			</Tooltip>
 			<TrialBanner
 				v-if="
 					userResource.data?.is_system_manager && userResource.data?.is_fc_site
@@ -265,7 +239,6 @@
 
 <script setup>
 import { getSidebarLinks } from '@/utils'
-import { haySesiones, pedirSesiones } from '@/utils/envivo'
 import { usersStore } from '@/stores/user'
 import { sessionStore } from '@/stores/session'
 import { useSidebar } from '@/stores/sidebar'
@@ -305,7 +278,6 @@ import {
 	useTelemetry,
 } from 'frappe-ui/frappe'
 import InviteIcon from '@/components/Icons/InviteIcon.vue'
-import { enlacesDeAyuda, pedirEnlacesDeAyuda } from '@/utils/ayuda'
 import UserDropdown from '@/components/Sidebar/UserDropdown.vue'
 import CollapseSidebar from '@/components/Icons/CollapseSidebar.vue'
 import SidebarLink from '@/components/Sidebar/SidebarLink.vue'
@@ -405,7 +377,8 @@ const unreadNotifications = createResource({
 const updateUnreadCount = () => {
 	sidebarLinks.value?.forEach((link) => {
 		link.items.forEach((item) => {
-			if (item.label === 'Notifications') {
+			// La campana vive en «Yo»: ahí se ve que hay algo sin leer.
+			if (item.to === 'Yo') {
 				item.count = unreadCount.value || 0
 			}
 		})
@@ -676,35 +649,20 @@ watch(settingsStore.settings, () => {
 	updateSidebarLinks()
 })
 
-// Las sesiones en vivo llegan después de pintar el menú, así que hay que volver
-// a montarlo cuando se sepa si hay alguna: si no, la entrada no aparece hasta
-// que algo más obligue a redibujar.
-pedirSesiones()
-watch(haySesiones, () => {
-	updateSidebarLinks()
-})
-// Lo mismo con los WhatsApp de soporte y comunidad (utils/ayuda.js).
-pedirEnlacesDeAyuda()
-watch(
-	() => enlacesDeAyuda.data,
-	() => updateSidebarLinks()
-)
-
 const updateSidebarLinks = () => {
 	sidebarLinks.value = getSidebarLinks()
 	updateSidebarLinksVisibility()
 	updateUnreadCount()
 }
 
-const isStudent = computed(() => {
-	return userResource.data?.is_student
-})
-
-// Con la foto puesta y algo escrito sobre sí misma, el perfil ya cumple su
-// función aquí; el aviso se calla. El titular ya no se pide, así que exigirlo
-// dejaba el recado colgado para siempre.
-const profileIsComplete = computed(() => {
-	return userResource.data?.user_image && userResource.data?.bio
+const esDelEquipo = computed(() => {
+	const u = userResource.data
+	return !!(
+		u?.is_moderator ||
+		u?.is_instructor ||
+		u?.is_evaluator ||
+		u?.is_system_manager
+	)
 })
 
 const showAppointmentIcon = computed(() => {

@@ -1,63 +1,60 @@
 <template>
-	<Dialog v-model="abierto" :options="{ title: __('Adjust your photo'), size: 'md' }">
-		<template #body-content>
-			<p class="mb-4 text-p-sm text-ink-gray-6">
-				{{ __('Drag the photo to center it and use the slider to zoom.') }}
-			</p>
-			<div
-				ref="marco"
-				class="relative mx-auto touch-none select-none overflow-hidden rounded-full border bg-surface-gray-3"
-				:style="{ width: `${LADO}px`, height: `${LADO}px` }"
-				@mousedown="empezar"
-				@touchstart="empezar"
-			>
-				<img
-					v-if="origen"
-					:src="origen"
-					alt=""
-					class="absolute origin-top-left max-w-none"
-					:style="estiloImagen"
-					draggable="false"
-					@load="alCargar"
-				/>
-			</div>
+	<Hoja v-model="abierto" :titulo="__('Adjust your photo')">
+		<p class="mb-5 text-[1rem] leading-normal text-ink-gray-6">
+			{{ __('Drag the photo to center it and use the slider to zoom.') }}
+		</p>
+		<div
+			ref="marco"
+			class="relative mx-auto touch-none select-none overflow-hidden rounded-full border border-[var(--taar-linea)] bg-surface-gray-3"
+			:style="{ width: `${LADO}px`, height: `${LADO}px` }"
+			@mousedown="empezar"
+			@touchstart="empezar"
+		>
+			<img
+				v-if="origen"
+				:src="origen"
+				alt=""
+				class="absolute origin-top-left max-w-none"
+				:style="estiloImagen"
+				draggable="false"
+				@load="alCargar"
+			/>
+		</div>
 
-			<!-- Los dos iconos ocupan lo mismo aunque se dibujen a distinto
-			     tamaño; si no, la barra queda corrida hacia el pequeño. -->
-			<div class="mt-5 flex items-center gap-3">
-				<span class="grid w-6 shrink-0 place-items-center">
-					<span class="lucide-image size-4 text-ink-gray-5" />
-				</span>
-				<!-- Barra con tirador de verdad: el control del navegador se queda
-				     en 4 px de alto y con el dedo no hay quien lo agarre. -->
-				<input
-					v-model.number="zoom"
-					type="range"
-					min="1"
-					max="4"
-					step="0.01"
-					class="barra-zoom w-full cursor-pointer"
-				/>
-				<span class="grid w-6 shrink-0 place-items-center">
-					<span class="lucide-image size-6 text-ink-gray-5" />
-				</span>
-			</div>
-		</template>
-
-		<template #actions>
-			<div class="flex justify-end gap-2">
-				<Button @click="abierto = false">{{ __('Cancel') }}</Button>
-				<Button variant="solid" :disabled="!listaLaImagen" @click="recortar()">
-					{{ __('Use this photo') }}
-				</Button>
-			</div>
-		</template>
-	</Dialog>
+		<!-- Los dos iconos ocupan lo mismo aunque se dibujen a distinto
+		     tamaño; si no, la barra queda corrida hacia el pequeño. -->
+		<div class="mt-5 flex items-center gap-3">
+			<span class="grid w-6 shrink-0 place-items-center">
+				<span class="lucide-image size-4 text-ink-gray-6" />
+			</span>
+			<!-- Barra con tirador de verdad: el control del navegador se queda
+			     en 4 px de alto y con el dedo no hay quien lo agarre. -->
+			<input
+				v-model.number="zoom"
+				type="range"
+				min="1"
+				max="4"
+				step="0.01"
+				class="barra-zoom w-full cursor-pointer"
+			/>
+			<span class="grid w-6 shrink-0 place-items-center">
+				<span class="lucide-image size-6 text-ink-gray-5" />
+			</span>
+		</div>
+		<button
+			type="button"
+			class="taar-boton mt-7"
+			:disabled="!listaLaImagen"
+			@click="recortar()"
+		>
+			{{ __('Use this photo') }}
+		</button>
+	</Hoja>
 </template>
 
 <script setup>
-import { Button, Dialog } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
+import Hoja from '@/components/Estudio/Hoja.vue'
 
 // Lado del recorte que se guarda. 512 basta de sobra para un avatar y deja el
 // archivo ligero.

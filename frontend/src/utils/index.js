@@ -7,9 +7,7 @@ import { Upload } from '@/utils/upload'
 import { Markdown } from '@/utils/markdownParser'
 import { useSettings } from '@/stores/settings'
 import { usersStore } from '@/stores/user'
-import { haySesiones } from '@/utils/envivo'
-import { enlacesDeAyuda } from '@/utils/ayuda'
-import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
+import PincelIcon from '@/components/Icons/PincelIcon.vue'
 import { markRaw } from 'vue'
 import Header from '@editorjs/header'
 import Paragraph from '@editorjs/paragraph'
@@ -483,8 +481,6 @@ export function getUserTimezone() {
  * - `pestana`: el orden en la barra inferior (1 a 4). La barra lleva como mucho
  *   cuatro destinos y «Más»; lo que no tiene `pestana` va a la hoja de «Más».
  * - `etiquetaCorta`: la que cabe debajo de un icono, cuando la de siempre no.
- * - `onlyMobile`: solo en el móvil. En el ordenador, perfil y sesión viven en el
- *   menú del logo.
  *
  * Ver docs/navegacion-y-tipografia.md.
  */
@@ -493,7 +489,6 @@ export function getSidebarLinks(forMobile = false) {
 
 	links.forEach((link) => {
 		link.items = link.items.filter((item) => {
-			if (item.onlyMobile && !forMobile) return false
 			return item.condition ? item.condition() : true
 		})
 	})
@@ -510,9 +505,12 @@ const getSidebarItems = (forMobile = false) => {
 	const { settings } = useSettings()
 
 	return [
+		// Los cuatro del menú, iguales en el celular y en la computadora. Lo que no
+		// es una pantalla propia vive dentro de «Yo» (pages/Estudio/Yo.vue); las
+		// sesiones en vivo, dentro de «Proyecto».
 		{
-			label: 'General',
-			hideLabel: true,
+			label: 'Main',
+			principal: true,
 			items: [
 				{
 					label: 'Home',
@@ -526,6 +524,47 @@ const getSidebarItems = (forMobile = false) => {
 					},
 				},
 				{
+					label: 'Courses',
+					icon: 'BookOpen',
+					to: 'Courses',
+					activeFor: ['Courses', 'CourseDetail', 'Lesson'],
+					pestana: 2,
+				},
+				{
+					label: 'Project of the month',
+					// «Proyecto del mes» no cabe debajo de un icono.
+					etiquetaCorta: 'Project',
+					icon: markRaw(PincelIcon),
+					to: 'Proyecto',
+					activeFor: ['Proyecto', 'EnVivo'],
+					pestana: 3,
+				},
+				{
+					label: 'Me',
+					icon: 'UserRound',
+					to: 'Yo',
+					activeFor: [
+						'Yo',
+						'Membresia',
+						'Opinion',
+						'Avisos',
+						'Logros',
+						'Profile',
+						'ProfileAbout',
+						'ProfileCertificates',
+						'ProfileAvisos',
+					],
+					pestana: 4,
+				},
+			],
+		},
+		// Lo demás. En la computadora es un grupo aparte debajo de los cuatro; en
+		// el celular, el apartado «Administrar» de «Yo». Cada destino trae su
+		// condición, así que un alumno solo ve lo que LMS Settings le deje.
+		{
+			label: 'Manage',
+			items: [
+				{
 					label: 'Search',
 					icon: 'Search',
 					action: 'commandPalette',
@@ -533,19 +572,6 @@ const getSidebarItems = (forMobile = false) => {
 					condition: () => {
 						return !forMobile && userResource?.data
 					},
-				},
-			],
-		},
-		{
-			label: 'Learning',
-			hideLabel: true,
-			items: [
-				{
-					label: 'Courses',
-					icon: 'BookOpen',
-					to: 'Courses',
-					activeFor: ['Courses', 'CourseDetail', 'Lesson'],
-					pestana: 2,
 				},
 				{
 					label: 'Programs',
@@ -562,44 +588,6 @@ const getSidebarItems = (forMobile = false) => {
 					icon: 'Users',
 					to: 'Batches',
 					activeFor: ['Batches', 'BatchDetail', 'Batch', 'BatchForm'],
-				},
-				{
-					label: 'Membership',
-					icon: 'Crown',
-					to: 'Membresia',
-					activeFor: ['Membresia'],
-					// Va en la barra por dinero, no por frecuencia: es donde se
-					// renueva, se pasa al plan anual y se vuelve tras un cobro fallido.
-					pestana: 4,
-				},
-				// Solo si hay algo que enseñar. Una sección vacía que dice «aún no
-				// hay sesiones» se mira dos veces y ya no se vuelve a mirar, y
-				// entonces tampoco se mira el día que sí la hay.
-				//
-				// Para quien las programa es al revés: si la entrada solo apareciera
-				// habiendo sesiones, no habría por dónde crear la primera.
-				{
-					label: 'Live sessions',
-					// «Sesiones en vivo» no cabe debajo de un icono.
-					etiquetaCorta: 'Live',
-					icon: 'Video',
-					to: 'EnVivo',
-					activeFor: ['EnVivo'],
-					pestana: 3,
-					condition: () =>
-						haySesiones.value || !!userResource?.data?.is_moderator,
-				},
-				// Detrás de Membresía y dentro de la navegación de siempre. En el
-				// móvil no es un destino sino un panel: va en la barra superior, a
-				// la derecha, con su contador (BarraSuperiorMovil.vue).
-				{
-					label: 'Notifications',
-					icon: 'Bell',
-					panel: 'notifications',
-					barraSuperior: true,
-					condition: () => {
-						return userResource?.data
-					},
 				},
 				{
 					label: 'Certifications',
@@ -637,12 +625,6 @@ const getSidebarItems = (forMobile = false) => {
 						)
 					},
 				},
-			],
-		},
-		{
-			label: 'Assessments',
-			hideLabel: true,
-			items: [
 				{
 					label: 'Quizzes',
 					icon: 'CircleHelp',
@@ -684,8 +666,6 @@ const getSidebarItems = (forMobile = false) => {
 						'ProgrammingExerciseSubmission',
 					],
 				},
-				// La herramienta del equipo para reenviar un acceso o mover una
-				// cuenta. Existía sin que ninguna navegación la enlazara.
 				{
 					label: 'Student support',
 					icon: 'LifeBuoy',
@@ -697,9 +677,6 @@ const getSidebarItems = (forMobile = false) => {
 							userResource?.data?.is_system_manager
 						),
 				},
-				// Junto a soporte: quién acaba de comprar y a quién conviene
-				// escribirle, con WhatsApp a un toque. Es el informe «Seguimiento
-				// de compradoras» del escritorio, hecho para el teléfono.
 				{
 					label: 'Follow-up',
 					icon: 'HeartHandshake',
@@ -711,53 +688,6 @@ const getSidebarItems = (forMobile = false) => {
 							userResource?.data?.is_system_manager
 						),
 				},
-			],
-		},
-		// Los dos WhatsApp, al final de la navegación y no descolgados abajo:
-		// quien se atasca los busca donde están las demás cosas. Ver utils/ayuda.js.
-		{
-			label: 'Help',
-			hideLabel: true,
-			items: [
-				{
-					label: 'Support',
-					icon: markRaw(WhatsAppIcon),
-					to: enlacesDeAyuda.data?.soporte,
-					condition: () => !!enlacesDeAyuda.data?.soporte,
-				},
-				{
-					label: 'Community',
-					icon: markRaw(WhatsAppIcon),
-					to: enlacesDeAyuda.data?.comunidad,
-					condition: () => !!enlacesDeAyuda.data?.comunidad,
-				},
-			],
-		},
-		// Solo en el móvil: en el ordenador viven en el menú del logo.
-		{
-			label: 'Account',
-			hideLabel: true,
-			items: [
-				{
-					label: 'Profile',
-					icon: 'UserRound',
-					to: 'Profile',
-					activeFor: ['Profile'],
-					onlyMobile: true,
-					// Se entra por su avatar, a la izquierda de la barra superior.
-					// Sigue en la lista porque de aquí sale el título «Mi perfil».
-					barraSuperior: true,
-					condition: () => !!userResource?.data,
-				},
-				{
-					label: 'Log out',
-					icon: 'LogOut',
-					action: 'logout',
-					onlyMobile: true,
-					condition: () => !!userResource?.data,
-				},
-				// «Iniciar sesión» no va aquí: sin sesión, el móvil lo lleva arriba a
-				// la derecha en todas las pantallas (Layouts/BotonIniciarSesion.vue).
 			],
 		},
 	]

@@ -30,6 +30,14 @@ export const sessionStore = defineStore('lms-session', () => {
 		},
 	})
 
+	// Primero deja de recibir avisos en este aparato. Se importa al salir porque
+	// avisosPush.js ya importa este store.
+	async function salir() {
+		const { soltarAparato } = await import('@/utils/avisosPush')
+		await soltarAparato()
+		return logout.submit()
+	}
+
 	const branding = createResource({
 		url: 'lms.lms.api.get_branding',
 		cache: 'brand',
@@ -46,6 +54,7 @@ export const sessionStore = defineStore('lms-session', () => {
 		user,
 		isLoggedIn,
 		logout,
+		salir,
 		brand,
 		branding,
 	}

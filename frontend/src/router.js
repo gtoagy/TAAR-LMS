@@ -66,6 +66,26 @@ const routes = [
 		component: () => import('@/pages/Membresia.vue'),
 	},
 	{
+		path: '/proyecto',
+		name: 'Proyecto',
+		component: () => import('@/pages/Estudio/Proyecto.vue'),
+	},
+	{
+		path: '/yo',
+		name: 'Yo',
+		component: () => import('@/pages/Estudio/Yo.vue'),
+	},
+	{
+		path: '/avisos',
+		name: 'Avisos',
+		component: () => import('@/pages/Estudio/Avisos.vue'),
+	},
+	{
+		path: '/logros',
+		name: 'Logros',
+		component: () => import('@/pages/Estudio/Logros.vue'),
+	},
+	{
 		path: '/en-vivo',
 		name: 'EnVivo',
 		component: () => import('@/pages/EnVivo.vue'),
@@ -93,7 +113,7 @@ const routes = [
 	{
 		path: '/user/:username',
 		name: 'Profile',
-		component: () => import('@/pages/Profile.vue'),
+		component: () => import('@/pages/Estudio/Perfil.vue'),
 		props: true,
 		redirect: { name: 'ProfileAbout' },
 		children: [

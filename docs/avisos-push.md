@@ -13,8 +13,10 @@ decisiones; el servidor aquí es Frappe, no Supabase. Vive repartido en dos repo
 | Los handlers `push`, `notificationclick` y `pushsubscriptionchange` | `taar_lms/templates/sw.js` en `taar-lms-app` |
 | Permiso, suscripción, estados y mensajes del service worker | `frontend/src/utils/avisosPush.js` (este repo) |
 | «¿Te aviso una hora antes?» | `frontend/src/components/AvisoUnaHoraAntes.vue` |
-| La pantalla de dispositivos | `frontend/src/pages/ProfileAvisos.vue` (Perfil > Notificaciones) |
-| Tocar un aviso del panel | `navigateToPage` en `NotificationPanel.vue` |
+| El interruptor de «este celular» | `frontend/src/components/Estudio/InterruptorAvisos.vue` (Yo > Avisos) |
+| Ver, quitar y probar los dispositivos | `frontend/src/components/Estudio/Dispositivos.vue`, al final de Avisos |
+| Los dispositivos en el perfil del equipo | `frontend/src/pages/ProfileAvisos.vue` |
+| Tocar un aviso de la lista | `abrir` en `frontend/src/pages/Estudio/Avisos.vue` |
 
 El service worker es el de la app instalable, en `/sw.js` y con scope `/`
 ([app-instalable.md](app-instalable.md)): un service worker solo recibe avisos
@@ -30,7 +32,7 @@ para las páginas que controla, y el viejo de VitePWA no controlaba ninguna.
 
 - Todo lo que crea un Notification Log para una alumna, y es de un tipo que
   suena, sale también a su teléfono. Lo que el LMS ya avisa suena sin tocar el
-  fork, y el panel de la campana sigue siendo la única bandeja.
+  fork, y la pantalla de avisos sigue siendo la única bandeja.
 - El hook solo encola (`enqueue_after_commit`), dentro de un `try/except` con
   `frappe.log_error`. Ese guardado va dentro de otro (la respuesta de una alumna
   en una discusión): un error aquí la dejaría sin publicar. Es el
@@ -235,6 +237,13 @@ left join `tabTAAR Dispositivo Push` d on d.alumna = i.alumna
 where d.name is null and i.creation > now() - interval 60 day;
 ```
 
+## Apagarlos en un aparato
+
+El interruptor borra la fila de ese aparato y deja la marca `taar-avisos-apagados`
+en su `localStorage`. **Sin la marca se volvería a encender solo**: el permiso del
+navegador sigue dado y la app registra el aparato en cada arranque. Encenderlo
+borra la marca, y también quita el silencio de quien lo puso en la pantalla de antes.
+
 ---
 
 ## Después del deploy
@@ -242,8 +251,8 @@ where d.name is null and i.creation > now() - interval 60 day;
 1. `curl -s https://cursos.tanartistic.com/sw.js | head -3`: la `@version` nueva.
 2. Poner en el `site_config` de producción `taar_vapid_private_key` (generada una
    vez) y `taar_push_solo_para` con **una sola cuenta**, la de la dueña.
-3. Con esa cuenta: Perfil > Notificaciones > «Activarlos aquí», y «Enviar un
-   aviso de prueba» con la app cerrada y la pantalla bloqueada, en iPhone
+3. Con esa cuenta: Yo > Avisos > «Avisos en este celular», y en «Tus dispositivos»,
+   «Enviar un aviso de prueba» con la app cerrada y la pantalla bloqueada, en iPhone
    (instalada) y en Android.
 4. Tocar el aviso: abre la escuela. Probar también «Voy a asistir» en una sesión
    de prueba y el «falta una hora».

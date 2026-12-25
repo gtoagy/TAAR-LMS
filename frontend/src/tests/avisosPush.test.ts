@@ -14,10 +14,7 @@ vi.mock('frappe-ui', () => ({
 	call: (...args: any[]) => falso.call(...args),
 	getCachedResource: () => ({ reload: vi.fn() }),
 }))
-vi.mock('@/stores/notifications', async () => {
-	const { ref } = await import('vue')
-	return { notifications: { reload: vi.fn() }, panelVisible: ref(false) }
-})
+vi.mock('@/stores/notifications', () => ({ notifications: { reload: vi.fn() } }))
 vi.mock('@/stores/session', () => ({ sessionStore: () => ({ isLoggedIn: true }) }))
 vi.mock('@/utils/appInstalable', () => ({
 	esIOS: () => falso.ios,
@@ -66,6 +63,7 @@ async function modulo() {
 }
 
 beforeEach(() => {
+	localStorage.clear()
 	falso.configuracion.data = { habilitado: true, clave_publica: LLAVE_B64, silenciado: false }
 	falso.configuracion.fetch = vi.fn(async () => falso.configuracion.data)
 	falso.call = vi.fn(async () => ({ guardada: true }))
@@ -121,6 +119,92 @@ describe('la suscripción', () => {
 		const { asegurarSuscripcion } = await modulo()
 
 		expect(await asegurarSuscripcion()).toBe('con-permiso')
+	})
+})
+
+describe('apagar en este aparato', () => {
+	const conAparatos = () =>
+		vi.fn(async (metodo: string) =>
+			metodo.endsWith('mis_dispositivos')
+				? [{ name: 'otro' }, { name: 'este', este: true }]
+				: { guardada: true }
+		)
+
+	it('quita solo este y no se vuelve a registrar al abrir la app', async () => {
+		const actual = suscripcion()
+		navegador({ actual })
+		falso.call = conAparatos()
+		const m = await modulo()
+
+		await m.apagarAvisos()
+		expect(falso.call).toHaveBeenCalledWith('taar_lms.avisos_push.quitar', {
+			dispositivo: 'este',
+		})
+		expect(actual.unsubscribe).toHaveBeenCalled()
+
+		expect(await m.refrescarEstadoPush()).toBe('apagado')
+		expect(falso.call).not.toHaveBeenCalledWith(
+			'taar_lms.avisos_push.guardar_suscripcion',
+			expect.anything()
+		)
+	})
+
+	it('si el service worker no responde, falla en vez de decir «apagado»', async () => {
+		vi.useFakeTimers()
+		navegador()
+		;(navigator.serviceWorker as any).ready = new Promise(() => {})
+		const m = await modulo()
+		const intento = expect(m.apagarAvisos()).rejects.toThrow()
+		await vi.advanceTimersByTimeAsync(10000)
+		await intento
+		expect(m.estadoPush.value).not.toBe('apagado')
+		vi.useRealTimers()
+	})
+
+	it('al cerrar sesión se da de baja, y al volver se registra solo', async () => {
+		const actual = suscripcion()
+		navegador({ actual })
+		falso.call = conAparatos()
+		const m = await modulo()
+
+		await m.soltarAparato()
+		expect(actual.unsubscribe).toHaveBeenCalled()
+		expect(await m.refrescarEstadoPush()).toBe('activos')
+	})
+
+	it('al encenderlos otra vez, se registra', async () => {
+		navegador({ actual: suscripcion() })
+		falso.call = conAparatos()
+		const m = await modulo()
+
+		await m.apagarAvisos()
+		expect(await m.activarAvisos()).toBe('activos')
+	})
+
+	it('si el servidor no contesta, no dice que quedaron apagados', async () => {
+		navegador({ actual: suscripcion() })
+		const m = await modulo()
+		await m.asegurarSuscripcion()
+		falso.call = vi.fn(async () => {
+			throw new Error('sin red')
+		})
+
+		await expect(m.apagarAvisos()).rejects.toThrow()
+		expect(m.estadoPush.value).toBe('activos')
+	})
+})
+
+describe('los enlaces de un aviso', () => {
+	it.each(['//otro.example', '/\\otro.example', '/\t/otro.example', 'javascript:alert(1)'])(
+		'no sale del sitio con %j',
+		async (enlace) => {
+			const { enlaceDelSitio } = await modulo()
+			expect(enlaceDelSitio(enlace)).toBeNull()
+		}
+	)
+	it('deja pasar los de la escuela', async () => {
+		const { enlaceDelSitio } = await modulo()
+		expect(enlaceDelSitio('/lms/avisos')).toBe(`${window.location.origin}/lms/avisos`)
 	})
 })
 
