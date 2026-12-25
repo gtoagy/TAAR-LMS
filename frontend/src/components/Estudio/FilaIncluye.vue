@@ -2,12 +2,10 @@
 	<li
 		class="flex items-center gap-3.5 border-b border-[var(--taar-linea)] py-3"
 	>
-		<img
+		<FotoCurso
 			v-if="foto"
 			:src="foto"
-			alt=""
-			loading="lazy"
-			class="taar-foto size-[3.625rem] shrink-0 rounded-[0.625rem] object-cover"
+			class="size-[3.625rem] shrink-0 rounded-[0.625rem]"
 		/>
 		<span
 			v-else
@@ -35,6 +33,7 @@
 
 <script setup>
 import { BookOpen, Paintbrush, Users } from 'lucide-vue-next'
+import FotoCurso from '@/components/Estudio/FotoCurso.vue'
 
 const ICONOS = { BookOpen, Paintbrush, Users }
 defineProps({

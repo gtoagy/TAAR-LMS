@@ -6,12 +6,9 @@
 		:to="curso.proximamente ? undefined : ruta || fichaDe(curso)"
 		class="taar-foco flex min-w-0 flex-col items-start gap-2.5 rounded-[0.875rem] text-ink-gray-9"
 	>
-		<img
+		<FotoCurso
 			:src="curso.portada"
-			alt=""
-			loading="lazy"
-			decoding="async"
-			class="taar-foto w-full rounded-[0.875rem] bg-surface-gray-2 object-cover"
+			class="w-full rounded-[0.875rem]"
 			:class="alta ? 'aspect-[4/5]' : 'aspect-[4/3]'"
 		/>
 		<strong class="text-[1.0625rem] font-bold leading-tight">{{
@@ -63,6 +60,7 @@
 <script setup>
 import { Check } from 'lucide-vue-next'
 import BarraAvance from '@/components/Estudio/BarraAvance.vue'
+import FotoCurso from '@/components/Estudio/FotoCurso.vue'
 
 defineProps({
 	curso: { type: Object, required: true },
