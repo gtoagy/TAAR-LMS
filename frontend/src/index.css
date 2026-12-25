@@ -113,6 +113,41 @@ label.block:not([data-slot='label']) {
 }
 
 /*
+ * El difuminado de arriba en la app instalada de iPhone y iPad.
+ *
+ * Desde iOS 26, el sistema difumina lo que queda pegado a la barra de estado si
+ * no encuentra ahí algo fijo y de color sólido: los títulos salían borrados por
+ * arriba. `.taar-borde-ios` es ese algo (de lado a lado, opaco y de más de
+ * 10 px), y `.taar-bajo-borde` hace que el contenido empiece debajo de él. En
+ * cualquier otro lado la franja mide cero y nada se mueve.
+ */
+:root {
+	--borde-ios: 0px;
+}
+@supports (-webkit-touch-callout: none) {
+	@media (display-mode: standalone) {
+		:root {
+			--borde-ios: 1.5rem;
+		}
+	}
+}
+.taar-bajo-borde {
+	padding-top: calc(env(safe-area-inset-top) + var(--borde-ios));
+}
+.taar-borde-ios {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 1;
+	height: var(--borde-ios);
+	background-color: var(--surface-base);
+	pointer-events: none;
+}
+/* El vídeo a pantalla completa vive dentro del layout: la franja lo taparía. */
+body:has(.plyr--fullscreen-fallback) .taar-borde-ios {
+	display: none;
+}
+
+/*
  * Pantalla completa del vídeo en el móvil.
  *
  * En el iPhone no existe la pantalla completa del sistema para un elemento

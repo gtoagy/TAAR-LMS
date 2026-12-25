@@ -11,6 +11,8 @@
 			/>
 			<router-view />
 		</Layout>
+		<!-- Lo que evita el difuminado de iOS en la app instalada (index.css). -->
+		<div class="taar-borde-ios" aria-hidden="true" />
 		<!-- El asistente de bienvenida vive aquí arriba y no dentro del catálogo,
 		     que es donde estaba. Colgado del catálogo solo aparecía si la
 		     dirección traía la marca del pago recién hecho, así que las alumnas
