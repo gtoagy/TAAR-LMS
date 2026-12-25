@@ -1,4 +1,6 @@
 import './index.css'
+// Antes que nadie llame al servidor: en la vista de estudiante marca cada llamada.
+import '@/utils/vistaEstudiante'
 import { createApp, watch } from 'vue'
 import router from './router'
 import App from './App.vue'

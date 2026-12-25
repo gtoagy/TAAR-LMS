@@ -12684,3 +12684,42 @@ msgstr "Cursos que puedes comprar"
 
 msgid "Prices in Mexican pesos."
 msgstr "Precios en pesos mexicanos."
+
+msgid "View as a student"
+msgstr "Ver como estudiante"
+
+msgid "You will see the school with a test account. Nothing you do there changes yours."
+msgstr "Verás la escuela con una cuenta de prueba. Nada de lo que hagas ahí cambia la tuya."
+
+msgid "Erase their progress and start over"
+msgstr "Borrar su avance y empezar de cero"
+
+msgid "The student view could not be opened"
+msgstr "No se pudo abrir la vista de estudiante"
+
+msgid "In the student view this is not available"
+msgstr "En la vista de estudiante esto no se puede usar"
+
+msgid "Leave the student view: {0}"
+msgstr "Salir de la vista de estudiante: {0}"
+
+msgid "Leave"
+msgstr "Salir"
+
+msgid "The project of the month and the included courses"
+msgstr "El proyecto del mes y los cursos incluidos"
+
+msgid "All the courses"
+msgstr "Todos los cursos"
+
+msgid "Just one course"
+msgstr "Solo un curso"
+
+msgid "Bought Mascotas and has no membership"
+msgstr "Compró Mascotas y no tiene membresía"
+
+msgid "No purchases"
+msgstr "Sin compras"
+
+msgid "Everything locked, with prices"
+msgstr "Todo con candado y con precios"

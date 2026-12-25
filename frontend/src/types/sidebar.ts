@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 
-export type SidebarLinkAction = 'commandPalette' | 'login' | 'logout'
+export type SidebarLinkAction = 'commandPalette' | 'verComoEstudiante' | 'login' | 'logout'
 
 export interface SidebarLink {
 	label: string

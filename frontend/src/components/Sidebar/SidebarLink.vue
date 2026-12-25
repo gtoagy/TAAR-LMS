@@ -94,6 +94,7 @@ import { useRouter } from 'vue-router'
 import ContactUsEmail from '@/components/ContactUsEmail.vue'
 import * as icons from 'lucide-vue-next'
 import { useSettings } from '@/stores/settings'
+import { eligiendoVista } from '@/utils/vistaEstudiante'
 import type { SidebarLink } from '@/types/sidebar'
 
 const router = useRouter()
@@ -124,6 +125,10 @@ const props = withDefaults(
 function handleClick(): void {
 	if (props.link.action === 'commandPalette') {
 		settingsStore.isCommandPaletteOpen = true
+		return
+	}
+	if (props.link.action === 'verComoEstudiante') {
+		eligiendoVista.value = true
 		return
 	}
 	if (props.link.to && router.hasRoute(props.link.to)) {

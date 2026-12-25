@@ -22,6 +22,8 @@
 			v-model="mostrarAsistente"
 			:session-id="sessionIdPago"
 		/>
+		<PastillaVista v-if="vista" />
+		<HojaVista v-else-if="userResource.data?.is_system_manager" />
 		<Dialogs />
 	</FrappeUIProvider>
 </template>
@@ -39,6 +41,7 @@ import InvitacionInstalar from '@/components/InvitacionInstalar.vue'
 import BarraResena from '@/components/BarraResena.vue'
 import { usersStore } from '@/stores/user'
 import { esDelEquipo } from '@/utils/estudio'
+import { vista } from '@/utils/vistaEstudiante'
 import { sessionStore } from '@/stores/session'
 import {
 	recogerPagoPendiente,
@@ -48,6 +51,13 @@ import {
 // Solo se ve una vez en la vida de cada cuenta: no viaja con el resto.
 const BienvenidaPago = defineAsyncComponent(
 	() => import('@/components/BienvenidaPago.vue'),
+)
+
+const HojaVista = defineAsyncComponent(
+	() => import('@/components/Estudio/HojaVista.vue'),
+)
+const PastillaVista = defineAsyncComponent(
+	() => import('@/components/Estudio/PastillaVista.vue'),
 )
 
 const { isMobile } = useScreenSize()

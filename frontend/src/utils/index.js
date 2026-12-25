@@ -565,6 +565,12 @@ const getSidebarItems = (forMobile = false) => {
 			label: 'Manage',
 			items: [
 				{
+					label: 'View as a student',
+					icon: 'Eye',
+					action: 'verComoEstudiante',
+					condition: () => !!userResource?.data?.is_system_manager,
+				},
+				{
 					label: 'Search',
 					icon: 'Search',
 					action: 'commandPalette',

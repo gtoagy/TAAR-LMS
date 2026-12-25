@@ -67,7 +67,7 @@ export function useNavegacionMovil() {
 	const administrar = computed(() =>
 		grupos.value
 			.flatMap((g) => g.items)
-			.filter((i) => !i.pestana && !i.action)
+			.filter((i) => !i.pestana && i.action !== 'commandPalette')
 	)
 
 	/** La pestaña marcada. `null` = una ruta que no sale en la barra. */

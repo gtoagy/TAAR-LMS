@@ -190,6 +190,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { avisarQueNoSePuede, vista } from '@/utils/vistaEstudiante'
 import { computed, inject, watch } from 'vue'
 import { Badge, Button, call, createResource, toast } from 'frappe-ui'
 import { useRouter } from 'vue-router'
@@ -307,6 +308,7 @@ const protectedCourse = computed<boolean>(
 )
 
 function comprarCurso() {
+	if (vista) return avisarQueNoSePuede()
 	// Los invitados también pueden comprar: pagan en Stripe y la cuenta
 	// se crea sola con el email del pago.
 	const courseName = props.course.data?.name
