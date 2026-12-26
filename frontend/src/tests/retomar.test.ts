@@ -1,8 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
+	direccionDeVimeo,
 	idDeVideo,
 	posicionParaGuardar,
+	posicionReciente,
 	puntoParaRetomar,
+	recordarPosicion,
 } from '@/utils/retomar'
 
 describe('idDeVideo', () => {
@@ -22,6 +25,39 @@ describe('idDeVideo', () => {
 			'https://www.youtube.com/embed/dQw4w9WgXcQ',
 		])
 			expect(idDeVideo(url)).toBe('dQw4w9WgXcQ')
+	})
+})
+
+describe('direccionDeVimeo', () => {
+	it('la saca de la lección, siempre escrita igual', () => {
+		for (const url of [
+			'https://player.vimeo.com/video/76979871',
+			'https://player.vimeo.com/video/76979871?h=abc123',
+			'https://vimeo.com/76979871',
+		])
+			expect(direccionDeVimeo(url)).toBe('https://vimeo.com/76979871')
+	})
+
+	it('de lo que no es Vimeo no dice nada', () => {
+		for (const url of ['dQw4w9WgXcQ', '/files/clase.mp4', '', null])
+			expect(direccionDeVimeo(url)).toBe(null)
+	})
+})
+
+describe('posicionReciente', () => {
+	afterEach(() => vi.useRealTimers())
+
+	it('vale para volver enseguida y luego deja mandar al servidor', () => {
+		vi.useFakeTimers()
+		recordarPosicion('https://vimeo.com/11', 73)
+		const abierto = 'https://player.vimeo.com/video/11'
+		expect(posicionReciente(abierto)).toEqual({ last_position: 73 })
+		vi.advanceTimersByTime(121000)
+		expect(posicionReciente(abierto)).toBe(null)
+	})
+
+	it('de un video que no se ha visto no sabe nada', () => {
+		expect(posicionReciente('https://vimeo.com/12')).toBe(null)
 	})
 })
 

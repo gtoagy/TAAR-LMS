@@ -40,6 +40,17 @@ export function isVideoComplete(
 	return currentTime >= threshold || currentTime >= duration - 1
 }
 
+/**
+ * Si un error del reproductor quiere decir que el video no se puede ver. Vimeo
+ * avisa por el mismo sitio cuando rechaza una pregunta suelta, y entonces trae
+ * `method`: con los videos ocultos en vimeo.com rechaza `getVideoUrl` a todo el
+ * que no es el dueño, y tomarlo por un fallo cerraba la lección a los 30 segundos
+ * de abrirla. Si de verdad no carga, lo nota la espera de Lesson.vue.
+ */
+export function isPlaybackError(error?: { method?: string } | null): boolean {
+	return !error?.method
+}
+
 export function shouldStartDwellTimer(opts: {
 	hasVideo: boolean
 	enforceVideo: boolean | 0 | 1

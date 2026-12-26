@@ -406,6 +406,7 @@ import { useSettings } from '@/stores/settings'
 import {
 	resolveDwellSeconds,
 	resolveVideoPercent,
+	isPlaybackError,
 	isVideoComplete,
 	shouldStartDwellTimer,
 	shouldAttachVideoFallback,
@@ -421,7 +422,9 @@ import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
 import {
 	idDeVideo,
 	posicionParaGuardar,
+	posicionReciente,
 	puntoParaRetomar,
+	recordarPosicion,
 } from '@/utils/retomar'
 import { rutaDeLeccion } from '@/utils/estudio'
 import { pintarIndicaciones } from '@/utils/indicaciones'
@@ -920,14 +923,18 @@ const getPlyrSourceDetails = () => {
 	plyrSources.value.forEach((source) => {
 		if (isVideoComplete(source.currentTime, source.duration, umbralVideo.value))
 			markProgress()
-		let src = cleanYouTubeUrl(source.source)
+		// Abrir la lección sin darle al video no mueve dónde se quedó.
+		if (!source.taar?.corrio) return
+		const src = source.taar.fuente || cleanYouTubeUrl(source.source)
+		const last_position = posicionParaGuardar(
+			source.currentTime,
+			source.duration,
+		)
+		recordarPosicion(src, last_position)
 		details.push({
 			source: src,
 			watch_time: source.currentTime,
-			// Abrir la lección sin darle al video no mueve dónde se quedó.
-			...(source.taar?.corrio && {
-				last_position: posicionParaGuardar(source.currentTime, source.duration),
-			}),
+			last_position,
 		})
 	})
 	return details
@@ -1002,9 +1009,10 @@ const getPlyrSource = async () => {
 			mandos: true,
 			desde: (fuente) =>
 				puntoParaRetomar(
-					lesson.data.videos?.find(
-						(video) => idDeVideo(video.source) === idDeVideo(fuente),
-					),
+					posicionReciente(fuente) ||
+						lesson.data.videos?.find(
+							(video) => idDeVideo(video.source) === idDeVideo(fuente),
+						),
 					hechaAlEntrar.value,
 				),
 		})
@@ -1025,6 +1033,7 @@ const getPlyrSource = async () => {
 				})
 				player.on('error', (event) => {
 					if (gen !== fallbackGeneration) return
+					if (!isPlaybackError(player.media?.error)) return
 					fallbackToDwellTimer(
 						'plyr-error: ' + (event?.detail?.message || 'unknown'),
 					)
