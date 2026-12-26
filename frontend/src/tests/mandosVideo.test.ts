@@ -90,6 +90,13 @@ describe('MandosVideo', () => {
 		expect(player.currentTime).toBe(306)
 	})
 
+	it('mientras carga, el reloj ya dice dónde iba', async () => {
+		const player = crearPlayer(306)
+		await montar(player)
+		await player.lanzar('playing')
+		expect(document.querySelector('.pie span')?.textContent).toBe('5:06')
+	})
+
 	it('desde el principio lo regresa a cero', async () => {
 		const player = crearPlayer(306)
 		await montar(player)
@@ -229,6 +236,78 @@ describe('MandosVideo', () => {
 		expect(document.querySelector('.mandos--atraviesa')).toBeTruthy()
 		await player.lanzar('playing')
 		expect(document.querySelector('.mandos--atraviesa')).toBeFalsy()
+	})
+
+	const conDedo = () => {
+		window.matchMedia = vi.fn((q: string) => ({
+			matches: q === '(pointer: coarse)',
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		})) as any
+	}
+	const deVimeo = (desde = 0, callado = false) =>
+		Object.assign(crearPlayer(desde), {
+			isVimeo: true,
+			embed: {
+				getMuted: vi.fn(async () => callado),
+				setMuted: vi.fn(async () => {}),
+				getPaused: vi.fn(async () => false),
+			},
+		})
+
+	it('con el dedo, el primer toque le llega a Vimeo', async () => {
+		conDedo()
+		const player = deVimeo(306)
+		await montar(player)
+		expect(document.querySelector('.mandos--atraviesa')).toBeTruthy()
+		boton('Start from the beginning')!.click()
+		await nextTick()
+		expect(player.play).not.toHaveBeenCalled()
+		expect(boton('Continue')).toBeFalsy()
+		expect(boton('Play')).toBeTruthy()
+		await player.lanzar('playing')
+		await player.lanzar('timeupdate')
+		expect(player.currentTime).toBe(0)
+	})
+
+	it('un video que no es de Vimeo se sigue reproduciendo desde el botón', async () => {
+		conDedo()
+		await montar(crearPlayer())
+		expect(document.querySelector('.mandos--atraviesa')).toBeFalsy()
+	})
+
+	it('si arrancó en silencio, ofrece activar el sonido', async () => {
+		const player = deVimeo(0, true)
+		await montar(player)
+		await player.lanzar('playing')
+		await vi.advanceTimersByTimeAsync(0)
+		boton('Unmute')!.click()
+		await vi.advanceTimersByTimeAsync(0)
+		expect(player.embed.setMuted).toHaveBeenCalledWith(false)
+		expect(boton('Unmute')).toBeFalsy()
+		expect(boton('Pause')).toBeTruthy()
+	})
+
+	it('si al activar el sonido el teléfono lo pausa, continúa con un toque directo', async () => {
+		const player = deVimeo(0, true)
+		player.embed.getPaused.mockResolvedValue(true)
+		await montar(player)
+		await player.lanzar('playing')
+		player.currentTime = 80
+		await player.lanzar('timeupdate')
+		boton('Unmute')!.click()
+		await vi.advanceTimersByTimeAsync(0)
+		expect(boton('Continue')).toBeTruthy()
+		expect(document.querySelector('.mandos--atraviesa')).toBeTruthy()
+	})
+
+	it('si el alumno lo silenció con la tecla M, no le ofrece nada', async () => {
+		const player = deVimeo(0, true)
+		player.muted = true
+		await montar(player)
+		await player.lanzar('playing')
+		await vi.advanceTimersByTimeAsync(0)
+		expect(boton('Unmute')).toBeFalsy()
 	})
 
 	it('al irse no deja oyentes puestos', async () => {

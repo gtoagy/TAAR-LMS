@@ -10,7 +10,7 @@
 				'mandos--visibles': visibles,
 				'mandos--velo': conVelo,
 				'mandos--fin': terminado,
-				'mandos--atraviesa': rechazado && !empezado,
+				'mandos--atraviesa': atraviesa && !empezado,
 			}"
 			@pointerdown="tactil = $event.pointerType !== 'mouse'"
 			@pointermove="$event.pointerType === 'mouse' && mostrar()"
@@ -70,6 +70,16 @@
 							: `${burbuja.segundos} s »`
 					}}
 				</span>
+
+				<button
+					v-if="enSilencio && !terminado"
+					type="button"
+					class="pildora sonido"
+					@click="activarSonido"
+				>
+					<VolumeX class="size-5" aria-hidden="true" />
+					{{ __('Unmute') }}
+				</button>
 
 				<div v-if="terminado" class="centro">
 					<button
@@ -224,6 +234,7 @@ import {
 	Play,
 	RotateCcw,
 	RotateCw,
+	VolumeX,
 } from 'lucide-vue-next'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import { crearContadorDeToques, SALTO_SEGUNDOS } from '@/utils/dobleToque'
@@ -250,11 +261,11 @@ const corriendo = ref(false)
 const cargando = ref(false)
 const terminado = ref(false)
 const completa = ref(false)
-const tiempo = ref(0)
 const duracion = ref(0)
 const velocidad = ref(1)
 const eligiendo = ref(false)
 const desde = ref(player.taar?.desde || 0)
+const tiempo = ref(desde.value)
 
 /* ── Enseñar y esconder ───────────────────────────────────────────────────── */
 
@@ -285,9 +296,13 @@ const conVelo = computed(
 // segundo de la dirección, se corrige con el video ya andando.
 let objetivo = desde.value || null
 
-// Un teléfono puede negarse a arrancar un video que se le pide desde fuera. Si
-// pasa, el siguiente toque atraviesa los controles y le llega directo a Vimeo.
-const rechazado = ref(false)
+// Un teléfono puede negarse a arrancar un video que se le pide desde fuera, y
+// entonces Vimeo lo arranca en silencio. Con el dedo, el primer toque atraviesa
+// los controles y le llega directo a Vimeo, que así sí suena. Si con el ratón
+// tampoco arranca, el siguiente clic hace lo mismo.
+const atraviesa = ref(
+	Boolean(player.isVimeo) && window.matchMedia('(pointer: coarse)').matches
+)
 const ARRANCAR_MS = 6000
 let arranque = null
 const noArranco = () => {
@@ -296,7 +311,7 @@ const noArranco = () => {
 	player.media.paused = true
 	corriendo.value = false
 	cargando.value = false
-	rechazado.value = true
+	atraviesa.value = true
 }
 const reproducir = async () => {
 	cargando.value = true
@@ -308,6 +323,25 @@ const reproducir = async () => {
 		noArranco()
 	}
 }
+
+// En silencio sin que nadie lo pidiera: Plyr no se entera, hay que preguntarle
+// a Vimeo.
+const enSilencio = ref(false)
+const revisarSonido = async () => {
+	if (!player.isVimeo) return
+	const callado = await player.embed.getMuted().catch(() => false)
+	enSilencio.value = callado && !player.muted
+}
+const activarSonido = async () => {
+	enSilencio.value = false
+	await player.embed.setMuted(false).catch(() => {})
+	if (!(await player.embed.getPaused().catch(() => false))) return
+	// El teléfono lo pausó por ponerle sonido desde fuera: que el toque que sigue
+	// le llegue a Vimeo, desde donde iba.
+	objetivo = desde.value = Math.floor(tiempo.value)
+	empezado.value = false
+	noArranco()
+}
 const alternar = () => {
 	if (!corriendo.value) return reproducir()
 	player.pause()
@@ -315,6 +349,9 @@ const alternar = () => {
 const desdeElPrincipio = () => {
 	objetivo = 0
 	desde.value = 0
+	tiempo.value = 0
+	// Pedido desde aquí arrancaría en silencio: queda el botón de reproducir.
+	if (atraviesa.value && !empezado.value) return
 	// Primero reproducir: Plyr vuelve a pausar lo que se mueve estando en pausa.
 	reproducir()
 	moverA(0)
@@ -460,8 +497,15 @@ const EVENTOS = {
 		listo.value = true
 		velocidad.value = player.speed || 1
 	},
+	play() {
+		if (empezado.value) return
+		cargando.value = true
+		clearTimeout(arranque)
+		arranque = setTimeout(noArranco, ARRANCAR_MS)
+	},
 	playing() {
 		clearTimeout(arranque)
+		revisarSonido()
 		if (!empezado.value) mostrar()
 		empezado.value = true
 		corriendo.value = true
@@ -586,6 +630,10 @@ let activo = null
 .mandos--atraviesa :is(.mandos-inicio, .mandos-inicio button:not(.liga)) {
 	pointer-events: none;
 }
+/* La portada de Plyr va encima del video y se quedaría con el toque. */
+:global(.plyr:has(.mandos--atraviesa) .plyr__poster) {
+	pointer-events: none;
+}
 .girando {
 	animation: girar 1s linear infinite;
 }
@@ -609,8 +657,28 @@ let activo = null
 	font-size: 1.0625rem;
 	font-weight: 700;
 }
+/* Vimeo solo arranca con un toque en el tercio de en medio; los lados los usa
+   para saltar. El botón tiene que caber completo ahí. */
+.mandos--atraviesa .mandos-inicio .pildora {
+	width: min(32%, 10.5rem);
+	gap: clamp(0.25rem, 1.5vw, 0.625rem);
+	padding-inline: 0;
+	font-size: clamp(0.9375rem, 4.3vw, 1.0625rem);
+}
 .pildora.otra {
 	background: #fff;
+}
+.pildora.sonido {
+	position: absolute;
+	top: 0.75rem;
+	left: 50%;
+	z-index: 2;
+	min-height: 2.75rem;
+	padding: 0.25rem 1.25rem;
+	translate: -50% 0;
+	font-size: 1rem;
+	white-space: nowrap;
+	pointer-events: auto;
 }
 .liga {
 	min-height: 3rem;
