@@ -60,7 +60,7 @@
 							{{ review.owner_details.full_name }}
 						</router-link>
 						<span class="text-ink-gray-5 shrink-0">
-							{{ formatReviewDate(review.creation) }}
+							{{ review.creation }}
 						</span>
 					</div>
 					<div class="flex gap-1 mt-2">
@@ -117,7 +117,6 @@ import { computed, inject, reactive, ref, watch } from 'vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { formatRating } from '@/utils'
 import ReviewModal from '@/components/Modals/ReviewModal.vue'
-import type dayjsType from 'dayjs'
 import type {
 	CourseReviewInfo,
 	Membership,
@@ -126,7 +125,6 @@ import type {
 } from '@/types/api'
 
 const user = inject<SessionUser>('$user')!
-const dayjs = inject<typeof dayjsType>('$dayjs')!
 
 const PREVIEW_LIMIT = 4
 const CLAMP_THRESHOLD = 220
@@ -186,20 +184,6 @@ function isClampable(text: string) {
 
 function toggleExpand(name: string) {
 	expanded[name] = !expanded[name]
-}
-
-function formatReviewDate(date: string) {
-	if (!date) return ''
-	const d = dayjs(date)
-	const months = dayjs().diff(d, 'month')
-	if (months >= 1) {
-		return `${months} ${months === 1 ? __('month ago') : __('months ago')}`
-	}
-	const days = dayjs().diff(d, 'day')
-	if (days >= 1) {
-		return `${days} ${days === 1 ? __('day ago') : __('days ago')}`
-	}
-	return __('Today')
 }
 
 function openReviewModal() {

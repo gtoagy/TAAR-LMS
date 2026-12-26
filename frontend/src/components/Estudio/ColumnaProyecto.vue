@@ -43,7 +43,7 @@
 					<router-link
 						:to="rutaDeLeccion(camino.curso, r.numero)"
 						:aria-current="abierto === r.numero ? 'step' : undefined"
-						class="taar-foco flex min-h-[3.25rem] items-center gap-4 rounded-xl px-3 py-1.5 text-[1rem] leading-tight"
+						class="taar-foco relative flex min-h-[3.25rem] items-center gap-4 rounded-xl px-3 py-1.5 text-[1rem] leading-tight"
 						:class="
 							abierto === r.numero
 								? 'bg-[var(--taar-suave)] font-bold'
