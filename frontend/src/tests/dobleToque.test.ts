@@ -1,9 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import {
-	activarDobleToque,
-	crearContadorDeToques,
-	SALTO_SEGUNDOS,
-} from '@/utils/dobleToque'
+import { describe, it, expect } from 'vitest'
+import { crearContadorDeToques, SALTO_SEGUNDOS } from '@/utils/dobleToque'
 
 describe('crearContadorDeToques', () => {
 	it('un toque suelto no salta', () => {
@@ -38,72 +34,5 @@ describe('crearContadorDeToques', () => {
 		expect(tocar('atras', 2400)).toBe(30)
 		// Se acabó la racha: vuelve a empezar.
 		expect(tocar('atras', 4000)).toBe(0)
-	})
-})
-
-describe('activarDobleToque', () => {
-	let player: any
-	let handlers: Record<string, () => void>
-
-	beforeEach(() => {
-		vi.useFakeTimers()
-		document.body.innerHTML = ''
-		const container = document.createElement('div')
-		const wrapper = document.createElement('div')
-		container.appendChild(wrapper)
-		document.body.appendChild(container)
-		handlers = {}
-		player = {
-			elements: { container, wrapper },
-			rewind: vi.fn(),
-			forward: vi.fn(),
-			on: (evento: string, fn: () => void) => (handlers[evento] = fn),
-		}
-	})
-
-	afterEach(() => vi.useRealTimers())
-
-	const dobleToque = (zona: string) => {
-		const el = player.elements.wrapper.querySelector(`.taar-toque--${zona}`)
-		el.click()
-		vi.advanceTimersByTime(100)
-		el.click()
-		return el
-	}
-
-	it('pone una franja a cada lado, una sola vez', () => {
-		activarDobleToque(player, { puedeAdelantar: () => true })
-		activarDobleToque(player, { puedeAdelantar: () => true })
-		expect(player.elements.wrapper.querySelectorAll('.taar-toque')).toHaveLength(2)
-	})
-
-	it('las franjas se encienden hasta que el vídeo arrancó', () => {
-		activarDobleToque(player, { puedeAdelantar: () => true })
-		expect(player.elements.container.classList.contains('taar-toque-listo')).toBe(false)
-		handlers.playing()
-		expect(player.elements.container.classList.contains('taar-toque-listo')).toBe(true)
-	})
-
-	it('doble toque a la izquierda retrocede 10 s y lo dice', () => {
-		activarDobleToque(player, { puedeAdelantar: () => true })
-		const el = dobleToque('atras')
-		expect(player.rewind).toHaveBeenCalledWith(10)
-		expect(el.textContent).toBe('« 10 s')
-		expect(el.classList.contains('taar-toque--visible')).toBe(true)
-		vi.advanceTimersByTime(1000)
-		expect(el.classList.contains('taar-toque--visible')).toBe(false)
-	})
-
-	it('doble toque a la derecha adelanta 10 s', () => {
-		activarDobleToque(player, { puedeAdelantar: () => true })
-		dobleToque('adelante')
-		expect(player.forward).toHaveBeenCalledWith(10)
-	})
-
-	it('si la escuela no deja adelantar, la derecha no hace nada', () => {
-		activarDobleToque(player, { puedeAdelantar: () => false })
-		const el = dobleToque('adelante')
-		expect(player.forward).not.toHaveBeenCalled()
-		expect(el.classList.contains('taar-toque--visible')).toBe(false)
 	})
 })

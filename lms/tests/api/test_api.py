@@ -15,6 +15,7 @@ from lms.lms.api import (
 )
 from lms.lms.course_import_export import sanitize_string
 from lms.lms.test_helpers import BaseTestUtils
+from lms.lms.utils import get_video_details
 
 
 class TestLMSAPI(BaseTestUtils):
@@ -203,7 +204,9 @@ class TestTrackVideoWatchDuration(BaseTestUtils):
 		filters = {"lesson": self.lesson.name, "member": self.student.email}
 		if source:
 			filters["source"] = source
-		return frappe.get_all("LMS Video Watch Duration", filters=filters, fields=["name", "watch_time"])
+		return frappe.get_all(
+			"LMS Video Watch Duration", filters=filters, fields=["name", "watch_time", "last_position"]
+		)
 
 	def test_creates_row_when_none_exists(self):
 		track_video_watch_duration(self.lesson.name, [{"source": "a.mp4", "watch_time": 12}])
@@ -217,6 +220,33 @@ class TestTrackVideoWatchDuration(BaseTestUtils):
 		self.assertEqual(flt(self._watch_rows("a.mp4")[0].watch_time), 10)
 		track_video_watch_duration(self.lesson.name, [{"source": "a.mp4", "watch_time": 20}])
 		self.assertEqual(flt(self._watch_rows("a.mp4")[0].watch_time), 20)
+
+	def test_last_position_goes_back_without_losing_the_furthest_point(self):
+		video = {"source": "a.mp4", "watch_time": 300, "last_position": 300}
+		track_video_watch_duration(self.lesson.name, [video])
+		track_video_watch_duration(self.lesson.name, [{**video, "watch_time": 120, "last_position": 120}])
+		row = self._watch_rows("a.mp4")[0]
+		self.assertEqual(flt(row.watch_time), 300)
+		self.assertEqual(flt(row.last_position), 120)
+		self.assertEqual(flt(get_video_details(self.lesson.name)[0].last_position), 120)
+
+	def test_finished_video_stores_zero_and_missing_position_keeps_it(self):
+		track_video_watch_duration(self.lesson.name, [{"source": "a.mp4", "watch_time": 5}])
+		self.assertIsNone(self._watch_rows("a.mp4")[0].last_position)
+		track_video_watch_duration(
+			self.lesson.name, [{"source": "a.mp4", "watch_time": 60, "last_position": 0}]
+		)
+		self.assertEqual(flt(self._watch_rows("a.mp4")[0].last_position), 0)
+		self.assertIsNotNone(self._watch_rows("a.mp4")[0].last_position)
+		track_video_watch_duration(self.lesson.name, [{"source": "a.mp4", "watch_time": 70}])
+		self.assertIsNotNone(self._watch_rows("a.mp4")[0].last_position)
+
+	def test_invalid_position_is_stored_as_zero(self):
+		for value in (-5, "Infinity", "nan", "x"):
+			track_video_watch_duration(
+				self.lesson.name, [{"source": "a.mp4", "watch_time": 30, "last_position": value}]
+			)
+			self.assertEqual(flt(self._watch_rows("a.mp4")[0].last_position), 0)
 
 	def test_no_duplicate_on_repeat(self):
 		track_video_watch_duration(self.lesson.name, [{"source": "a.mp4", "watch_time": 10}])
