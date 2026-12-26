@@ -261,11 +261,11 @@ const corriendo = ref(false)
 const cargando = ref(false)
 const terminado = ref(false)
 const completa = ref(false)
-const tiempo = ref(0)
 const duracion = ref(0)
 const velocidad = ref(1)
 const eligiendo = ref(false)
 const desde = ref(player.taar?.desde || 0)
+const tiempo = ref(desde.value)
 
 /* ── Enseñar y esconder ───────────────────────────────────────────────────── */
 
@@ -349,6 +349,7 @@ const alternar = () => {
 const desdeElPrincipio = () => {
 	objetivo = 0
 	desde.value = 0
+	tiempo.value = 0
 	// Pedido desde aquí arrancaría en silencio: queda el botón de reproducir.
 	if (atraviesa.value && !empezado.value) return
 	// Primero reproducir: Plyr vuelve a pausar lo que se mueve estando en pausa.

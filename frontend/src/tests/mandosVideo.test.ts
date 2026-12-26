@@ -90,6 +90,13 @@ describe('MandosVideo', () => {
 		expect(player.currentTime).toBe(306)
 	})
 
+	it('mientras carga, el reloj ya dice dónde iba', async () => {
+		const player = crearPlayer(306)
+		await montar(player)
+		await player.lanzar('playing')
+		expect(document.querySelector('.pie span')?.textContent).toBe('5:06')
+	})
+
 	it('desde el principio lo regresa a cero', async () => {
 		const player = crearPlayer(306)
 		await montar(player)
