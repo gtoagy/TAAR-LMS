@@ -337,8 +337,9 @@ def get_job_opportunities_count(filters: dict = None, or_filters: dict = None):
 	return frappe.db.count("Job Opportunity", filters, or_filters)
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def get_chart_details():
+	frappe.only_for(["Moderator", "System Manager"])
 	details = frappe._dict()
 	details.enrollments = frappe.db.count("LMS Enrollment")
 	details.courses = frappe.db.count(

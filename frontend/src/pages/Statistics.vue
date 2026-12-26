@@ -1,5 +1,6 @@
 <template>
-	<div class="">
+	<!-- Nada se pinta hasta saber quién mira: son cifras de la escuela. -->
+	<div v-if="puedeVer">
 		<header
 			class="sticky top-0 z-10 flex items-center justify-between border-b bg-surface-base px-3 py-2.5 sm:px-5"
 		>
@@ -149,10 +150,18 @@ import {
 	Tooltip,
 	usePageMeta,
 } from 'frappe-ui'
-import { computed } from 'vue'
+import { computed, inject, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { sessionStore } from '../stores/session'
 
-const { brand } = sessionStore()
+const { brand, isLoggedIn } = sessionStore()
+const router = useRouter()
+const user = inject('$user')
+
+const puedeVer = computed(
+	() =>
+		Boolean(user.data?.is_moderator) || Boolean(user.data?.is_system_manager)
+)
 
 const breadcrumbs = computed(() => {
 	return [
@@ -168,7 +177,7 @@ const breadcrumbs = computed(() => {
 const chartDetails = createResource({
 	url: 'lms.lms.api.get_chart_details',
 	cache: ['statistics'],
-	auto: true,
+	auto: false,
 })
 
 const signupsChart = createResource({
@@ -176,7 +185,7 @@ const signupsChart = createResource({
 	params: {
 		chart_name: 'New Signups',
 	},
-	auto: true,
+	auto: false,
 	transform(data) {
 		return data.map((item) => {
 			return {
@@ -193,7 +202,7 @@ const enrollmentChart = createResource({
 	params: {
 		chart_name: 'Course Enrollments',
 	},
-	auto: true,
+	auto: false,
 	transform(data) {
 		return data.map((item) => {
 			return {
@@ -210,7 +219,7 @@ const certification = createResource({
 	params: {
 		chart_name: 'Certification',
 	},
-	auto: true,
+	auto: false,
 	transform(data) {
 		return data.map((item) => {
 			return {
@@ -223,7 +232,7 @@ const certification = createResource({
 
 const courseCompletion = createResource({
 	url: 'lms.lms.utils.get_course_completion_data',
-	auto: true,
+	auto: false,
 	cache: ['courseCompletion'],
 })
 
@@ -233,6 +242,24 @@ const hasCompletions = computed(() => {
 	const completed = courseCompletion.data?.find((d) => d.label === 'Completed')
 	return (completed?.value || 0) > 0
 })
+
+watch(
+	[puedeVer, () => user.data],
+	() => {
+		if (puedeVer.value) {
+			;[
+				chartDetails,
+				signupsChart,
+				enrollmentChart,
+				certification,
+				courseCompletion,
+			].forEach((cifras) => cifras.reload())
+		} else if (user.data || !isLoggedIn) {
+			router.replace({ name: 'Home' })
+		}
+	},
+	{ immediate: true }
+)
 
 usePageMeta(() => {
 	return {

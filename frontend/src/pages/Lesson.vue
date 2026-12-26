@@ -513,6 +513,7 @@ const isCourseAdmin = () =>
 onMounted(() => {
 	startTimer()
 	document.addEventListener('click', abrirEnlacesDeFuera)
+	window.addEventListener('message', alEntregarTarea)
 	marcarPrimeraLeccion()
 	// Keep the app sidebar open for admins/instructors so they can navigate
 	// while reviewing; only collapse it for students when the video needs the room.
@@ -561,6 +562,7 @@ const attachFullscreenEvent = () => {
 
 onBeforeUnmount(() => {
 	document.removeEventListener('click', abrirEnlacesDeFuera)
+	window.removeEventListener('message', alEntregarTarea)
 	document.removeEventListener('fullscreenchange', attachFullscreenEvent)
 	if (!props.embedded && collapsedByLesson)
 		sidebarStore.isSidebarCollapsed = false
@@ -652,6 +654,10 @@ let progressSubmitting = false
 // marca y navega en el mismo gesto: cuando el servidor contesta, `lesson.data`
 // ya es la lección de al lado, y sin esto la palomita caería sobre ella.
 let leccionEnVuelo = null
+// La lección que el servidor no quiso cerrar porque falta la tarea o el
+// cuestionario. El video avisa cuatro veces por segundo: sin recordarlo, cada
+// aviso volvería a preguntar lo mismo.
+let leccionDetenida = null
 const markProgress = () => {
 	if (progressSubmitting) return
 	// Only enrolled students record progress; a moderator previewing has no
@@ -682,7 +688,7 @@ const markProgress = () => {
 }
 
 const progress = createResource({
-	url: 'lms.lms.doctype.course_lesson.course_lesson.save_progress',
+	url: 'lms.lms.doctype.course_lesson.course_lesson.mark_lesson_complete',
 	makeParams() {
 		return {
 			lesson: lesson.data.name,
@@ -690,8 +696,15 @@ const progress = createResource({
 		}
 	},
 	onSuccess(data) {
-		lessonProgress.value = data
+		lessonProgress.value = data.progress
+		emit('progress-updated', data.progress)
 		const name = leccionEnVuelo
+		// Solo se da por hecha si el servidor la cerró: con una tarea sin
+		// entregar contesta que no, y pintarla hecha dejaba salir sin subir la foto.
+		if (!data.completed) {
+			leccionDetenida = name
+			return
+		}
 		// El porcentaje es del curso entero y vale siempre; lo demás solo si
 		// seguimos en la lección que se marcó.
 		if (name === lesson.data?.name) leccionCompletada.value = true
@@ -701,9 +714,21 @@ const progress = createResource({
 		// sidebar's green tick and update the percentage without waiting
 		// for a refresh of the course resource.
 		if (name) emit('lesson-completed', name)
-		emit('progress-updated', data)
 	},
 })
+
+// La tarea vive en un iframe y avisa cuando la entrega ya quedó guardada.
+const alEntregarTarea = (e) => {
+	if (e.origin !== window.location.origin || !e.data?.taarTareaEntregada) return
+	if (
+		![...document.querySelectorAll('#editor iframe')].some(
+			(marco) => marco.contentWindow === e.source,
+		)
+	)
+		return
+	leccionDetenida = null
+	markProgress()
+}
 
 // El botón manual habla con el servidor por su cuenta y vuelve con el
 // porcentaje ya recalculado; aquí solo hay que repartirlo por la pantalla.
@@ -802,6 +827,7 @@ const resetLessonState = (newChapterNumber, newLessonNumber) => {
 	// El estado de la lección anterior no vale para la que entra; el watch de
 	// `lesson.data` lo repone en cuanto el servidor contesta.
 	leccionCompletada.value = false
+	leccionDetenida = null
 	uncompletedLesson.value = null
 }
 
@@ -975,6 +1001,7 @@ const attachVideoEndedListeners = () => {
 	// ya se protege sola de repetirse, que es lo que hace esto viable con un
 	// evento que salta cuatro veces por segundo.
 	const onTimeUpdate = (player) => {
+		if (leccionDetenida === lesson.data?.name) return
 		if (isVideoComplete(player.currentTime, player.duration, umbralVideo.value))
 			markProgress()
 	}
@@ -1691,6 +1718,31 @@ usePageMeta(() => {
 }
 .plyr:not(.plyr--stopped) .plyr__control--overlaid {
 	display: none;
+}
+
+/*
+ * El menú de velocidad no puede medir más que el video: arriba está la barra
+ * fija, que lo tapaba y dejaba 0.5x y 0.75x sin alcanzar.
+ */
+.taar-leccion .plyr--video {
+	container-type: inline-size;
+}
+@container (max-width: 640px) {
+	.plyr__menu__container {
+		margin-bottom: 4px;
+	}
+	.plyr__menu__container [role='menu']:has(> [role='menuitemradio']) {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		padding: 4px;
+	}
+	.plyr__menu__container [role='menuitemradio'] {
+		margin-top: 0;
+	}
+	.plyr__menu__container .plyr__control--back {
+		margin: 4px 4px 3px;
+		width: calc(100% - 8px);
+	}
 }
 
 /* La pantalla completa de respaldo de Plyr va por encima de todo lo fijo. */

@@ -12723,3 +12723,9 @@ msgstr "Sin compras"
 
 msgid "Everything locked, with prices"
 msgstr "Todo con candado y con precios"
+
+msgid "We could not upload your file. Check your connection and try again. If it fails again, use a lighter one."
+msgstr "No pudimos subir tu archivo. Revisa tu conexión e intenta de nuevo. Si vuelve a fallar, prueba con uno más ligero."
+
+msgid "We could not save your submission. Please try again."
+msgstr "No pudimos guardar tu entrega. Intenta de nuevo."
