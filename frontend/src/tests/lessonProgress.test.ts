@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	resolveDwellSeconds,
 	resolveVideoPercent,
+	isPlaybackError,
 	isVideoComplete,
 	shouldStartDwellTimer,
 	shouldAttachVideoFallback,
@@ -174,5 +175,22 @@ describe('shouldAttachVideoFallback', () => {
 		expect(shouldAttachVideoFallback({ hasVideo: true, enforceVideo: 1 })).toBe(
 			true
 		)
+	})
+})
+
+describe('isPlaybackError', () => {
+	it('que Vimeo no quiera dar la dirección no es un video caído', () => {
+		expect(
+			isPlaybackError({
+				name: 'PrivacyError',
+				message: 'The URL is not available',
+				method: 'getVideoUrl',
+			})
+		).toBe(false)
+	})
+
+	it('un fallo del video sí lo es', () => {
+		expect(isPlaybackError({ name: 'PlaybackError' })).toBe(true)
+		expect(isPlaybackError(undefined)).toBe(true)
 	})
 })

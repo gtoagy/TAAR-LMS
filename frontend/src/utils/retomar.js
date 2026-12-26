@@ -16,6 +16,31 @@ export const idDeVideo = (url) => {
 	)
 }
 
+/**
+ * Con qué dirección se guarda un video de Vimeo. Sale de la lección: preguntársela
+ * a Vimeo solo funciona con la sesión del dueño, porque los videos de la escuela
+ * están ocultos en vimeo.com, y sin dirección no se guardaba nada.
+ */
+export const direccionDeVimeo = (url) =>
+	/vimeo\.com/.test(url) && /^\d+$/.test(idDeVideo(url))
+		? `https://vimeo.com/${idDeVideo(url)}`
+		: null
+
+// Quien sale y vuelve enseguida puede llegar antes que su guardado. Dura poco:
+// después manda el servidor, que también sabe lo que se vio en otro aparato.
+const RECIENTE_MS = 120000
+const recientes = new Map()
+
+export const recordarPosicion = (fuente, segundos) =>
+	recientes.set(idDeVideo(fuente), { segundos, cuando: Date.now() })
+
+export const posicionReciente = (fuente) => {
+	const reciente = recientes.get(idDeVideo(fuente))
+	return reciente && Date.now() - reciente.cuando < RECIENTE_MS
+		? { last_position: reciente.segundos }
+		: null
+}
+
 /** Lo que se guarda como última posición: cerca del final ya no hay a dónde volver. */
 export const posicionParaGuardar = (segundos, duracion) => {
 	const falta = Number(duracion) - Number(segundos)

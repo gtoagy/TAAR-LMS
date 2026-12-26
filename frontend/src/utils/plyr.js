@@ -2,6 +2,7 @@ import Plyr from 'plyr'
 import 'plyr/dist/plyr.css'
 import { useSettings } from '@/stores/settings'
 import { SALTO_SEGUNDOS } from '@/utils/dobleToque'
+import { direccionDeVimeo } from '@/utils/retomar'
 
 export const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
@@ -117,7 +118,12 @@ const setupPlyrForVideo = (video, players, mandos, desde) => {
 
 	// `clave` y no `player.id`: ese Plyr lo pone tarde, y cambiar de clave a medio
 	// video volvía a montar los controles como si nadie le hubiera dado play.
-	player.taar = { mandos, desde: segundo, clave: ++claves }
+	player.taar = {
+		mandos,
+		desde: segundo,
+		clave: ++claves,
+		fuente: direccionDeVimeo(src),
+	}
 	video.plyrInstance = player
 	players.push(player)
 }

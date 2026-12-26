@@ -95,6 +95,12 @@ describe('con los controles propios (MandosVideo)', () => {
 		expect(uno.taar.clave).not.toBe(dos.taar.clave)
 	})
 
+	it('sabe la dirección del video aunque Vimeo no la quiera dar', async () => {
+		const [player] = (await enablePlyr({ mandos: true })) as any[]
+		expect(player.source).toBeUndefined()
+		expect(player.taar.fuente).toBe('https://vimeo.com/76979871')
+	})
+
 	it('en el editor y las estadísticas sigue la barra de siempre', async () => {
 		const [player] = await enablePlyr()
 		expect(plyrCtor.mock.calls[0][1].controls).toContain('progress')
