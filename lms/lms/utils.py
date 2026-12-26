@@ -1349,10 +1349,13 @@ def get_lesson(course: str, chapter: int, lesson: int) -> dict:
 
 
 def get_video_details(lesson_name: str) -> list:
+	fields = ["source", "watch_time"]
+	if frappe.get_meta("LMS Video Watch Duration").has_field("last_position"):
+		fields.append("last_position")
 	return frappe.get_all(
 		"LMS Video Watch Duration",
 		{"lesson": lesson_name, "member": frappe.session.user},
-		["source", "watch_time"],
+		fields,
 	)
 
 

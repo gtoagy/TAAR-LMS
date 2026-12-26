@@ -1,6 +1,7 @@
 """API methods for the LMS."""
 
 import json
+import math
 import os
 import re
 import shutil
@@ -1803,9 +1804,15 @@ def update_test_cases(test_cases: list, submission: str):
 def track_video_watch_duration(lesson: str, videos: list):
 	"""
 	Track the watch duration of videos in a lesson.
+
+	`watch_time` is the furthest point reached and only grows; `last_position` is where the
+	student left off, so the lesson can resume there.
 	"""
 	if not isinstance(videos, list):
 		videos = json.loads(videos)
+
+	# Un deploy puede llegar sin migrar: sin la columna se sigue guardando lo de siempre.
+	with_position = frappe.get_meta("LMS Video Watch Duration").has_field("last_position")
 
 	for video in videos:
 		filters = {
@@ -1816,15 +1823,22 @@ def track_video_watch_duration(lesson: str, videos: list):
 		existing_record = frappe.db.get_value(
 			"LMS Video Watch Duration", filters, ["name", "watch_time"], as_dict=True
 		)
-		if existing_record and flt(existing_record.watch_time) < flt(video.get("watch_time")):
-			frappe.db.set_value(
-				"LMS Video Watch Duration",
-				filters,
-				"watch_time",
-				video.get("watch_time"),
-			)
-		elif not existing_record:
+		if not existing_record:
 			track_new_watch_time(lesson, video)
+			continue
+
+		changes = {}
+		if flt(existing_record.watch_time) < flt(video.get("watch_time")):
+			changes["watch_time"] = video.get("watch_time")
+		if with_position and video.get("last_position") is not None:
+			changes["last_position"] = clean_position(video.get("last_position"))
+		if changes:
+			frappe.db.set_value("LMS Video Watch Duration", existing_record.name, changes)
+
+
+def clean_position(value) -> float:
+	seconds = flt(value)
+	return seconds if math.isfinite(seconds) and seconds > 0 else 0.0
 
 
 def track_new_watch_time(lesson: str, video: dict):
@@ -1832,6 +1846,8 @@ def track_new_watch_time(lesson: str, video: dict):
 	doc.lesson = lesson
 	doc.source = video.get("source")
 	doc.watch_time = video.get("watch_time")
+	if video.get("last_position") is not None:
+		doc.last_position = clean_position(video.get("last_position"))
 	doc.member = frappe.session.user
 	doc.save()
 
