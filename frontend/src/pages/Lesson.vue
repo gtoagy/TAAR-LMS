@@ -1693,6 +1693,31 @@ usePageMeta(() => {
 	display: none;
 }
 
+/*
+ * El menú de velocidad no puede medir más que el video: arriba está la barra
+ * fija, que lo tapaba y dejaba 0.5x y 0.75x sin alcanzar.
+ */
+.taar-leccion .plyr--video {
+	container-type: inline-size;
+}
+@container (max-width: 640px) {
+	.plyr__menu__container {
+		margin-bottom: 4px;
+	}
+	.plyr__menu__container [role='menu']:has(> [role='menuitemradio']) {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		padding: 4px;
+	}
+	.plyr__menu__container [role='menuitemradio'] {
+		margin-top: 0;
+	}
+	.plyr__menu__container .plyr__control--back {
+		margin: 4px 4px 3px;
+		width: calc(100% - 8px);
+	}
+}
+
 /* La pantalla completa de respaldo de Plyr va por encima de todo lo fijo. */
 body:has(.plyr--fullscreen-fallback)
 	.taar-con-video
