@@ -2,7 +2,7 @@
 	<!-- Una hoja que sube desde abajo. Se cierra con la X, con el velo o con Esc.
 	     Velo y hoja van en el mismo nivel: la que se abre encima tapa a la de abajo.
 	     En `pie` va el botón que se queda a la vista mientras se baja. -->
-	<Teleport to="body">
+	<Teleport :to="donde">
 		<Transition name="taar-hoja-velo">
 			<div
 				v-if="modelValue"
@@ -54,6 +54,8 @@ import { X } from 'lucide-vue-next'
 const props = defineProps({
 	modelValue: { type: Boolean, default: false },
 	titulo: { type: String, required: true },
+	// En pantalla completa solo se ve lo que está dentro del video.
+	donde: { type: [String, Object], default: 'body' },
 })
 const emit = defineEmits(['update:modelValue'])
 const cerrar = () => emit('update:modelValue', false)

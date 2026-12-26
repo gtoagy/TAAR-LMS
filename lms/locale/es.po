@@ -12729,3 +12729,15 @@ msgstr "No pudimos subir tu archivo. Revisa tu conexión e intenta de nuevo. Si 
 
 msgid "We could not save your submission. Please try again."
 msgstr "No pudimos guardar tu entrega. Intenta de nuevo."
+
+msgid "Start from the beginning"
+msgstr "Desde el principio"
+
+msgid "Watch again"
+msgstr "Ver otra vez"
+
+msgid "Go back 10 seconds"
+msgstr "Regresar 10 segundos"
+
+msgid "Skip ahead 10 seconds"
+msgstr "Adelantar 10 segundos"

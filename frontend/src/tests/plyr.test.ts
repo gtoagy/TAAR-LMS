@@ -57,17 +57,47 @@ describe('enablePlyr double-init guard', () => {
 	})
 })
 
-describe('saltar 10 s', () => {
-	it('no pone botones de saltar en la barra, solo el salto de 10 s', async () => {
-		plyrCtor.mockClear()
-		document.body.innerHTML = ''
+describe('con los controles propios (MandosVideo)', () => {
+	const ponerVideo = () => {
 		const el = document.createElement('div')
 		el.className = 'video-player'
+		el.setAttribute('src', 'https://player.vimeo.com/video/76979871')
 		document.body.appendChild(el)
-		await enablePlyr()
+	}
+	beforeEach(() => {
+		plyrCtor.mockClear()
+		document.body.innerHTML = ''
+		ponerVideo()
+	})
+
+	it('va sin barra ni teclado de Plyr y abre en el segundo pedido', async () => {
+		const [player] = await enablePlyr({ mandos: true, desde: () => 306 })
 		const opciones = plyrCtor.mock.calls[0][1]
-		expect(opciones.controls).not.toContain('rewind')
-		expect(opciones.controls).not.toContain('fast-forward')
-		expect(opciones.seekTime).toBe(10)
+		expect(opciones.controls).toEqual([])
+		expect(opciones.keyboard).toEqual({ focused: false, global: false })
+		expect(opciones.urls.vimeo.iframe).toMatch(/#t=306s$/)
+		expect(player.taar).toMatchObject({ mandos: true, desde: 306 })
+	})
+
+	it('sin nada que retomar no toca la dirección', async () => {
+		await enablePlyr({ mandos: true, desde: () => 0 })
+		expect(plyrCtor.mock.calls[0][1].urls).toBeUndefined()
+	})
+
+	it('la clave no cambia aunque Plyr ponga su id después, y no se repite', async () => {
+		document.body.innerHTML =
+			'<div class="video-player" src="https://vimeo.com/1"></div>' +
+			'<div class="video-player" src="https://vimeo.com/2"></div>'
+		const [uno, dos] = (await enablePlyr({ mandos: true })) as any[]
+		const antes = uno.taar.clave
+		uno.id = 'plyr-7'
+		expect(uno.taar.clave).toBe(antes)
+		expect(uno.taar.clave).not.toBe(dos.taar.clave)
+	})
+
+	it('en el editor y las estadísticas sigue la barra de siempre', async () => {
+		const [player] = await enablePlyr()
+		expect(plyrCtor.mock.calls[0][1].controls).toContain('progress')
+		expect(player.taar.mandos).toBe(false)
 	})
 })

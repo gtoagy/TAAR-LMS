@@ -74,7 +74,7 @@
 			:class="
 				embedded
 					? 'grid h-full grid-cols-1'
-					: 'grid flex-1 grid-cols-1 content-start md:grid-cols-[minmax(0,1fr)_15.5rem] md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]'
+					: 'taar-hoja-leccion grid flex-1 grid-cols-1 content-start md:grid-cols-[minmax(0,1fr)_15.5rem] md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]'
 			"
 		>
 			<div v-if="lesson.data.no_preview">
@@ -168,7 +168,7 @@
 							type="button"
 							class="taar-boton taar-boton-paso !w-auto shrink-0"
 							:disabled="terminando"
-							@click="terminar"
+							@click="terminar()"
 						>
 							{{ textoDelBoton }}
 							<ArrowRight class="size-[1.1875rem]" aria-hidden="true" />
@@ -316,13 +316,20 @@
 				type="button"
 				class="taar-boton taar-boton-paso"
 				:disabled="terminando"
-				@click="terminar"
+				@click="terminar()"
 			>
 				{{ textoDelBoton }}
 				<ArrowRight class="size-[1.1875rem]" aria-hidden="true" />
 			</button>
 		</div>
 	</div>
+	<MandosVideo
+		v-for="player in conMandos"
+		:key="player.taar.clave"
+		:player="player"
+		:textoSiguiente="embedded ? '' : textoDeSeguir"
+		@siguiente="terminar({ celebrar: false })"
+	/>
 	<Hoja
 		v-if="conMateriales"
 		v-model="mostrarMateriales"
@@ -381,6 +388,7 @@ import {
 	watch,
 	inject,
 	ref,
+	shallowRef,
 	onMounted,
 	onBeforeUnmount,
 	nextTick,
@@ -405,10 +413,16 @@ import {
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
+import MandosVideo from '@/components/Estudio/MandosVideo.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
 import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
+import {
+	idDeVideo,
+	posicionParaGuardar,
+	puntoParaRetomar,
+} from '@/utils/retomar'
 import { rutaDeLeccion } from '@/utils/estudio'
 import { pintarIndicaciones } from '@/utils/indicaciones'
 import EditorJS from '@editorjs/editorjs'
@@ -448,7 +462,9 @@ const discussionsContainer = ref(null)
 const timer = ref(0)
 const { brand } = sessionStore()
 const sidebarStore = useSidebar()
-const plyrSources = ref([])
+const plyrSources = shallowRef([])
+// En la vista previa del editor un video puede traer ya la barra de Plyr.
+const conMandos = computed(() => plyrSources.value.filter((p) => p.taar?.mandos))
 const showInlineMenu = ref(false)
 const mostrarTemario = ref(false)
 const currentTab = ref(null)
@@ -513,6 +529,7 @@ const isCourseAdmin = () =>
 onMounted(() => {
 	startTimer()
 	document.addEventListener('click', abrirEnlacesDeFuera)
+	document.addEventListener('visibilitychange', guardarAlSalir)
 	window.addEventListener('message', alEntregarTarea)
 	marcarPrimeraLeccion()
 	// Keep the app sidebar open for admins/instructors so they can navigate
@@ -562,6 +579,7 @@ const attachFullscreenEvent = () => {
 
 onBeforeUnmount(() => {
 	document.removeEventListener('click', abrirEnlacesDeFuera)
+	document.removeEventListener('visibilitychange', guardarAlSalir)
 	window.removeEventListener('message', alEntregarTarea)
 	document.removeEventListener('fullscreenchange', attachFullscreenEvent)
 	if (!props.embedded && collapsedByLesson)
@@ -802,6 +820,8 @@ watch(
 		[oldChapterNumber, oldLessonNumber],
 	) => {
 		if (newChapterNumber || newLessonNumber) {
+			// Por las manchas o el temario no se pasa por «Siguiente».
+			trackVideoWatchDuration()
 			plyrSources.value = []
 			await nextTick()
 			resetLessonState(newChapterNumber, newLessonNumber)
@@ -831,14 +851,42 @@ const resetLessonState = (newChapterNumber, newLessonNumber) => {
 	uncompletedLesson.value = null
 }
 
-const trackVideoWatchDuration = () => {
+const GUARDAR_VIDEO = 'lms.lms.api.track_video_watch_duration'
+const avanceDelVideo = () => {
 	if (!lesson.data?.membership) return
-	let videoDetails = getVideoDetails()
-	videoDetails = videoDetails.concat(getPlyrSourceDetails())
-	call('lms.lms.api.track_video_watch_duration', {
-		lesson: lesson.data.name,
-		videos: videoDetails,
-	})
+	const videos = [...getVideoDetails(), ...getPlyrSourceDetails()].filter(
+		(video) => video.source,
+	)
+	return videos.length ? { lesson: lesson.data.name, videos } : undefined
+}
+
+// De uno en uno: dos guardados a la vez del mismo video crean dos registros.
+let guardados = Promise.resolve()
+let ultimoGuardado = 0
+const GUARDAR_CADA_MS = 15000
+const trackVideoWatchDuration = () => {
+	const avance = avanceDelVideo()
+	if (!avance) return
+	ultimoGuardado = Date.now()
+	guardados = guardados
+		.then(() => call(GUARDAR_VIDEO, avance))
+		.catch((err) => console.warn('[Lesson] video sin guardar:', err))
+}
+
+// Al cambiar de app o cerrarla no hay otra oportunidad: `keepalive` deja que el
+// envío termine aunque la página ya no esté.
+const guardarAlSalir = () => {
+	const avance = document.hidden && avanceDelVideo()
+	if (!avance) return
+	fetch(`/api/method/${GUARDAR_VIDEO}`, {
+		method: 'POST',
+		keepalive: true,
+		headers: {
+			'Content-Type': 'application/json',
+			'X-Frappe-CSRF-Token': window.csrf_token,
+		},
+		body: JSON.stringify(avance),
+	}).catch(() => {})
 }
 
 // Cuánto hay que ver de un vídeo para darlo por visto. Configurable en Ajustes
@@ -858,6 +906,9 @@ const getVideoDetails = () => {
 			details.push({
 				source: video.src,
 				watch_time: video.currentTime,
+				...(video.played.length && {
+					last_position: posicionParaGuardar(video.currentTime, video.duration),
+				}),
 			})
 		})
 	}
@@ -873,6 +924,10 @@ const getPlyrSourceDetails = () => {
 		details.push({
 			source: src,
 			watch_time: source.currentTime,
+			// Abrir la lección sin darle al video no mueve dónde se quedó.
+			...(source.taar?.corrio && {
+				last_position: posicionParaGuardar(source.currentTime, source.duration),
+			}),
 		})
 	})
 	return details
@@ -943,7 +998,16 @@ watch(
 const getPlyrSource = async () => {
 	await nextTick()
 	if (plyrSources.value.length == 0) {
-		plyrSources.value = await enablePlyr()
+		plyrSources.value = await enablePlyr({
+			mandos: true,
+			desde: (fuente) =>
+				puntoParaRetomar(
+					lesson.data.videos?.find(
+						(video) => idDeVideo(video.source) === idDeVideo(fuente),
+					),
+					hechaAlEntrar.value,
+				),
+		})
 		const enforceVideo = Number(
 			settingsStore.settings?.data?.enforce_video_completion ?? 0,
 		)
@@ -979,11 +1043,8 @@ const getPlyrSource = async () => {
 const updateVideoWatchDuration = () => {
 	if (lesson.data.videos && lesson.data.videos.length > 0) {
 		lesson.data.videos.forEach((video) => {
-			if (video.source.includes('youtube') || video.source.includes('vimeo')) {
-				updatePlyrVideoTime(video)
-			} else {
-				updateVideoTime(video)
-			}
+			// Los de Vimeo y YouTube ya abren donde iban (enablePlyr).
+			if (!/youtube|vimeo/.test(video.source)) updateVideoTime(video)
 		})
 	}
 	attachVideoEndedListeners()
@@ -1001,6 +1062,7 @@ const attachVideoEndedListeners = () => {
 	// ya se protege sola de repetirse, que es lo que hace esto viable con un
 	// evento que salta cuatro veces por segundo.
 	const onTimeUpdate = (player) => {
+		if (Date.now() - ultimoGuardado > GUARDAR_CADA_MS) trackVideoWatchDuration()
 		if (leccionDetenida === lesson.data?.name) return
 		if (isVideoComplete(player.currentTime, player.duration, umbralVideo.value))
 			markProgress()
@@ -1017,7 +1079,15 @@ const attachVideoEndedListeners = () => {
 	plyrSources.value.forEach((plyrSource) => {
 		if (!plyrSource._lmsEndedAttached) {
 			plyrSource.on('ended', onVideoEnded)
-			plyrSource.on('timeupdate', () => onTimeUpdate(plyrSource))
+			plyrSource.on('playing', () => {
+				if (!plyrSource.taar.corrio) ultimoGuardado = Date.now()
+				plyrSource.taar.corrio = true
+			})
+			plyrSource.on('pause', trackVideoWatchDuration)
+			plyrSource.on(
+				'timeupdate',
+				() => plyrSource.playing && onTimeUpdate(plyrSource),
+			)
 			plyrSource.on('statechange', (event) => {
 				if (event.detail?.code === 0) onVideoEnded()
 			})
@@ -1026,34 +1096,17 @@ const attachVideoEndedListeners = () => {
 	})
 }
 
-const updatePlyrVideoTime = (video) => {
-	plyrSources.value.forEach((plyrSource) => {
-		let lastWatchedTime = 0
-		let isSeeking = false
-
-		plyrSource.on('ready', () => {
-			if (plyrSource.source === video.source) {
-				plyrSource.embed.seekTo(video.watch_time, true)
-				plyrSource.play()
-				plyrSource.pause()
-			}
-		})
-	})
-}
-
 const updateVideoTime = (video) => {
 	const videos = document.querySelectorAll('video')
 	if (videos.length > 0) {
 		videos.forEach((vid) => {
 			if (vid.src === video.source) {
-				let watch_time = video.watch_time < vid.duration ? video.watch_time : 0
-				if (vid.readyState >= 1) {
-					vid.currentTime = watch_time
-				} else {
-					vid.addEventListener('loadedmetadata', () => {
-						vid.currentTime = watch_time
-					})
+				const segundo = puntoParaRetomar(video, hechaAlEntrar.value)
+				const poner = () => {
+					vid.currentTime = segundo < vid.duration ? segundo : 0
 				}
+				if (vid.readyState >= 1) poner()
+				else vid.addEventListener('loadedmetadata', poner)
 			}
 		})
 	}
@@ -1367,7 +1420,7 @@ const FALTA = {
 }
 
 /** Quien decide si se cierra es el servidor: puede faltar un cuestionario o una tarea. */
-const terminar = async () => {
+const terminar = async ({ celebrar = true } = {}) => {
 	if (terminando.value) return
 	if (!lesson.data?.membership || hechaAlEntrar.value) return seguir()
 	if (!leccionCompletada.value) {
@@ -1400,7 +1453,7 @@ const terminar = async () => {
 	}
 	document.querySelectorAll('.taar-leccion video').forEach((v) => v.pause())
 	plyrSources.value.forEach((p) => p.pause())
-	if (paso.value && !zenModeEnabled.value) celebrando.value = true
+	if (celebrar && paso.value && !zenModeEnabled.value) celebrando.value = true
 	else seguir()
 }
 
@@ -1617,32 +1670,6 @@ usePageMeta(() => {
 	border-inline-start: 1px solid #e8e8eb;
 }
 
-.plyr__volume input[type='range'] {
-	display: none;
-}
-
-.plyr__control--overlaid {
-	background: radial-gradient(
-		circle,
-		rgba(0, 0, 0, 0.4) 0%,
-		rgba(0, 0, 0, 0.5) 50%
-	);
-}
-
-.plyr__control:hover {
-	background: none;
-}
-
-.plyr--video {
-	border: 1px solid theme('colors.gray.200');
-	border-radius: 8px;
-}
-
-:root {
-	--plyr-range-fill-background: white;
-	--plyr-video-control-background-hover: transparent;
-}
-
 /*
  * El estudio. El editor dibuja la lección entera en un solo bloque; con
  * `display: contents` sus partes pasan a ser hijas de .taar-leccion y se pueden
@@ -1700,49 +1727,24 @@ usePageMeta(() => {
 .taar-leccion #editor .taar-bloque-video :is(.embed-tool, .cdx-block) {
 	display: block;
 }
+/* Los controles los pone MandosVideo.vue, no Plyr. */
+.plyr:has(> .mandos) .plyr__controls {
+	display: none;
+}
+.plyr:has(> .mandos--atraviesa) .plyr__poster {
+	pointer-events: none;
+}
+/* En pantalla completa la hoja vive dentro del video y le caían los estilos de
+   Plyr y los del texto de la lección. */
+.plyr [role='dialog'] h2 {
+	margin: 0;
+}
+.plyr [role='dialog'] .taar-redondo {
+	width: 2.75rem;
+}
 .taar-leccion .plyr--video {
 	border: 0;
 	border-radius: 0;
-	--plyr-range-fill-background: #fffa75;
-}
-/* El botón grande solo antes de empezar: en pausa repetiría al de la barra. */
-.plyr .plyr__control--overlaid {
-	background: #fffa75;
-	color: #07181f;
-	opacity: 1;
-	padding: 1.375rem;
-}
-.plyr .plyr__control--overlaid:hover {
-	background: #fffa75;
-	color: #07181f;
-}
-.plyr:not(.plyr--stopped) .plyr__control--overlaid {
-	display: none;
-}
-
-/*
- * El menú de velocidad no puede medir más que el video: arriba está la barra
- * fija, que lo tapaba y dejaba 0.5x y 0.75x sin alcanzar.
- */
-.taar-leccion .plyr--video {
-	container-type: inline-size;
-}
-@container (max-width: 640px) {
-	.plyr__menu__container {
-		margin-bottom: 4px;
-	}
-	.plyr__menu__container [role='menu']:has(> [role='menuitemradio']) {
-		display: grid;
-		grid-template-columns: repeat(3, auto);
-		padding: 4px;
-	}
-	.plyr__menu__container [role='menuitemradio'] {
-		margin-top: 0;
-	}
-	.plyr__menu__container .plyr__control--back {
-		margin: 4px 4px 3px;
-		width: calc(100% - 8px);
-	}
 }
 
 /* La pantalla completa de respaldo de Plyr va por encima de todo lo fijo. */
@@ -1787,5 +1789,36 @@ body:has(.taar-barra-paso) .taar-barra-movil {
 }
 .taar-area-scroll:has(.taar-barra-paso) {
 	padding-bottom: 0;
+}
+
+/*
+ * El teléfono acostado: el video a todo el alto, sobre negro. Al girarlo,
+ * MandosVideo.vue lo sube a la pantalla con esta misma condición.
+ */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+	header:has(+ .taar-hoja-leccion) {
+		position: static;
+	}
+	.taar-hoja-leccion {
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: 0;
+	}
+	.taar-leccion > :not(.taar-contenido),
+	.taar-leccion #editor .ce-block {
+		padding-inline: max(1.25rem, env(safe-area-inset-left));
+	}
+	.taar-leccion #editor .taar-bloque-video {
+		padding: 0;
+		background: #07181f;
+	}
+	.taar-bloque-video .plyr--video {
+		width: min(100%, calc(100svh * 16 / 9));
+		min-width: 0;
+		margin-inline: auto;
+		border-radius: 0;
+	}
+	.taar-barra-paso {
+		position: static;
+	}
 }
 </style>
