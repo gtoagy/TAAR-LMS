@@ -40,7 +40,9 @@
 					(file) =>
 						validateFile(file, true, assignment.data.type.toLowerCase())
 				"
+				ref="subidor"
 				@success="(file) => saveSubmission(file)"
+				@failure="alFallarSubida"
 			>
 				<template #default="{ uploading, progress, openFileSelector }">
 					<Button
@@ -56,6 +58,9 @@
 					</Button>
 				</template>
 			</FileUploader>
+			<p v-if="fallo" role="alert" class="text-sm leading-5 text-ink-red-6">
+				{{ fallo }}
+			</p>
 		</div>
 		<div v-else class="flex items-center gap-4">
 			<a :href="attachment" target="_blank" class="shrink-0">
@@ -89,7 +94,9 @@
 						(file) =>
 							validateFile(file, true, assignment.data.type.toLowerCase())
 					"
+					ref="subidor"
 					@success="(file) => saveSubmission(file)"
+					@failure="alFallarSubida"
 				>
 					<template #default="{ uploading, progress, openFileSelector }">
 						<Button @click="openFileSelector" :loading="uploading">
@@ -101,6 +108,9 @@
 						</Button>
 					</template>
 				</FileUploader>
+				<p v-if="fallo" role="alert" class="text-sm leading-5 text-ink-red-6">
+					{{ fallo }}
+				</p>
 				<label
 					v-if="pidePermiso"
 					class="flex items-start gap-2 text-sm text-ink-gray-7 cursor-pointer"
@@ -218,7 +228,9 @@
 							(file) =>
 								validateFile(file, true, assignment.data.type.toLowerCase())
 						"
+						ref="subidor"
 						@success="(file) => saveSubmission(file)"
+						@failure="alFallarSubida"
 					>
 						<template #default="{ uploading, progress, openFileSelector }">
 							<Button @click="openFileSelector" :loading="uploading">
@@ -379,6 +391,9 @@ const comments = ref(null)
 const router = useRouter()
 const user = inject('$user')
 const isDirty = ref(false)
+const subidor = ref(null)
+const fallo = ref('')
+let adjuntoAnterior = null
 
 const props = defineProps({
 	assignmentID: {
@@ -486,15 +501,12 @@ const addNewSubmission = () => {
 				},
 				query: { fromLesson: router.currentRoute.value.query.fromLesson },
 			})
-			markLessonProgress()
+			avisarEntrega()
 			isDirty.value = false
 			submissionResource.name = data.name
 			submissionResource.reload()
 		})
-		.catch((err) => {
-			toast.error(err.messages?.[0] || err)
-			console.error(err)
-		})
+		.catch(alFallarGuardado)
 }
 
 const updateSubmission = () => {
@@ -517,15 +529,14 @@ const updateSubmission = () => {
 				if (!esCompacta.value)
 					toast.success(__('Changes saved successfully'))
 			},
-			onError(err) {
-				toast.error(err.messages?.[0] || err)
-				console.error(err)
-			},
+			onError: alFallarGuardado,
 		}
 	)
 }
 
 const saveSubmission = (file) => {
+	fallo.value = ''
+	adjuntoAnterior = attachment.value
 	isDirty.value = true
 	attachment.value = file.file_url
 	// Subir el archivo es entregar. Antes el trabajo se quedaba solo en la
@@ -533,6 +544,49 @@ const saveSubmission = (file) => {
 	// lejos del botón de subir: quien cerraba la lección después de subir su
 	// obra perdía la entrega sin enterarse.
 	submitAssignment()
+}
+
+const alFallarSubida = (err) => {
+	console.error(err)
+	// Elegir otra vez la misma foto no dispara nada si el campo la conserva.
+	const campo = subidor.value?.inputRef?.()
+	if (campo) campo.value = ''
+	// El texto de frappe-ui no sirve: viene en inglés y sin internet dice que el
+	// archivo pesa demasiado.
+	const aviso = __(
+		'We could not upload your file. Check your connection and try again. If it fails again, use a lighter one.'
+	)
+	if (esCompacta.value) fallo.value = aviso
+	else toast.error(aviso)
+}
+
+const alFallarGuardado = (err) => {
+	console.error(err)
+	const motivo = err?.messages?.[0]
+	if (!esCompacta.value) {
+		toast.error(motivo || err)
+		return
+	}
+	// El archivo subió pero la entrega no quedó: sin esto la tarjeta seguía
+	// diciendo «¡Recibimos tu proyecto!».
+	attachment.value = adjuntoAnterior
+	isDirty.value = false
+	fallo.value =
+		motivo || __('We could not save your submission. Please try again.')
+}
+
+// La lección que contiene este iframe espera el aviso para darse por hecha.
+const avisarEntrega = async () => {
+	try {
+		await markLessonProgress()
+	} catch (err) {
+		console.error(err)
+	}
+	if (window.parent !== window)
+		window.parent.postMessage(
+			{ taarTareaEntregada: true },
+			window.location.origin
+		)
 }
 
 const markLessonProgress = () => {
@@ -543,7 +597,7 @@ const markLessonProgress = () => {
 	let lessonIndex = pathname.pop().split('-')
 
 	if (lessonIndex.length == 2) {
-		call('lms.lms.api.mark_lesson_progress', {
+		return call('lms.lms.api.mark_lesson_progress', {
 			course: pathname[3],
 			chapter_number: lessonIndex[0],
 			lesson_number: lessonIndex[1],
