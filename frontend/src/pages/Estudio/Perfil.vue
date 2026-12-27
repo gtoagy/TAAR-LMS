@@ -1,6 +1,6 @@
 <template>
 	<!-- El equipo conserva el perfil de siempre, con sus pestañas de permisos y
-	     horarios. Los alumnos ven este: quién es, qué cuenta y sus certificados. -->
+	     horarios. Los alumnos ven este: quién es y sus certificados. -->
 	<PerfilDelEquipo v-if="esDelEquipo(yo)" :username="username" />
 	<NoPermission v-else-if="!yo" />
 	<div v-else class="w-full px-5 pb-10 pt-[1.125rem] sm:px-10 sm:pt-9">
@@ -32,22 +32,6 @@
 					<Pencil class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</button>
 			</header>
-			<p
-				v-if="bio"
-				class="mt-7 whitespace-pre-line text-[1.0625rem] leading-relaxed text-ink-gray-8"
-			>
-				{{ bio }}
-			</p>
-			<a
-				v-if="instagram"
-				:href="instagram"
-				target="_blank"
-				rel="noopener"
-				class="taar-foco mt-3 inline-flex min-h-11 items-center gap-2 text-[1rem] font-bold text-[var(--taar-acento)] underline"
-			>
-				<Instagram class="size-5" :stroke-width="1.7" aria-hidden="true" />
-				Instagram
-			</a>
 			<ListaCertificados
 				:key="perfil.data.name"
 				class="mt-8"
@@ -65,7 +49,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createResource, usePageMeta } from 'frappe-ui'
-import { ChevronLeft, Instagram, Pencil } from 'lucide-vue-next'
+import { ChevronLeft, Pencil } from 'lucide-vue-next'
 import HojaPerfil from '@/components/Estudio/HojaPerfil.vue'
 import ListaCertificados from '@/components/Estudio/ListaCertificados.vue'
 import Retrato from '@/components/Estudio/Retrato.vue'
@@ -73,7 +57,6 @@ import NoPermission from '@/components/NoPermission.vue'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
 import { esDelEquipo } from '@/utils/estudio'
-import { enlaceDeInstagram, htmlABio } from '@/utils/perfil'
 
 const PerfilDelEquipo = defineAsyncComponent(
 	() => import('@/pages/Profile.vue'),
@@ -108,8 +91,6 @@ watch(
 	{ immediate: true },
 )
 
-const bio = computed(() => htmlABio(perfil.data?.bio))
-const instagram = computed(() => enlaceDeInstagram(perfil.data?.instagram))
 const volver = () =>
 	window.history.state?.back ? router.back() : router.push({ name: 'Yo' })
 

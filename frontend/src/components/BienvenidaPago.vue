@@ -374,33 +374,11 @@
 									:ayuda="__('To wish you a happy one.')"
 								>
 									<template #default="{ id }">
-										<span class="grid grid-cols-2 gap-2.5">
-											<select
-												:id="id"
-												v-model="diaCumple"
-												class="taar-campo"
-												:aria-label="__('Birthday: day')"
-											>
-												<option value="">{{ __('Day') }}</option>
-												<option
-													v-for="d in diasDelMes(mesCumple)"
-													:key="d"
-													:value="d"
-												>
-													{{ d }}
-												</option>
-											</select>
-											<select
-												v-model="mesCumple"
-												class="taar-campo"
-												:aria-label="__('Birthday: month')"
-											>
-												<option value="">{{ __('Month') }}</option>
-												<option v-for="(m, i) in MESES" :key="m" :value="i + 1">
-													{{ m }}
-												</option>
-											</select>
-										</span>
+										<CampoCumple
+											:id="id"
+											v-model:dia="diaCumple"
+											v-model:mes="mesCumple"
+										/>
 									</template>
 								</Campo>
 							</template>
@@ -553,6 +531,7 @@ import { useRouter } from 'vue-router'
 import { Check, ChevronLeft, Clock, MessageSquare } from 'lucide-vue-next'
 import BuscadorDePais from '@/components/Estudio/Bienvenida/BuscadorDePais.vue'
 import Campo from '@/components/Estudio/Campo.vue'
+import CampoCumple from '@/components/Estudio/CampoCumple.vue'
 import Contrasena from '@/components/Estudio/Bienvenida/Contrasena.vue'
 import Conversacion from '@/components/Estudio/Bienvenida/Conversacion.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
@@ -561,7 +540,7 @@ import Salpicadura from '@/components/Estudio/Salpicadura.vue'
 import logo from '@/assets/taar-logo.webp'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
-import { diasDelMes, leerCumple, MESES, temaDe } from '@/utils/bienvenida'
+import { leerCumple, temaDe } from '@/utils/bienvenida'
 import { olvidarPagoPendiente } from '@/utils/pagoPendiente'
 import { fijarToken, llamar } from '@/utils/tokenCsrf'
 

@@ -83,13 +83,15 @@ const ES_VIDEO = ({ type, data }) =>
 	(type === 'upload' && /mp4|mov|webm|video/i.test(data?.file_type || ''))
 
 /**
- * Lo que se enseña en el botón de materiales: la lección tal cual, o solo su lista
- * cuando va debajo de un video.
+ * Lo que se enseña en el botón de materiales: desde el título de la primera lista,
+ * sin el saludo ni el video, que se quedan en la lección. El título que solo dice
+ * «Materiales» sobra, porque la hoja ya se llama así. Sin lista va todo.
  */
 export function soloMateriales(blocks) {
-	if (!blocks.some(ES_VIDEO)) return blocks
-	const desde = blocks.findIndex(
-		(b) => b.type === 'header' && /material/i.test(b.data?.text || '')
-	)
-	return blocks.slice(Math.max(desde, 0)).filter((b) => !ES_VIDEO(b))
+	const escrito = blocks.filter((b) => !ES_VIDEO(b))
+	let desde = escrito.findIndex((b) => b.type === 'list')
+	if (desde < 0) return escrito
+	while (escrito[desde - 1]?.type === 'header') desde--
+	if (/material/i.test(escrito[desde].data?.text || '')) desde++
+	return escrito.slice(desde)
 }

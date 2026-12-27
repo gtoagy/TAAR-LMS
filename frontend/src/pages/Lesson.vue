@@ -459,6 +459,7 @@ import {
 } from '@/utils/lessonProgress'
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
 import { useMediaQuery } from '@vueuse/core'
+import { vestirMateriales } from '@/utils/materiales'
 import { materialesPara } from '@/utils/temario'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
@@ -665,7 +666,8 @@ const setupLesson = (data) => {
 		const lugar = document.getElementById('editor')
 		if (!lugar || data.name !== lesson.data?.name) return
 		acomodar(lugar)
-		if (!esMateriales.value) pintarIndicaciones(lugar, data.name)
+		if (esMateriales.value) vestirMateriales(lugar)
+		else pintarIndicaciones(lugar, data.name)
 	})
 	checkQuiz()
 }

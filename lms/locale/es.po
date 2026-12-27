@@ -12595,9 +12595,6 @@ msgstr "y más"
 msgid "Your profile"
 msgstr "Tu perfil"
 
-msgid "@yourusername"
-msgstr "@tuusuario"
-
 msgid "About you"
 msgstr "Sobre ti"
 
@@ -12744,3 +12741,18 @@ msgstr "Regresar 10 segundos"
 
 msgid "Skip ahead 10 seconds"
 msgstr "Adelantar 10 segundos"
+
+msgid "Write to us"
+msgstr "Escríbenos"
+
+msgid "You signed up with this email."
+msgstr "Con este correo te inscribiste."
+
+msgid "Write to us to change it"
+msgstr "Escríbenos para cambiarlo"
+
+msgid "Is it wrong?"
+msgstr "¿Está mal?"
+
+msgid "Check it carefully: you cannot change it later."
+msgstr "Revísalo bien: después ya no se puede cambiar."

@@ -1,5 +1,7 @@
 <template>
-	<!-- Editar el perfil propio, en una hoja: la foto, el nombre y lo que se cuenta. -->
+	<!-- El perfil propio, en una hoja: la foto y el nombre se editan; el correo no, y
+	     el cumpleaños se pone una sola vez. El equipo además tiene su biografía, que
+	     sale en la ficha de sus cursos. -->
 	<Hoja v-model="abierta" :titulo="__('Your profile')">
 		<form
 			id="taar-perfil"
@@ -26,18 +28,34 @@
 					maxlength="140"
 				/>
 			</Campo>
-			<Campo v-slot="{ id }" etiqueta="Instagram" opcional>
-				<input
-					:id="id"
-					v-model="datos.instagram"
-					class="taar-campo"
-					:placeholder="__('@yourusername')"
-					autocapitalize="none"
-					autocorrect="off"
-					spellcheck="false"
-				/>
-			</Campo>
-			<Campo v-slot="{ id }" :etiqueta="__('About you')" opcional>
+			<template v-if="!delEquipo">
+				<Campo v-slot="{ id }" :etiqueta="__('Email')">
+					<CampoFijo :id="id" :valor="userResource.data?.email" />
+					<p class="mt-2 text-[0.875rem] leading-snug text-ink-gray-6">
+						{{ __('You signed up with this email.') }}
+						<EscribirASoporte>{{
+							__('Write to us to change it')
+						}}</EscribirASoporte>
+					</p>
+				</Campo>
+				<Campo v-if="fijo" v-slot="{ id }" :etiqueta="__('Birthday')">
+					<CampoFijo :id="id" :valor="fijo" />
+					<p class="mt-2 text-[0.875rem] leading-snug text-ink-gray-6">
+						{{ __('Is it wrong?') }}
+						<EscribirASoporte>{{ __('Write to us') }}</EscribirASoporte>
+					</p>
+				</Campo>
+				<Campo
+					v-else-if="cumple.data"
+					v-slot="{ id }"
+					:etiqueta="__('Birthday')"
+					opcional
+					:ayuda="__('Check it carefully: you cannot change it later.')"
+				>
+					<CampoCumple :id="id" v-model:dia="dia" v-model:mes="mes" />
+				</Campo>
+			</template>
+			<Campo v-else v-slot="{ id }" :etiqueta="__('About you')" opcional>
 				<textarea
 					:id="id"
 					v-model="datos.bio"
@@ -64,13 +82,19 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { call, createResource, toast } from 'frappe-ui'
 import FotoDePerfil from '@/components/Controls/FotoDePerfil.vue'
 import Campo from '@/components/Estudio/Campo.vue'
+import CampoCumple from '@/components/Estudio/CampoCumple.vue'
+import CampoFijo from '@/components/Estudio/CampoFijo.vue'
+import EscribirASoporte from '@/components/Estudio/EscribirASoporte.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import { usersStore } from '@/stores/user'
 import { sanitizeHTML } from '@/utils'
+import { pedirEnlacesDeAyuda } from '@/utils/ayuda'
+import { leerCumple, MESES } from '@/utils/bienvenida'
+import { esDelEquipo } from '@/utils/estudio'
 import { bioAHtml, htmlABio } from '@/utils/perfil'
 
 const abierta = defineModel({ type: Boolean })
@@ -81,11 +105,19 @@ const datos = reactive({
 	user_image: '',
 	first_name: '',
 	last_name: '',
-	instagram: '',
 	bio: '',
 })
+const dia = ref('')
+const mes = ref('')
 const error = ref('')
 const guardando = ref(false)
+
+const delEquipo = computed(() => esDelEquipo(userResource.data))
+const cumple = createResource({ url: 'taar_lms.api.mi_perfil' })
+const fijo = computed(() => {
+	const c = leerCumple(cumple.data?.cumpleanos)
+	return c && __('{0} of {1}').format(c.dia, MESES[c.mes - 1])
+})
 
 const perfil = createResource({
 	url: 'lms.lms.api.get_profile_details',
@@ -103,7 +135,11 @@ watch(
 	(si) => {
 		if (!si) return
 		error.value = ''
+		dia.value = mes.value = ''
 		perfil.fetch()
+		if (delEquipo.value) return
+		cumple.fetch()
+		pedirEnlacesDeAyuda()
 	},
 	{ immediate: true },
 )
@@ -114,8 +150,22 @@ const guardar = async () => {
 		error.value = __('Write your name.')
 		return
 	}
+	if (!dia.value !== !mes.value) {
+		error.value = __(
+			'Choose the day and the month of your birthday, or leave both empty.',
+		)
+		return
+	}
 	guardando.value = true
 	try {
+		if (mes.value) {
+			await call('taar_lms.api.guardar_cumpleanos', {
+				cumpleanos: `${mes.value}-${dia.value}`,
+			})
+			// Ya quedó: si lo de abajo falla, el segundo intento no lo repite.
+			dia.value = mes.value = ''
+			cumple.fetch()
+		}
 		await call('frappe.client.set_value', {
 			doctype: 'User',
 			name: userResource.data.name,
@@ -123,8 +173,7 @@ const guardar = async () => {
 				user_image: datos.user_image || null,
 				first_name: datos.first_name.trim(),
 				last_name: datos.last_name.trim(),
-				instagram: datos.instagram.trim(),
-				bio: sanitizeHTML(bioAHtml(datos.bio)),
+				...(delEquipo.value && { bio: sanitizeHTML(bioAHtml(datos.bio)) }),
 			},
 		})
 		userResource.reload()

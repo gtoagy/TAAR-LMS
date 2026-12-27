@@ -42,14 +42,14 @@ const ESFERAS = camino(
 			opcional: true,
 			hecha: false,
 		},
-	]
+	],
 )
 
 describe('el temario de un proyecto', () => {
 	it('van todas las lecciones en su orden, menos los materiales', () => {
 		const t = temarioDe(ESFERAS)
 		expect(t.map((r) => r.numero)).toEqual(
-			ESFERAS.lecciones.filter((n) => n !== '1-2')
+			ESFERAS.lecciones.filter((n) => n !== '1-2'),
 		)
 		expect(t.map((r) => r.tipo)).toEqual([
 			'intro',
@@ -71,10 +71,10 @@ describe('el temario de un proyecto', () => {
 
 	it('los materiales salen solo cuando son la lección abierta', () => {
 		expect(temarioDe(ESFERAS, '2-1').map((r) => r.tipo)).not.toContain(
-			'materiales'
+			'materiales',
 		)
 		expect(temarioDe(ESFERAS, '1-2').map((r) => r.numero)).toEqual(
-			ESFERAS.lecciones
+			ESFERAS.lecciones,
 		)
 	})
 
@@ -92,7 +92,7 @@ describe('el temario de un proyecto', () => {
 		['Mar', 3],
 	])('Proyecto %s, sin lecciones de más', (_, n) => {
 		const t = temarioDe(
-			camino(Array.from({ length: n }, (_, i) => `2-${i + 1}`))
+			camino(Array.from({ length: n }, (_, i) => `2-${i + 1}`)),
 		)
 		expect(t).toHaveLength(n + 2)
 		expect(t[0].tipo).toBe('intro')
@@ -109,7 +109,7 @@ describe('el temario de un proyecto', () => {
 				intro: null,
 				final: null,
 				materiales: null,
-			}).map((r) => r.tipo)
+			}).map((r) => r.tipo),
 		).toEqual(['paso'])
 	})
 })
@@ -163,7 +163,7 @@ describe('el temario de un curso', () => {
 		])
 		expect(t.map((c) => c.hechas)).toEqual([1, 1, 0, 0])
 		expect(
-			t.flatMap((c) => c.lecciones.map((l) => l.orden)).filter((o) => o >= 0)
+			t.flatMap((c) => c.lecciones.map((l) => l.orden)).filter((o) => o >= 0),
 		).toEqual([0, 1, 2, 3])
 	})
 
@@ -222,19 +222,33 @@ describe('lo que se abre en el botón de materiales', () => {
 	const texto = { type: 'paragraph', data: { text: 'Hola' } }
 	const lista = { type: 'list', data: { items: [] } }
 
-	it('la lección escrita va completa', () => {
-		const b = [titulo('🎨 Todo lo que necesitas'), texto, lista]
-		expect(soloMateriales(b)).toEqual(b)
+	it('empieza en el título de la primera lista, sin el saludo', () => {
+		const suya = [titulo('Pinceles'), lista, texto, titulo('Lo demás'), lista]
+		expect(soloMateriales([titulo('¡Hola!'), texto, ...suya])).toEqual(suya)
 	})
 
-	it('debajo de un video, solo desde su encabezado', () => {
-		const suya = [titulo('🧰 Materiales que vas a necesitar:'), lista]
+	it('debajo de un video, y sin repetir el nombre de la hoja', () => {
+		const suya = [titulo('Pinturas acrílicas'), lista]
 		expect(
-			soloMateriales([video, titulo('📸 Tu progreso'), texto, ...suya])
+			soloMateriales([
+				video,
+				titulo('📸 Tu progreso'),
+				texto,
+				titulo('🧰 Materiales que vas a necesitar:'),
+				...suya,
+			]),
 		).toEqual(suya)
 	})
 
-	it('sin encabezado que la señale, todo menos el video', () => {
-		expect(soloMateriales([video, texto, lista])).toEqual([texto, lista])
+	it('con secciones, el nombre de la primera se queda', () => {
+		const suya = [titulo('Proyecto 1'), titulo('Pinceles'), lista]
+		expect(soloMateriales([texto, ...suya])).toEqual(suya)
+	})
+
+	it('sin ninguna lista, todo menos el video', () => {
+		expect(soloMateriales([video, titulo('Resinas'), texto])).toEqual([
+			titulo('Resinas'),
+			texto,
+		])
 	})
 })
