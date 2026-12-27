@@ -42,18 +42,8 @@
 					:class="{ 'hidden md:block': conMateriales }"
 					:courseName="courseName"
 				/>
-				<button
-					v-if="conMateriales"
-					type="button"
-					class="taar-foco flex h-11 items-center gap-2 rounded-full bg-[var(--taar-primary)] pe-3.5 ps-3 text-[0.9375rem] font-bold text-white md:hidden"
-					@click="mostrarMateriales = true"
-				>
-					<Package class="size-5" :stroke-width="1.7" aria-hidden="true" />
-					{{ __('Materials') }}
-				</button>
 				<!-- El temario, a un toque. En pantalla ancha vive en su columna. -->
 				<button
-					v-else-if="!proyecto"
 					type="button"
 					class="taar-foco taar-redondo md:hidden"
 					:aria-label="__('Course content')"
@@ -61,13 +51,28 @@
 				>
 					<List class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</button>
+				<button
+					v-if="conMateriales"
+					type="button"
+					class="taar-foco flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--taar-primary)] pe-3.5 ps-3 text-[0.9375rem] font-bold text-white hover:bg-[var(--taar-primary-hover)]"
+					:aria-expanded="mostrarMateriales"
+					@click="mostrarMateriales = !mostrarMateriales"
+				>
+					<Package class="size-5" :stroke-width="1.7" aria-hidden="true" />
+					{{ __('Materials') }}
+				</button>
 			</div>
 		</header>
 		<div
 			:class="
 				embedded
 					? 'grid h-full grid-cols-1'
-					: 'taar-hoja-leccion grid flex-1 grid-cols-1 content-start md:grid-cols-[minmax(0,1fr)_15.5rem] md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]'
+					: [
+							'taar-hoja-leccion grid flex-1 grid-cols-1 content-start md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]',
+							materialesEncima
+								? 'md:grid-cols-[minmax(0,1fr)_21rem]'
+								: 'md:grid-cols-[minmax(0,1fr)_15.5rem]',
+						]
 			"
 		>
 			<div v-if="lesson.data.no_preview">
@@ -269,6 +274,7 @@
 			<div v-if="!embedded" class="hidden md:block">
 				<ColumnaProyecto
 					v-if="proyecto && !isMobile"
+					:class="{ invisible: materialesEncima }"
 					:camino="proyecto"
 					:abierto="numero"
 					:sesion="sesionesEnVivo.data?.proxima"
@@ -314,12 +320,33 @@
 		:textoSiguiente="embedded ? '' : textoDeSeguir"
 		@siguiente="terminar({ celebrar: false })"
 	/>
+	<!-- En la computadora van al lado, para leerlos sin tapar el video. -->
+	<PanelLateral
+		v-if="conMateriales && caben"
+		v-model="mostrarMateriales"
+		:titulo="__('Materials')"
+		libre
+	>
+		<Materiales
+			class="px-6 pb-8"
+			:curso="courseName"
+			:numero="proyecto.materiales"
+		/>
+	</PanelLateral>
 	<Hoja
-		v-if="conMateriales"
+		v-else-if="conMateriales"
 		v-model="mostrarMateriales"
 		:titulo="__('Materials')"
 	>
 		<Materiales :curso="courseName" :numero="proyecto.materiales" />
+	</Hoja>
+	<Hoja v-if="proyecto" v-model="mostrarTemario" :titulo="__('Course content')">
+		<TemarioProyecto
+			class="-mx-3"
+			:camino="proyecto"
+			:abierto="numero"
+			@click="mostrarTemario = false"
+		/>
 	</Hoja>
 	<PasoTerminado
 		v-if="celebrando"
@@ -330,7 +357,10 @@
 		@terminar="router.push({ name: 'Home' })"
 		@cerrar="celebrando = false"
 	/>
-	<PanelLateral v-if="lesson.data && !embedded" v-model="mostrarTemario">
+	<PanelLateral
+		v-if="lesson.data && !embedded && !proyecto"
+		v-model="mostrarTemario"
+	>
 		<StudentLessonSidebar
 			:courseName="courseName"
 			:courseTitle="lesson.data.course_title"
@@ -395,10 +425,12 @@ import {
 	shouldAttachVideoFallback,
 } from '@/utils/lessonProgress'
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
+import { useMediaQuery } from '@vueuse/core'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import MandosVideo from '@/components/Estudio/MandosVideo.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
+import TemarioProyecto from '@/components/Estudio/TemarioProyecto.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
 import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
@@ -1248,6 +1280,14 @@ watch(allowDiscussions, () => {
 
 const numero = computed(() => `${props.chapterNumber}-${props.lessonNumber}`)
 const mostrarMateriales = ref(false)
+/** Hay ancho para abrir los materiales junto al video. */
+const caben = useMediaQuery('(min-width: 1024px)')
+/** Y sobra para no tapar los pasos: el menú, la lección y el panel, lado a lado. */
+const sobra = useMediaQuery('(min-width: 1840px)')
+/** El panel cae sobre los pasos: el video le hace lugar y ellos no se asoman a medias. */
+const materialesEncima = computed(
+	() => mostrarMateriales.value && caben.value && !sobra.value
+)
 const celebrando = ref(false)
 const terminando = ref(false)
 // Si la lección ya estaba hecha al abrirla. El video la da por vista solo, y
@@ -1266,13 +1306,16 @@ const proyecto = computed(() => {
 	const c = camino.data
 	if (!c?.es_proyecto || c.curso !== props.courseName || !c.pasos.length)
 		return null
+	// La lección abierta se palomea en el momento, sin volver a pedir el camino.
+	const alDia = (x, campo) =>
+		x?.numero === numero.value && lesson.data?.membership
+			? { ...x, [campo]: leccionCompletada.value }
+			: x
 	return {
 		...c,
-		pasos: c.pasos.map((p) =>
-			p.leccion === lesson.data?.name && lesson.data?.membership
-				? { ...p, hecho: leccionCompletada.value }
-				: p,
-		),
+		intro: alDia(c.intro, 'hecha'),
+		pasos: c.pasos.map((p) => alDia(p, 'hecho')),
+		otras: c.otras?.map((o) => alDia(o, 'hecha')),
 	}
 })
 const ordenDelPaso = computed(
@@ -1285,6 +1328,10 @@ const conMateriales = computed(
 		!!proyecto.value?.materiales &&
 		proyecto.value.materiales !== numero.value,
 )
+
+// En la lección de materiales no hay botón, y al cambiar el ancho cambia la pieza:
+// lo que estaba abierto se cierra en vez de reaparecer solo.
+watch([conMateriales, caben], () => (mostrarMateriales.value = false))
 
 /** «Paso 4 de 6» o «Lección 5 de 17». */
 const donde = computed(() => {

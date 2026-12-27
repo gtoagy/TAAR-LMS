@@ -44,9 +44,11 @@ arma con ellas antes de inventar otra:
 | `.taar-tarjeta`, `.taar-etiqueta`, `.taar-foco` | caja, etiqueta y el contorno al usar el teclado |
 | `Campo` con `.taar-campo` | un campo con su etiqueta y su ayuda, siempre de 16 px o más |
 | `Mancha`, `PasosPintados`, `Camino` | los pasos de un proyecto: hecho, el que sigue y pendiente |
+| `TemarioProyecto` | todas las lecciones de un proyecto, en su columna o en una hoja; lo que no se pinta lleva icono y no cuenta como paso |
 | `Polaroid`, `PolaroidGrande` | las obras y la foto grande, pegadas con cinta |
 | `FilaCurso`, `TarjetaCurso`, `FilaYo` | un curso en renglón, un curso en estante, un renglón con flecha |
 | `Hoja` | lo que se abre encima: desde abajo en el teléfono, al centro en el ordenador |
+| `PanelLateral` con `libre` | lo que se consulta sin dejar el video, a su derecha: los materiales en el ordenador |
 | `Salpicadura` | la celebración: al terminar un paso y al terminar la bienvenida |
 
 Los títulos grandes de estas pantallas ponen su tamaño en rem en la propia

@@ -12121,6 +12121,12 @@ msgstr "Pasos"
 msgid "You are here"
 msgstr "Vas aquí"
 
+msgid "Optional"
+msgstr "Opcional"
+
+msgid "Watched"
+msgstr "Vista"
+
 msgid "We could not load the materials."
 msgstr "No pudimos cargar los materiales."
 

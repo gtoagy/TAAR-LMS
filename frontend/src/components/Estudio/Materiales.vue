@@ -55,7 +55,11 @@ const pintar = () => {
 	editor.isReady.then(() => {
 		const [primero] = lugar.value?.querySelectorAll('.ce-block') || []
 		// El bloque vacío que el editor mete antes del primero (ver Lesson.vue).
-		if (primero && !primero.querySelector('.cdx-block') && !primero.textContent)
+		if (
+			primero &&
+			!primero.textContent.trim() &&
+			!primero.querySelector('.cdx-block:not(.ce-paragraph), img')
+		)
 			primero.hidden = true
 	})
 }
