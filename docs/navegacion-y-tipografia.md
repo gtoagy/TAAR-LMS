@@ -101,8 +101,12 @@ Lo que no es una pestaña vive dentro de una de ellas:
 - **Yo** (`pages/Estudio/Yo.vue`): sus obras, la membresía, los logros, los avisos,
   la ayuda, la comunidad, el tema y cerrar sesión. Para el equipo, además,
   «Administrar», con las demás pantallas de la lista.
-- **Cursos** (`pages/Estudio/Catalogo.vue`): los suyos arriba y el resto por
-  estantes. La lista con filtros es la del equipo, desde «Administrar».
+- **Cursos** (`pages/Estudio/Catalogo.vue`): con membresía, toda la escuela en
+  renglones por sección; sin ella, los suyos, el pase y lo que se vende suelto. La
+  sección es la **categoría** del curso y los filtros son sus **etiquetas**: se
+  cambian en la ficha del curso. El orden de las secciones y a qué grupo del filtro
+  va cada etiqueta están en `utils/catalogo.js`; una etiqueta nueva sale en «Tema».
+  La lista con borradores es la del equipo, desde «Administrar».
 - **Proyecto** (`pages/Estudio/Proyecto.vue`): el camino del proyecto del mes y, en
   su encabezado, la sesión en vivo y los materiales. Abre centrado en el paso donde
   va el alumno, y el encabezado se queda fijo mientras el camino pasa por debajo

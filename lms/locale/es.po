@@ -12058,9 +12058,6 @@ msgstr "Ningún curso coincide con «{0}»."
 msgid "Your course"
 msgstr "Tu curso"
 
-msgid "Monthly projects"
-msgstr "Proyectos del mes"
-
 msgid "From {0} a month"
 msgstr "Desde {0} al mes"
 
@@ -12108,9 +12105,6 @@ msgstr "Sigue pintando"
 
 msgid "See them all"
 msgstr "Ver todos"
-
-msgid "Begin"
-msgstr "Empezar"
 
 msgid "Steps"
 msgstr "Pasos"
@@ -12760,3 +12754,51 @@ msgstr "Revísalo bien: después ya no se puede cambiar."
 #: frontend/src/components/Estudio/HojaIncluye.vue
 msgid "Choose this pass"
 msgstr "Elegir este pase"
+
+msgid "Filter courses"
+msgstr "Filtrar"
+
+msgid "Filter courses, {0} in use"
+msgstr "Filtrar, {0} en uso"
+
+msgid "Topic"
+msgstr "Tema"
+
+msgid "Level"
+msgstr "Nivel"
+
+msgid "Where you paint"
+msgstr "Dónde pintas"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Your progress"
+msgstr "Tu avance"
+
+msgid "Halfway"
+msgstr "A medias"
+
+msgid "Completed ones"
+msgstr "Terminados"
+
+msgid "Remove all"
+msgstr "Quitar todo"
+
+msgid "Remove filter {0}"
+msgstr "Quitar el filtro {0}"
+
+msgid "1 course"
+msgstr "1 curso"
+
+msgid "See 1 course"
+msgstr "Ver 1 curso"
+
+msgid "See {0} courses"
+msgstr "Ver {0} cursos"
+
+msgid "Workshop"
+msgstr "Workshop"
+
+msgid "No course has all of that."
+msgstr "Ningún curso tiene todo eso."
