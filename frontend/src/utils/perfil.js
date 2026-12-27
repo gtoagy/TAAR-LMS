@@ -23,15 +23,3 @@ export const htmlABio = (html) => {
 	const doc = new DOMParser().parseFromString(texto, 'text/html')
 	return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim()
 }
-
-/** Se escribe de muchas formas: «@ana», «ana» o la dirección entera. */
-export const enlaceDeInstagram = (valor) => {
-	const usuario = (valor || '')
-		.trim()
-		.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '')
-		.replace(/^@/, '')
-		.replace(/[/?#].*$/, '')
-	return /^[\w.]+$/.test(usuario)
-		? `https://www.instagram.com/${usuario}`
-		: ''
-}

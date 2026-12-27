@@ -339,6 +339,7 @@
 		:textoSiguiente="embedded ? '' : textoDeSeguir"
 		@siguiente="terminar({ celebrar: false })"
 	/>
+	<FichaMaterial v-model="materialAbierto" />
 	<!-- En la computadora van al lado, para leerlos sin tapar el video. -->
 	<PanelLateral
 		v-if="conMateriales && caben"
@@ -459,10 +460,12 @@ import {
 } from '@/utils/lessonProgress'
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
 import { useMediaQuery } from '@vueuse/core'
+import { vestirMateriales } from '@/utils/materiales'
 import { materialesPara } from '@/utils/temario'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import MandosVideo from '@/components/Estudio/MandosVideo.vue'
+import FichaMaterial from '@/components/Estudio/FichaMaterial.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
 import TemarioCurso from '@/components/Estudio/TemarioCurso.vue'
 import TemarioProyecto from '@/components/Estudio/TemarioProyecto.vue'
@@ -665,7 +668,12 @@ const setupLesson = (data) => {
 		const lugar = document.getElementById('editor')
 		if (!lugar || data.name !== lesson.data?.name) return
 		acomodar(lugar)
-		if (!esMateriales.value) pintarIndicaciones(lugar, data.name)
+		if (esMateriales.value)
+			vestirMateriales(lugar, {
+				curso: props.courseName,
+				abrir: (m) => (materialAbierto.value = m),
+			})
+		else pintarIndicaciones(lugar, data.name)
 	})
 	checkQuiz()
 }
@@ -1538,7 +1546,19 @@ const acomodar = (lugar) => {
 			?.classList.add('taar-bloque-video')
 }
 
-const esMateriales = computed(() => /material/i.test(lesson.data?.title || ''))
+/** Por su nombre o por un título de adentro: «Materiales que vas a necesitar». */
+const esMateriales = computed(() => {
+	if (/material/i.test(lesson.data?.title || '')) return true
+	try {
+		return JSON.parse(lesson.data?.content || '{}').blocks?.some(
+			(b) => b.type === 'header' && /material/i.test(b.data?.text || ''),
+		)
+	} catch {
+		return false
+	}
+})
+/** El material que se está viendo de cerca. */
+const materialAbierto = ref(null)
 
 const redirectToLogin = () => {
 	window.location.href = `/login?redirect-to=${getLmsRoute(
@@ -1733,7 +1753,7 @@ usePageMeta(() => {
 	display: contents;
 }
 .taar-leccion > *,
-.taar-leccion #editor .ce-block {
+.taar-leccion #editor :is(.ce-block, .taar-pestanas) {
 	padding-inline: 1.25rem;
 }
 .taar-leccion > .taar-contenido {
@@ -1802,7 +1822,7 @@ body:has(.plyr--fullscreen-fallback)
 }
 @media (min-width: 768px) {
 	.taar-leccion > *,
-	.taar-leccion #editor .ce-block {
+	.taar-leccion #editor :is(.ce-block, .taar-pestanas) {
 		padding-inline: 0;
 	}
 	.taar-leccion > .taar-pie {

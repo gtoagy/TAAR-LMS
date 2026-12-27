@@ -310,10 +310,12 @@ const renglon = (accion) =>
 		mejorar: {
 			icono: 'CalendarRange',
 			titulo: __('Change to the annual pass'),
-			detalle: __('Adds {0} for {1} a year').format(
-				exclusivos.value,
-				m.value.price_display_anual,
-			),
+			detalle:
+				m.value.price_display_mejora &&
+				__('Adds {0} for {1} a year').format(
+					exclusivos.value,
+					m.value.price_display_mejora,
+				),
 			href: `${PORTAL}?mejorar=1`,
 		},
 		tarjeta: {

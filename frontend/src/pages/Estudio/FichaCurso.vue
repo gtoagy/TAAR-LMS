@@ -251,7 +251,10 @@ const pase = computed(() => {
 		...anual,
 		boton: __('Change to the annual pass'),
 		...(directo
-			? { href: '/api/method/taar_lms.api.ir_a_portal?mejorar=1' }
+			? {
+					precio: m.price_display_mejora,
+					href: '/api/method/taar_lms.api.ir_a_portal?mejorar=1',
+				}
 			: { ruta: { name: 'Membresia' } }),
 	}
 })

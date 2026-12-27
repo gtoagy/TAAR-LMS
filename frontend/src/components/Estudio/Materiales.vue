@@ -1,6 +1,6 @@
 <template>
-	<!-- La lista tal como se escribió en su lección, con sus viñetas y sus archivos:
-	     así nunca hay dos listas que mantener. -->
+	<!-- La lista de su lección, con sus archivos: así nunca hay dos que mantener. Los
+	     dibujos se los pone utils/materiales.js. -->
 	<div>
 		<div
 			v-if="leccion.loading && !leccion.data"
@@ -19,6 +19,7 @@
 			</button>
 		</p>
 		<div ref="lugar" class="taar-lectura taar-materiales" />
+		<FichaMaterial v-model="abierto" />
 	</div>
 </template>
 
@@ -26,7 +27,9 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorJS from '@editorjs/editorjs'
 import { createResource, LoadingIndicator } from 'frappe-ui'
+import FichaMaterial from '@/components/Estudio/FichaMaterial.vue'
 import { getEditorTools, sanitizeEditorJs } from '@/utils'
+import { vestirMateriales } from '@/utils/materiales'
 import { soloMateriales } from '@/utils/temario'
 
 const props = defineProps({
@@ -36,6 +39,8 @@ const props = defineProps({
 })
 
 const lugar = ref(null)
+/** El material que se está viendo de cerca. */
+const abierto = ref(null)
 const [capitulo, numeroDeLeccion] = props.numero.split('-')
 const leccion = createResource({
 	url: 'lms.lms.utils.get_lesson',
@@ -55,7 +60,12 @@ const pintar = () => {
 		readOnly: true,
 	})
 	editor.isReady.then(() => {
-		const [primero] = lugar.value?.querySelectorAll('.ce-block') || []
+		if (!lugar.value) return
+		vestirMateriales(lugar.value, {
+			curso: props.curso,
+			abrir: (m) => (abierto.value = m),
+		})
+		const [primero] = lugar.value.querySelectorAll('.ce-block')
 		// El bloque vacío que el editor mete antes del primero (ver Lesson.vue).
 		if (
 			primero &&

@@ -48,8 +48,9 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { X } from 'lucide-vue-next'
+import { usarHoja } from '@/utils/hoja'
 
 const props = defineProps({
 	modelValue: { type: Boolean, default: false },
@@ -60,33 +61,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const cerrar = () => emit('update:modelValue', false)
 
-// Con una hoja sobre otra, cerrar la de arriba no suelta la página.
-let contada = false
-const contar = (si) => {
-	if (si === contada) return
-	contada = si
-	abiertas += si ? 1 : -1
-	document.body.style.overflow = abiertas ? 'hidden' : ''
-}
-
 const botonCerrar = ref(null)
-let desde = null
-watch(
-	() => props.modelValue,
-	async (abierta) => {
-		contar(abierta)
-		if (abierta) {
-			desde = document.activeElement
-			await nextTick()
-			botonCerrar.value?.focus()
-		} else desde?.focus?.()
-	},
-)
-onBeforeUnmount(() => contar(false))
-</script>
-
-<script>
-let abiertas = 0
+usarHoja(() => props.modelValue, botonCerrar)
 </script>
 
 <style>

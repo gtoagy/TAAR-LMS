@@ -241,7 +241,9 @@ const setFiltersFromQuery = () => {
 	if (queries.get('newCourse') == '1') {
 		showCourseModal.value = true
 	}
-	// Un enlace guardado de la lista de administrar abre la lista.
+	// Un enlace guardado de la lista de administrar abre la lista. El filtro es
+	// de la otra, la que ve todo el mundo.
+	queries.delete('filtro')
 	if (gestiona.value && queries.size) administrando.value = true
 }
 

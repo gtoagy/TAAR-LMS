@@ -113,7 +113,7 @@
 
 				<section v-if="misCursos.length || sesion" class="mt-11 lg:mt-14">
 					<h2 v-if="misCursos.length" class="taar-titulo mb-4 text-[1.5rem]">
-						{{ __('Your courses') }}
+						{{ __('Pick up where you left off') }}
 					</h2>
 					<div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
 						<FilaCurso v-for="c in misCursos" :key="c.curso" :curso="c" />

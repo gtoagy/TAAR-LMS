@@ -246,7 +246,23 @@ html {
 	margin-top: 0;
 }
 
-/* Materiales: cada cosa con su mancha. */
+/* Materiales: cada cosa con su dibujo (utils/materiales.js). */
+.taar-materiales .ce-header {
+	margin-top: 1.25rem;
+	font-size: 1.25rem;
+}
+/* Una sección del curso, con sus propios grupos. */
+.taar-materiales h2.ce-header {
+	margin-top: 1.75rem;
+	font-size: 1.625rem;
+}
+.taar-materiales .ce-block:first-child .ce-header,
+.taar-materiales .ce-block[hidden] + .ce-block .ce-header {
+	margin-top: 0;
+}
+.taar-materiales .ce-paragraph {
+	font-size: 1rem;
+}
 .taar-materiales .cdx-nested-list {
 	margin: 0;
 	padding: 0;
@@ -262,6 +278,156 @@ html {
 	border-bottom: 1px solid var(--taar-linea);
 	font-size: 1.0625rem;
 	line-height: 1.35;
+}
+.taar-materiales .cdx-nested-list__item:last-child {
+	border-bottom: 0;
+}
+.taar-materiales
+	.cdx-nested-list__item:has(> :is(.taar-dibujo, .taar-tono))::before {
+	display: none;
+}
+.taar-dibujo {
+	display: grid;
+	width: 3.75rem;
+	height: 3.75rem;
+	flex: none;
+	place-items: center;
+	border: 1px solid var(--taar-linea);
+	border-radius: 0.875rem;
+	background: #fff;
+}
+.taar-dibujo svg {
+	width: 3.125rem;
+	height: 3.125rem;
+}
+.taar-cosa,
+.taar-consejo {
+	display: block;
+}
+.taar-cosa {
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.taar-consejo {
+	color: var(--ink-gray-6);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+}
+.taar-opcional {
+	display: inline-block;
+	margin-top: 0.25rem;
+	padding: 0.125rem 0.625rem;
+	border-radius: 99px;
+	background: var(--taar-suave);
+	color: var(--taar-acento);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+/* Un consejo largo se corta: completo sale en su ficha (FichaMaterial.vue). */
+.taar-corto {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+.taar-materiales .taar-alto {
+	align-items: flex-start;
+}
+.taar-se-abre:not(:has(.taar-ver[hidden])) {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.taar-ver {
+	display: block;
+	margin-top: 0.125rem;
+	padding-block: 0.25rem;
+	border-radius: 0.25rem;
+	color: var(--taar-acento);
+	font-size: 0.9375rem;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: underline;
+	text-underline-offset: 0.1875rem;
+}
+.taar-ver[hidden] {
+	display: none;
+}
+.taar-dibujo-grande {
+	display: grid;
+	flex: none;
+	place-items: center;
+	padding: 2rem;
+	background: #fff;
+}
+.taar-dibujo-grande svg {
+	width: 7.5rem;
+	height: 7.5rem;
+}
+@media (min-width: 768px) {
+	.taar-dibujo-grande {
+		width: 40%;
+		min-height: 18rem;
+	}
+}
+.taar-consejo-completo a {
+	text-decoration: underline;
+}
+
+/* Las partes de un curso largo. */
+.taar-pestanas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 1rem 0 1.25rem;
+}
+.taar-pestanas button {
+	min-height: 2.75rem;
+	padding: 0.25rem 1rem;
+	border: 1px solid var(--taar-trazo);
+	border-radius: 9999px;
+	color: var(--ink-gray-9);
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+.taar-pestanas button[aria-pressed='true'] {
+	border-color: var(--ink-gray-9);
+	background: var(--ink-gray-9);
+	color: var(--surface-base);
+}
+/* Con ancho de sobra, los grupos en dos columnas. */
+.taar-grupos {
+	columns: 2 19rem;
+	column-gap: 2.75rem;
+}
+.taar-grupo {
+	/* Encierra sus márgenes: así las dos columnas arrancan a la misma altura. */
+	display: flow-root;
+	break-inside: avoid;
+	padding-bottom: 1.5rem;
+}
+
+/* Las pinturas, juntas y de su color. */
+.taar-materiales .cdx-nested-list.taar-tonos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+	gap: 0.75rem 0.25rem;
+	padding: 0.5rem 0;
+}
+.taar-materiales .taar-tonos > .cdx-nested-list__item {
+	min-height: 0;
+	flex-direction: column;
+	gap: 0.375rem;
+	padding: 0;
+	border: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.25;
+	text-align: center;
+}
+.taar-tono svg {
+	width: 2.75rem;
+	height: 2.75rem;
 }
 .taar-materiales .cdx-nested-list__item::before,
 .taar-indicacion::before {
@@ -354,11 +520,11 @@ html {
    administración hacen falta. frappe-ui no les pone una marca propia, así que se
    reconocen por las clases de Button.vue: revisarlas al actualizarlo. */
 html[data-alumno]
-	:is(button, a).inline-flex.shrink-0.transition-colors:is(.h-7, .h-8, .h-10):not(
-		.w-7,
-		.w-8,
-		.w-10
-	) {
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(
+		.h-7,
+		.h-8,
+		.h-10
+	):not(.w-7, .w-8, .w-10) {
 	height: auto;
 	min-height: 2.75rem;
 	padding: 0.375rem 1.25rem;
@@ -368,7 +534,11 @@ html[data-alumno]
 	line-height: 1.25;
 }
 html[data-alumno]
-	:is(button, a).inline-flex.shrink-0.transition-colors:is(.w-7, .w-8, .w-10) {
+	:is(button, a).inline-flex.shrink-0.transition-colors:is(
+		.w-7,
+		.w-8,
+		.w-10
+	) {
 	min-width: 2.75rem;
 	min-height: 2.75rem;
 	border-radius: 9999px;
@@ -379,7 +549,10 @@ html[data-alumno]
 	color: #fff;
 }
 html[data-alumno]
-	:is(button, a).inline-flex.shrink-0.transition-colors.bg-surface-gray-10:hover {
+	:is(
+		button,
+		a
+	).inline-flex.shrink-0.transition-colors.bg-surface-gray-10:hover {
 	background: var(--taar-primary-hover);
 }
 html[data-alumno]
