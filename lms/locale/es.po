@@ -12091,9 +12091,6 @@ msgstr "Actualiza tu tarjeta."
 msgid "We could not load your studio"
 msgstr "No pudimos cargar tu estudio"
 
-msgid "Your courses"
-msgstr "Tus cursos"
-
 msgid "It comes with the membership"
 msgstr "Viene con la membresía"
 
