@@ -12756,3 +12756,7 @@ msgstr "¿Está mal?"
 
 msgid "Check it carefully: you cannot change it later."
 msgstr "Revísalo bien: después ya no se puede cambiar."
+
+#: frontend/src/components/Estudio/HojaIncluye.vue
+msgid "Choose this pass"
+msgstr "Elegir este pase"

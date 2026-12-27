@@ -86,8 +86,18 @@ export const dibujoDe = (nombre) => {
 
 /** «Barniz mate (opcional): para el final» -> nombre, consejo y si es opcional. */
 export function partir(html) {
-	const opcional = /\s*\(opcional\)/i
-	const limpio = html.replace(opcional, '').trim()
+	// Se busca en el texto, nunca en las etiquetas: los enlaces se conservan tal cual.
+	const caja = document.createElement('template')
+	caja.innerHTML = html
+	const textos = document.createTreeWalker(caja.content, NodeFilter.SHOW_TEXT)
+	let opcional = false
+	while (!opcional && textos.nextNode()) {
+		const antes = textos.currentNode.data
+		const despues = antes.replace(/\s*\(opcional\)/i, '')
+		opcional = despues !== antes
+		if (opcional) textos.currentNode.data = despues
+	}
+	const limpio = caja.innerHTML.trim()
 	// Los dos puntos de adentro de una etiqueta no separan: «<a href="https:…».
 	const [, nombre, consejo] = limpio.match(/^([^<:]+):\s+(\S[\s\S]*)$/) || []
 	return {
@@ -95,7 +105,7 @@ export function partir(html) {
 		consejo: consejo
 			? consejo[0].toLocaleUpperCase('es') + consejo.slice(1)
 			: '',
-		opcional: opcional.test(html),
+		opcional,
 	}
 }
 

@@ -26,6 +26,22 @@ describe('un renglón de la lista', () => {
 		expect(partir(html).nombre).toBe(html)
 	})
 
+	it('conserva los enlaces tal cual', () => {
+		const enlace = '<a href="https://x.mx/barniz(opcional)">Barniz</a>'
+		expect(partir(enlace)).toEqual({
+			nombre: enlace,
+			consejo: '',
+			opcional: false,
+		})
+		expect(partir(`${enlace} (opcional)`)).toEqual({
+			nombre: enlace,
+			consejo: '',
+			opcional: true,
+		})
+		const raro = 'java(opcional)script:x'
+		expect(partir(`<a href="${raro}">Godete</a>`).nombre).toContain(raro)
+	})
+
 	it('reconoce los colores con o sin acento', () => {
 		expect(colorDe('Sombra café')).toBe(colorDe('sombra cafe'))
 		expect(colorDe('Azul cobalto')).toBeTruthy()

@@ -61,10 +61,12 @@
 		<template #pie>
 			<a :href="href" class="taar-boton">
 				{{
-					(anual
-						? __('Choose it for {0} a year')
-						: __('Choose it for {0} a month')
-					).format(precio)
+					!precio
+						? __('Choose this pass')
+						: (anual
+								? __('Choose it for {0} a year')
+								: __('Choose it for {0} a month')
+							).format(precio)
 				}}
 			</a>
 		</template>
