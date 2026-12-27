@@ -12,9 +12,12 @@
 				<span class="taar-redondo">
 					<ArrowLeft class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</span>
-				<span class="truncate md:hidden">{{
-					donde || lesson.data.course_title
-				}}</span>
+				<span
+					class="truncate md:hidden"
+					:class="{ 'sr-only': conMateriales && muyAngosto }"
+				>
+					{{ donde || lesson.data.course_title }}
+				</span>
 				<span class="hidden truncate md:inline">{{
 					lesson.data.course_title
 				}}</span>
@@ -280,7 +283,23 @@
 					:sesion="sesionesEnVivo.data?.proxima"
 				/>
 				<div
-					v-else-if="!proyecto"
+					v-else-if="temario && !isMobile"
+					class="sticky top-6 flex max-h-[calc(100vh-7.5rem)] flex-col text-ink-gray-9"
+					:class="{ invisible: materialesEncima }"
+				>
+					<h2 class="taar-titulo mb-3 px-3 text-[1.375rem]">
+						{{ __('Lessons') }}
+					</h2>
+					<div class="min-h-0 flex-1 overflow-y-auto">
+						<TemarioCurso
+							:camino="temario"
+							:abierto="numero"
+							:progreso="lesson.data.membership ? lessonProgress || 0 : null"
+						/>
+					</div>
+				</div>
+				<div
+					v-else-if="sinCamino"
 					class="taar-tarjeta sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto"
 				>
 					<StudentLessonSidebar
@@ -328,9 +347,10 @@
 		libre
 	>
 		<Materiales
+			:key="materiales"
 			class="px-6 pb-8"
 			:curso="courseName"
-			:numero="proyecto.materiales"
+			:numero="materiales"
 		/>
 	</PanelLateral>
 	<Hoja
@@ -338,14 +358,27 @@
 		v-model="mostrarMateriales"
 		:titulo="__('Materials')"
 	>
-		<Materiales :curso="courseName" :numero="proyecto.materiales" />
+		<Materiales :key="materiales" :curso="courseName" :numero="materiales" />
 	</Hoja>
-	<Hoja v-if="proyecto" v-model="mostrarTemario" :titulo="__('Course content')">
+	<Hoja
+		v-if="proyecto || temario"
+		v-model="mostrarTemario"
+		:titulo="__('Course content')"
+	>
 		<TemarioProyecto
+			v-if="proyecto"
 			class="-mx-3"
 			:camino="proyecto"
 			:abierto="numero"
 			@click="mostrarTemario = false"
+		/>
+		<TemarioCurso
+			v-else
+			class="-mx-3"
+			:camino="temario"
+			:abierto="numero"
+			:progreso="lesson.data.membership ? lessonProgress || 0 : null"
+			@click="(e) => e.target.closest('a') && (mostrarTemario = false)"
 		/>
 	</Hoja>
 	<PasoTerminado
@@ -358,7 +391,7 @@
 		@cerrar="celebrando = false"
 	/>
 	<PanelLateral
-		v-if="lesson.data && !embedded && !proyecto"
+		v-if="lesson.data && !embedded && !proyecto && !temario"
 		v-model="mostrarTemario"
 	>
 		<StudentLessonSidebar
@@ -426,10 +459,12 @@ import {
 } from '@/utils/lessonProgress'
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
 import { useMediaQuery } from '@vueuse/core'
+import { materialesPara } from '@/utils/temario'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import MandosVideo from '@/components/Estudio/MandosVideo.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
+import TemarioCurso from '@/components/Estudio/TemarioCurso.vue'
 import TemarioProyecto from '@/components/Estudio/TemarioProyecto.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
@@ -1301,16 +1336,21 @@ const pedirCamino = () => {
 	pedirSesiones()
 }
 
-/** El camino, solo en los proyectos del mes: en un curso largo no caben manchas. */
+// La que se acaba de marcar o desmarcar se ve al momento, sin volver a pedir el camino.
+const alDia = (x, campo) => {
+	if (x?.leccion && x.leccion === uncompletedLesson.value)
+		return { ...x, [campo]: false }
+	if (x?.leccion && x.leccion === completedLesson.value)
+		return { ...x, [campo]: true }
+	return x
+}
+const delCurso = computed(() =>
+	camino.data?.curso === props.courseName ? camino.data : null,
+)
+/** El camino de un proyecto del mes, con sus pasos como manchas. */
 const proyecto = computed(() => {
-	const c = camino.data
-	if (!c?.es_proyecto || c.curso !== props.courseName || !c.pasos.length)
-		return null
-	// La lección abierta se palomea en el momento, sin volver a pedir el camino.
-	const alDia = (x, campo) =>
-		x?.numero === numero.value && lesson.data?.membership
-			? { ...x, [campo]: leccionCompletada.value }
-			: x
+	const c = delCurso.value
+	if (!c?.es_proyecto || !c.pasos.length) return null
 	return {
 		...c,
 		intro: alDia(c.intro, 'hecha'),
@@ -1318,25 +1358,55 @@ const proyecto = computed(() => {
 		otras: c.otras?.map((o) => alDia(o, 'hecha')),
 	}
 })
+/** El temario de los demás cursos, por capítulos. */
+const temario = computed(() => {
+	const c = delCurso.value
+	if (!c?.capitulos) return null
+	return {
+		...c,
+		capitulos: c.capitulos.map((cap) => ({
+			...cap,
+			lecciones: cap.lecciones.map((l) => alDia(l, 'hecha')),
+		})),
+	}
+})
+/** Quien mira sin estar inscrito no tiene camino: ve el temario con sus candados. */
+const sinCamino = computed(
+	() =>
+		!proyecto.value &&
+		!temario.value &&
+		(!user.data ||
+			lesson.data?.no_preview ||
+			!!camino.error ||
+			(camino.fetched && !camino.loading)),
+)
 const ordenDelPaso = computed(
 	() => proyecto.value?.pasos.findIndex((p) => p.numero === numero.value) ?? -1,
 )
 const paso = computed(() => proyecto.value?.pasos[ordenDelPaso.value])
-const conMateriales = computed(
-	() =>
-		!props.embedded &&
-		!!proyecto.value?.materiales &&
-		proyecto.value.materiales !== numero.value,
-)
+/** La lección de donde sale la lista de materiales que toca aquí. */
+const materiales = computed(() => {
+	const c = proyecto.value || temario.value
+	return c && !props.embedded ? materialesPara(c, numero.value) : ''
+})
+const conMateriales = computed(() => !!materiales.value)
 
 // En la lección de materiales no hay botón, y al cambiar el ancho cambia la pieza:
 // lo que estaba abierto se cierra en vez de reaparecer solo.
 watch([conMateriales, caben], () => (mostrarMateriales.value = false))
 
-/** «Paso 4 de 6» o «Lección 5 de 17». */
+/**
+ * «Paso 4 de 6» o «Lección 5 de 17». Con el botón de materiales al lado no cabe
+ * entero: se queda en la cuenta, que en el teléfono más angosto solo se oye.
+ */
+const angosto = useMediaQuery('(max-width: 24rem)')
+const muyAngosto = useMediaQuery('(max-width: 22rem)')
 const donde = computed(() => {
+	const cuenta = '{0} of {1}'
 	if (paso.value)
-		return __('Step {0} of {1}').format(
+		return __(
+			conMateriales.value && angosto.value ? cuenta : 'Step {0} of {1}',
+		).format(
 			ordenDelPaso.value + 1,
 			proyecto.value.pasos.length,
 		)
@@ -1344,7 +1414,10 @@ const donde = computed(() => {
 		camino.data?.curso === props.courseName ? camino.data.lecciones : []
 	const i = todas.indexOf(numero.value)
 	if (proyecto.value || i === -1) return ''
-	return __('Lesson {0} of {1}').format(i + 1, todas.length)
+	return __(conMateriales.value ? cuenta : 'Lesson {0} of {1}').format(
+		i + 1,
+		todas.length,
+	)
 })
 
 const volver = computed(() =>

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { temarioDe } from '@/utils/temario'
+import {
+	capitulosDe,
+	esLargo,
+	materialesPara,
+	soloMateriales,
+	temarioDe,
+} from '@/utils/temario'
 
 const paso = (numero: string, corto: string) => ({
 	numero,
@@ -105,5 +111,130 @@ describe('el temario de un proyecto', () => {
 				materiales: null,
 			}).map((r) => r.tipo)
 		).toEqual(['paso'])
+	})
+})
+
+const leccion = (numero: string, tipo = 'leccion', hecha = false) => ({
+	numero,
+	tipo,
+	hecha,
+})
+const curso = (capitulos: any[]) => ({
+	lecciones: capitulos.flatMap((c) => c.lecciones.map((l: any) => l.numero)),
+	capitulos,
+})
+/** Como Mascotas: la general, un capítulo con la suya y otro con la lista bajo el video. */
+const MASCOTAS = curso([
+	{
+		titulo: 'Bienvenida',
+		materiales: '1-2',
+		lecciones: [leccion('1-1', 'intro', true), leccion('1-2', 'materiales')],
+	},
+	{
+		titulo: 'Colores',
+		materiales: '1-2',
+		lecciones: [leccion('2-1', 'leccion', true), leccion('2-2')],
+	},
+	{
+		titulo: 'Proyecto final',
+		materiales: '3-2',
+		lecciones: [
+			leccion('3-1', 'intro'),
+			leccion('3-2', 'materiales'),
+			leccion('3-3'),
+			leccion('3-4', 'entrega'),
+		],
+	},
+	{
+		titulo: 'Proyecto 2',
+		materiales: '4-1',
+		lecciones: [leccion('4-1', 'intro'), leccion('4-2')],
+	},
+])
+
+describe('el temario de un curso', () => {
+	it('va por capítulos, con las manchas seguidas y sin las lecciones de materiales', () => {
+		const t = capitulosDe(MASCOTAS)
+		expect(t.map((c) => c.lecciones.map((l) => l.numero))).toEqual([
+			['1-1'],
+			['2-1', '2-2'],
+			['3-1', '3-3', '3-4'],
+			['4-1', '4-2'],
+		])
+		expect(t.map((c) => c.hechas)).toEqual([1, 1, 0, 0])
+		expect(
+			t.flatMap((c) => c.lecciones.map((l) => l.orden)).filter((o) => o >= 0)
+		).toEqual([0, 1, 2, 3])
+	})
+
+	it('la lección de materiales sale cuando es la abierta', () => {
+		const t = capitulosDe(MASCOTAS, '3-2')
+		expect(t[2].lecciones.map((l) => l.numero)).toContain('3-2')
+		expect(t[0].lecciones.map((l) => l.numero)).not.toContain('1-2')
+	})
+
+	it('un capítulo que solo tiene materiales no queda vacío, y conserva su número', () => {
+		const c = curso([
+			{ titulo: 'A', lecciones: [leccion('1-1', 'materiales')] },
+			{ titulo: 'B', lecciones: [leccion('2-1')] },
+		])
+		expect(capitulosDe(c).map((x) => x.numero)).toEqual([2])
+	})
+
+	it('el botón abre la lista del capítulo donde vas', () => {
+		const de = (n: string) => materialesPara(MASCOTAS, n)
+		expect(de('1-1')).toBe('1-2')
+		expect(de('2-2')).toBe('1-2')
+		expect(de('3-3')).toBe('3-2')
+		expect(de('4-2')).toBe('4-1')
+		// Con la lista debajo de su video, el botón sigue sirviendo.
+		expect(de('4-1')).toBe('4-1')
+		// La que es solo la lista ya la tiene delante.
+		expect(de('1-2')).toBe('')
+		expect(de('3-2')).toBe('')
+		expect(de('9-9')).toBe('')
+	})
+
+	it('sin lista no hay botón', () => {
+		const c = curso([
+			{ titulo: 'A', materiales: null, lecciones: [leccion('1-1')] },
+		])
+		expect(materialesPara(c, '1-1')).toBe('')
+	})
+
+	it('en un proyecto, el botón es el de siempre', () => {
+		expect(materialesPara(ESFERAS, '2-1')).toBe('1-2')
+		expect(materialesPara(ESFERAS, '1-2')).toBe('')
+		const junta = { ...ESFERAS, materiales: '1-1' }
+		expect(materialesPara(junta, '1-1')).toBe('1-1')
+		expect(temarioDe(junta, '1-1')[0].tipo).toBe('intro')
+	})
+
+	it('hasta quince lecciones caben abiertas', () => {
+		const de = (n: number) => esLargo({ lecciones: Array(n).fill('1-1') })
+		expect([de(13), de(15), de(16), de(55)]).toEqual([false, false, true, true])
+	})
+})
+
+describe('lo que se abre en el botón de materiales', () => {
+	const video = { type: 'embed', data: {} }
+	const titulo = (text: string) => ({ type: 'header', data: { text } })
+	const texto = { type: 'paragraph', data: { text: 'Hola' } }
+	const lista = { type: 'list', data: { items: [] } }
+
+	it('la lección escrita va completa', () => {
+		const b = [titulo('🎨 Todo lo que necesitas'), texto, lista]
+		expect(soloMateriales(b)).toEqual(b)
+	})
+
+	it('debajo de un video, solo desde su encabezado', () => {
+		const suya = [titulo('🧰 Materiales que vas a necesitar:'), lista]
+		expect(
+			soloMateriales([video, titulo('📸 Tu progreso'), texto, ...suya])
+		).toEqual(suya)
+	})
+
+	it('sin encabezado que la señale, todo menos el video', () => {
+		expect(soloMateriales([video, texto, lista])).toEqual([texto, lista])
 	})
 })

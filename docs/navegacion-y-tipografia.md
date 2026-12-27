@@ -45,6 +45,7 @@ arma con ellas antes de inventar otra:
 | `Campo` con `.taar-campo` | un campo con su etiqueta y su ayuda, siempre de 16 px o más |
 | `Mancha`, `PasosPintados`, `Camino` | los pasos de un proyecto: hecho, el que sigue y pendiente |
 | `TemarioProyecto` | todas las lecciones de un proyecto, en su columna o en una hoja; lo que no se pinta lleva icono y no cuenta como paso |
+| `TemarioCurso` | las lecciones de los demás cursos, por capítulos; con más de 15 lecciones solo se abre el capítulo donde vas |
 | `Polaroid`, `PolaroidGrande` | las obras y la foto grande, pegadas con cinta |
 | `FilaCurso`, `TarjetaCurso`, `FilaYo` | un curso en renglón, un curso en estante, un renglón con flecha |
 | `Hoja` | lo que se abre encima: desde abajo en el teléfono, al centro en el ordenador |
@@ -53,6 +54,30 @@ arma con ellas antes de inventar otra:
 
 Los títulos grandes de estas pantallas ponen su tamaño en rem en la propia
 pantalla, y llevan `.taar-titulo`. Los siete pasos de la sección 5 son para lo demás.
+
+### Cómo se arma un curso para que esto funcione
+
+El temario y el botón de materiales salen de cómo están escritas las lecciones, sin
+ningún ajuste aparte. El formato para lo nuevo es el de los proyectos del mes:
+
+1. **Introducción:** una lección con su video.
+2. **Lista de materiales:** otra lección, solo escrita. No sale en el temario: vive en
+   el botón «Materiales», a la mano en todas las lecciones.
+3. Los pasos o las lecciones, y al final la entrega.
+
+Lo que se grabó de otra forma también se entiende:
+
+| Cómo está | Qué pasa |
+|---|---|
+| El video habla de los materiales y la lista va en otra lección escrita | igual que el formato de arriba |
+| La lista va debajo del video, con un encabezado que diga «materiales» | la lección se queda en el temario y el botón enseña solo la lista |
+| El título dice «materiales», pero solo hay video | es una introducción; no cuenta como lista |
+| Un capítulo trae su propia lista | el botón abre esa mientras estás en el capítulo |
+| Solo un capítulo intermedio trae lista | el botón sale en ese capítulo y en ningún otro |
+| No hay lista | no hay botón |
+
+La lista del primer capítulo es la de todo el curso. La regla vive en el servidor
+(`taar_lms/estudio.py`) y lo que se enseña en el botón, en `utils/temario.js`.
 
 ### La bienvenida
 
