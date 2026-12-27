@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { FOTOS } from '@/utils/fotosMateriales'
 import { DIBUJOS } from '@/utils/dibujosMateriales'
 import { colorDe, dibujoDe, partir, vestirMateriales } from '@/utils/materiales'
 
@@ -84,5 +85,127 @@ describe('la lista ya dibujada', () => {
 		expect(cosas.querySelectorAll('.taar-dibujo svg')).toHaveLength(1)
 		expect(cosas.querySelector('.taar-consejo')?.textContent).toBe('Con huecos')
 		expect(cosas.children[1].textContent).toBe('Un amuleto')
+	})
+})
+
+describe('de cerca, por partes y en columnas', () => {
+	const bloque = (html: string) => `<div class="ce-block">${html}</div>`
+	const h = (nivel: number, t: string) =>
+		bloque(`<h${nivel} class="ce-header">${t}</h${nivel}>`)
+	const p = (t: string) => bloque(`<p>${t}</p>`)
+	const l = (...textos: string[]) =>
+		bloque(
+			`<ul class="cdx-nested-list">${textos
+				.map(
+					(t) =>
+						`<li class="cdx-nested-list__item"><div class="cdx-nested-list__item-content">${t}</div></li>`,
+				)
+				.join('')}</ul>`,
+		)
+	const largo = 'Hace que la pintura tarde más en secarse. '.repeat(4).trim()
+	const montar = (html: string) => {
+		const raiz = document.createElement('div')
+		raiz.innerHTML = html
+		document.body.replaceChildren(raiz)
+		const abrir = vi.fn()
+		vestirMateriales(raiz, { curso: 'mascotas', abrir })
+		return { raiz, abrir }
+	}
+	const orden = (raiz: Element) =>
+		[...raiz.querySelectorAll('.ce-block')].map((b) => b.textContent)
+
+	beforeEach(() => {
+		;(window as any).__ = (t: string) => t
+		localStorage.clear()
+	})
+	afterEach(() => void (FOTOS.length = 0))
+
+	it('un consejo largo se corta y sale completo al tocar el renglón', () => {
+		const { raiz, abrir } = montar(
+			l(`Retardante: ${largo}`, 'Godete: con huecos'),
+		)
+		const [retardante, godete] = raiz.querySelectorAll('li')
+		expect(retardante.querySelector('.taar-ver')?.textContent).toBe('See more')
+		expect(godete.querySelector('.taar-ver')).toBeNull()
+		godete.click()
+		expect(abrir).not.toHaveBeenCalled()
+		retardante.querySelector<HTMLElement>('.taar-dibujo')?.click()
+		expect(abrir).toHaveBeenCalledTimes(1)
+		expect(abrir.mock.calls[0][0]).toMatchObject({
+			nombre: 'Retardante',
+			consejo: largo,
+			foto: '',
+		})
+		expect(document.activeElement?.className).toContain('taar-ver')
+	})
+
+	it('con foto se abre, y un enlace del consejo sigue siendo enlace', () => {
+		FOTOS.push([/resina/, '/r.webp'], [/^pinturas/, '/p.webp'])
+		const { raiz, abrir } = montar(
+			l('Rojo', 'Azul') +
+				l('Resina: mira el <a href="#x">curso</a>', 'Guantes'),
+		)
+		expect(
+			[...raiz.querySelectorAll('.taar-ver')].map((b) => b.textContent),
+		).toEqual(['See photo', 'See photo'])
+		raiz.querySelector('a')?.click()
+		expect(abrir).not.toHaveBeenCalled()
+		raiz.querySelectorAll<HTMLElement>('.taar-ver')[1].click()
+		expect(abrir.mock.calls[0][0].foto).toBe('/r.webp')
+	})
+
+	it('junta cada grupo para las columnas sin cambiar el orden', () => {
+		const html =
+			h(2, 'Todo lo que necesitas') +
+			p('Hola') +
+			h(3, 'Pinturas') +
+			l('Rojo') +
+			p('Sirve cualquier marca') +
+			h(3, 'Lo demás') +
+			l('Godete') +
+			p('Y si te falta alguno') +
+			h(2, 'Así queda')
+		const antes = document.createElement('div')
+		antes.innerHTML = html
+		const { raiz } = montar(html)
+		expect(orden(raiz)).toEqual(orden(antes))
+		const grupos = [...raiz.querySelectorAll('.taar-grupos > .taar-grupo')]
+		expect(grupos.map((g) => g.children.length)).toEqual([3, 2])
+		expect(raiz.querySelector('.taar-pestanas')).toBeNull()
+	})
+
+	it('un curso con varias partes lleva pestañas y recuerda la última', () => {
+		const html =
+			h(2, 'Prepara tus materiales') +
+			p('Hola') +
+			h(2, 'Bocetaje') +
+			l('Lápiz') +
+			h(2, 'Proyecto 1') +
+			h(3, 'Pinceles') +
+			l('Redondo') +
+			h(3, 'Lo demás') +
+			l('Godete')
+		const visibles = (raiz: Element) =>
+			[...raiz.querySelectorAll<HTMLElement>('.taar-parte')].map(
+				(x) => !x.hidden,
+			)
+		const uno = montar(html).raiz
+		const botones = uno.querySelectorAll<HTMLElement>('.taar-pestanas button')
+		expect([...botones].map((b) => b.textContent)).toEqual([
+			'Bocetaje',
+			'Proyecto 1',
+		])
+		expect(visibles(uno)).toEqual([true, false])
+		botones[1].click()
+		expect(visibles(uno)).toEqual([false, true])
+		expect(botones[1].getAttribute('aria-pressed')).toBe('true')
+		expect(visibles(montar(html).raiz)).toEqual([false, true])
+	})
+
+	it('una sola parte con título no lleva pestañas', () => {
+		const { raiz } = montar(
+			l('Lápiz') + h(2, 'Para protegerla') + h(3, 'Barniz') + l('Barniz'),
+		)
+		expect(raiz.querySelector('.taar-pestanas')).toBeNull()
 	})
 })

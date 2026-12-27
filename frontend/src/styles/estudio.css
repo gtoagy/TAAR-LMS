@@ -324,6 +324,89 @@ html {
 	font-size: 0.8125rem;
 	font-weight: 700;
 }
+/* Un consejo largo se corta: completo sale en su ficha (FichaMaterial.vue). */
+.taar-corto {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+.taar-materiales .taar-alto {
+	align-items: flex-start;
+}
+.taar-se-abre:not(:has(.taar-ver[hidden])) {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.taar-ver {
+	display: block;
+	margin-top: 0.125rem;
+	padding-block: 0.25rem;
+	border-radius: 0.25rem;
+	color: var(--taar-acento);
+	font-size: 0.9375rem;
+	font-weight: 700;
+	line-height: 1.4;
+	text-decoration: underline;
+	text-underline-offset: 0.1875rem;
+}
+.taar-ver[hidden] {
+	display: none;
+}
+.taar-dibujo-grande {
+	display: grid;
+	flex: none;
+	place-items: center;
+	padding: 2rem;
+	background: #fff;
+}
+.taar-dibujo-grande svg {
+	width: 7.5rem;
+	height: 7.5rem;
+}
+@media (min-width: 768px) {
+	.taar-dibujo-grande {
+		width: 40%;
+		min-height: 18rem;
+	}
+}
+.taar-consejo-completo a {
+	text-decoration: underline;
+}
+
+/* Las partes de un curso largo. */
+.taar-pestanas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 1rem 0 1.25rem;
+}
+.taar-pestanas button {
+	min-height: 2.75rem;
+	padding: 0.25rem 1rem;
+	border: 1px solid var(--taar-trazo);
+	border-radius: 9999px;
+	color: var(--ink-gray-9);
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+.taar-pestanas button[aria-pressed='true'] {
+	border-color: var(--ink-gray-9);
+	background: var(--ink-gray-9);
+	color: var(--surface-base);
+}
+/* Con ancho de sobra, los grupos en dos columnas. */
+.taar-grupos {
+	columns: 2 19rem;
+	column-gap: 2.75rem;
+}
+.taar-grupo {
+	/* Encierra sus márgenes: así las dos columnas arrancan a la misma altura. */
+	display: flow-root;
+	break-inside: avoid;
+	padding-bottom: 1.5rem;
+}
+
 /* Las pinturas, juntas y de su color. */
 .taar-materiales .cdx-nested-list.taar-tonos {
 	display: grid;

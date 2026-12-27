@@ -12802,3 +12802,12 @@ msgstr "Workshop"
 
 msgid "No course has all of that."
 msgstr "Ningún curso tiene todo eso."
+
+msgid "See photo"
+msgstr "Ver foto"
+
+msgid "Acrylic paints"
+msgstr "Pinturas acrílicas"
+
+msgid "Course sections"
+msgstr "Partes del curso"

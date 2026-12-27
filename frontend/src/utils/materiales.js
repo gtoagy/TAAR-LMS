@@ -1,4 +1,5 @@
 import { DIBUJOS, manchaDe } from '@/utils/dibujosMateriales'
+import { fotoDe } from '@/utils/fotosMateriales'
 
 /**
  * La lista de materiales con sus dibujos. Todo sale de la lección, que se escribe en
@@ -116,8 +117,30 @@ const pieza = (etiqueta, clase, html) => {
 	return e
 }
 
-/** Viste las listas ya dibujadas por el editor, que es quien limpió su HTML. */
-export function vestirMateriales(raiz) {
+/** Con menos letras, el consejo se lee completo en la lista. */
+const LARGO = 90
+
+/**
+ * Viste las listas ya dibujadas por el editor, que es quien limpió su HTML. Al tocar
+ * una cosa con foto, o con un consejo que no cupo, llama a `abrir` con ella.
+ */
+export function vestirMateriales(raiz, { curso = '', abrir } = {}) {
+	const cortos = []
+	/** El renglón entero se toca; el botón es para el teclado y los lectores. */
+	const alTocar = (lugar, zona, texto, cosa) => {
+		const boton = pieza('button', 'taar-ver taar-foco', texto)
+		boton.type = 'button'
+		lugar.append(boton)
+		zona.classList.add('taar-se-abre')
+		zona.addEventListener('click', (e) => {
+			if (e.target.closest('a') || boton.hidden) return
+			// Para que al cerrar, el foco vuelva aquí aunque se tocara el dibujo.
+			boton.focus({ preventScroll: true })
+			abrir(cosa)
+		})
+		return boton
+	}
+
 	for (const lista of raiz.querySelectorAll('.cdx-nested-list')) {
 		const renglones = [...lista.children]
 		const textos = renglones.map((r) =>
@@ -129,6 +152,16 @@ export function vestirMateriales(raiz) {
 			renglones.forEach((r, i) =>
 				r.prepend(pieza('span', 'taar-tono', manchaDe(colores[i]))),
 			)
+			const foto = abrir && fotoDe('pinturas')
+			if (foto) {
+				const pie = pieza('div', 'taar-foto-pinturas', '')
+				lista.after(pie)
+				alTocar(pie, pie, __('See photo'), {
+					nombre: __('Acrylic paints'),
+					consejo: '',
+					foto,
+				})
+			}
 			continue
 		}
 		renglones.forEach((renglon, i) => {
@@ -136,12 +169,130 @@ export function vestirMateriales(raiz) {
 			// Un renglón con otra lista adentro es un título, no una cosa.
 			if (!texto || renglon.querySelector('.cdx-nested-list')) return
 			const { nombre, consejo, opcional } = partir(texto.innerHTML)
-			const dibujo = DIBUJOS[dibujoDe(pieza('i', '', nombre).textContent)]
-			texto.replaceChildren(pieza('strong', 'taar-cosa', nombre))
-			if (consejo) texto.append(pieza('span', 'taar-consejo', consejo))
+			const cosa = pieza('strong', 'taar-cosa', nombre)
+			const dibujo = DIBUJOS[dibujoDe(cosa.textContent)]
+			const foto = abrir && fotoDe(sinAcentos(cosa.textContent))
+			const parrafo = consejo
+				? pieza('span', 'taar-consejo', consejo)
+				: null
+			texto.replaceChildren(cosa)
+			if (parrafo) texto.append(parrafo)
 			if (opcional)
 				texto.append(pieza('span', 'taar-opcional', __('Optional')))
 			if (dibujo) renglon.prepend(pieza('span', 'taar-dibujo', dibujo))
+
+			const largo = !!abrir && (parrafo?.textContent.length || 0) > LARGO
+			if (largo) {
+				parrafo.classList.add('taar-corto')
+				renglon.classList.add('taar-alto')
+			}
+			if (!largo && !foto) return
+			const boton = alTocar(
+				texto,
+				renglon,
+				largo ? __('See more') : __('See photo'),
+				{ nombre: cosa.textContent, consejo, foto, dibujo },
+			)
+			if (largo) cortos.push({ parrafo, boton, foto })
 		})
 	}
+	agrupar(raiz, curso)
+
+	// En una columna ancha puede caber completo: entonces no hay más que ver.
+	const medir = () =>
+		cortos.forEach(({ parrafo, boton, foto }) => {
+			if (!parrafo.clientHeight) return
+			const cabe = parrafo.scrollHeight <= parrafo.clientHeight + 1
+			boton.hidden = cabe && !foto
+			boton.textContent = cabe ? __('See photo') : __('See more')
+		})
+	if (cortos.length && window.ResizeObserver)
+		cortos.reduce(
+			(ojo, { parrafo }) => (ojo.observe(parrafo), ojo),
+			new ResizeObserver(medir),
+		)
+}
+
+const esTitulo = (bloque, nivel) =>
+	!!bloque.querySelector(`h${nivel}.ce-header`)
+const conLista = (bloques) =>
+	bloques.some((b) => b.querySelector('.cdx-nested-list'))
+
+/** Mete los bloques en una caja, sin moverlos de su lugar. */
+const encajar = (bloques, clase) => {
+	const caja = pieza('div', clase, '')
+	bloques[0].before(caja)
+	caja.append(...bloques)
+	return caja
+}
+
+/** Corta los bloques cada vez que aparece un título de ese nivel. */
+const cortar = (bloques, nivel) =>
+	bloques.reduce((partes, bloque) => {
+		if (!partes.length || esTitulo(bloque, nivel)) partes.push([])
+		partes.at(-1).push(bloque)
+		return partes
+	}, [])
+
+/**
+ * Cada grupo (su título chico y su lista) se junta para que las columnas no lo
+ * partan. Y si el curso tiene varias partes con lista, cada una es una pestaña.
+ */
+function agrupar(raiz, curso) {
+	const bloques = [...raiz.querySelectorAll('.ce-block')]
+	const partes = cortar(bloques, 2).filter(conLista)
+	for (const parte of partes) {
+		const grupos = cortar(parte, 3).filter(conLista)
+		if (grupos.length < 2) continue
+		// Lo que sigue a la última lista habla de todas: va a lo ancho.
+		const ultimo = grupos.at(-1)
+		while (!conLista([ultimo.at(-1)])) ultimo.pop()
+		const cajas = grupos.map((g) => encajar(g, 'taar-grupo'))
+		encajar(cajas, 'taar-grupos')
+	}
+	if (partes.length > 1 && partes.every(([b]) => esTitulo(b, 2)))
+		ponerPestanas(partes, `taar-materiales:${curso}`)
+}
+
+function ponerPestanas(partes, clave) {
+	const titulos = partes.map(([b]) => b.textContent.trim())
+	const cajas = partes.map((parte) => {
+		// Los bloques ya pueden estar dentro de sus columnas: se mueve lo de afuera.
+		const sueltos = new Set(
+			parte.map((b) => b.closest('.taar-grupos') || b),
+		)
+		return encajar([...sueltos], 'taar-parte')
+	})
+	const barra = pieza('div', 'taar-pestanas', '')
+	barra.setAttribute('role', 'group')
+	barra.setAttribute('aria-label', __('Course sections'))
+	const botones = titulos.map((titulo, i) => {
+		const boton = pieza('button', 'taar-foco', '')
+		boton.type = 'button'
+		boton.textContent = titulo
+		boton.addEventListener('click', () => {
+			elegir(i)
+			try {
+				localStorage.setItem(clave, titulo)
+			} catch {
+				/* sin almacenamiento, la próxima vez abre en la primera */
+			}
+		})
+		return boton
+	})
+	const elegir = (cual) =>
+		cajas.forEach((caja, i) => {
+			caja.hidden = i !== cual
+			botones[i].setAttribute('aria-pressed', String(i === cual))
+		})
+	partes.forEach(([titulo]) => (titulo.hidden = true))
+	barra.append(...botones)
+	cajas[0].before(barra)
+	let guardada = null
+	try {
+		guardada = localStorage.getItem(clave)
+	} catch {
+		/* igual que arriba */
+	}
+	elegir(Math.max(0, titulos.indexOf(guardada)))
 }
