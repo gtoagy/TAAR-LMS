@@ -20,13 +20,6 @@
 				}}</span>
 			</router-link>
 			<div class="flex shrink-0 items-center gap-2">
-				<Tooltip v-if="canGoZen()" :text="__('Zen Mode')">
-					<Button @click="goFullScreen()">
-						<template #icon>
-							<span class="lucide-focus size-4" />
-						</template>
-					</Button>
-				</Tooltip>
 				<router-link
 					v-if="isAdmin"
 					:to="{
@@ -121,18 +114,12 @@
 					</Badge>
 				</div>
 			</div>
-			<div
-				v-else
-				ref="lessonContainer"
-				class="min-w-0 bg-surface-base"
-				:class="{ 'overflow-y-auto': zenModeEnabled }"
-			>
+			<div v-else class="min-w-0 bg-surface-base">
 				<div
 					class="taar-leccion taar-lectura"
 					:class="{
 						'taar-con-video': videoPrimero,
 						'taar-materiales': esMateriales,
-						'mx-auto w-full !pt-10 md:w-3/5': zenModeEnabled,
 						'pt-5': embedded,
 					}"
 				>
@@ -238,9 +225,7 @@
 						/>
 					</div>
 					<button
-						v-if="
-							lesson.data.membership && leccionCompletada && !zenModeEnabled
-						"
+						v-if="lesson.data.membership && leccionCompletada"
 						type="button"
 						class="taar-foco taar-pie min-h-11 self-start text-[0.9375rem] font-semibold text-ink-gray-6 underline"
 						@click="desmarcar"
@@ -254,7 +239,6 @@
 							(allowDiscussions || tabs.length > 1)
 						"
 						class="taar-enlaces-fuera mt-10 pb-5 pt-5 sm:pb-20 border-t px-5"
-						ref="discussionsContainer"
 					>
 						<TabButtons
 							v-if="tabs.length > 1"
@@ -380,7 +364,6 @@ import {
 	createResource,
 	TabButtons,
 	toast,
-	Tooltip,
 	usePageMeta,
 } from 'frappe-ui'
 import {
@@ -457,11 +440,8 @@ const CON_NOTAS_Y_PREGUNTAS = false
 const editor = ref(null)
 const instructorEditor = ref(null)
 const lessonProgress = ref(0)
-const lessonContainer = ref(null)
-const zenModeEnabled = ref(false)
 const showStatsDialog = ref(false)
 const hasQuiz = ref(false)
-const discussionsContainer = ref(null)
 const timer = ref(0)
 const { brand } = sessionStore()
 const sidebarStore = useSidebar()
@@ -511,12 +491,10 @@ const emit = defineEmits([
 ])
 
 // Exposed for the parent so the CourseEditor preview can render the same
-// Prev / Next / Zen-mode controls as the student header but place them in
+// Prev / Next controls as the student header but place them in
 // the page-level LayoutHeader instead of inside the lesson body.
 defineExpose({
 	switchLesson: (direction) => switchLesson(direction),
-	goFullScreen: () => goFullScreen(),
-	canGoZen: () => canGoZen(),
 	hasPrev: computed(() => Boolean(lesson.data?.prev)),
 	hasNext: computed(() => Boolean(lesson.data?.next)),
 	lessonHasVideo: () => lessonHasVideo.value,
@@ -541,7 +519,6 @@ onMounted(() => {
 		sidebarStore.isSidebarCollapsed = true
 		collapsedByLesson = true
 	}
-	document.addEventListener('fullscreenchange', attachFullscreenEvent)
 	socket.on('update_lesson_progress', (data) => {
 		if (data.course === props.courseName) {
 			lessonProgress.value = data.progress
@@ -568,23 +545,10 @@ const marcarPrimeraLeccion = () => {
 	call('taar_lms.api.marcar_paso', { paso: 'leccion' }).catch(() => {})
 }
 
-const attachFullscreenEvent = () => {
-	if (document.fullscreenElement) {
-		zenModeEnabled.value = true
-		allowDiscussions.value = false
-	} else {
-		zenModeEnabled.value = false
-		if (!hasQuiz.value) {
-			allowDiscussions.value = true
-		}
-	}
-}
-
 onBeforeUnmount(() => {
 	document.removeEventListener('click', abrirEnlacesDeFuera)
 	document.removeEventListener('visibilitychange', guardarAlSalir)
 	window.removeEventListener('message', alEntregarTarea)
-	document.removeEventListener('fullscreenchange', attachFullscreenEvent)
 	if (!props.embedded && collapsedByLesson)
 		sidebarStore.isSidebarCollapsed = false
 	trackVideoWatchDuration()
@@ -643,7 +607,7 @@ const checkQuiz = () => {
 	if (!editor.value && lesson.body) {
 		const quizRegex = /\{\{ Quiz\(".*"\) \}\}/
 		hasQuiz.value = quizRegex.test(lesson.body)
-		if (!hasQuiz.value && !zenModeEnabled) {
+		if (!hasQuiz.value) {
 			allowDiscussions.value = true
 		} else {
 			allowDiscussions.value = false
@@ -1206,7 +1170,6 @@ const checkIfDiscussionsAllowed = () => {
 
 	if (
 		!hasQuiz.value &&
-		!zenModeEnabled.value &&
 		(lesson.data?.membership ||
 			user.data?.is_moderator ||
 			user.data?.is_instructor)
@@ -1243,52 +1206,6 @@ const toggleInlineMenu = async () => {
 
 const showVideoStats = () => {
 	showStatsDialog.value = true
-}
-
-const canGoZen = () => {
-	// En el teléfono la pantalla completa no cambia nada: el navegador ya ocupa
-	// todo el alto, así que el botón solo ocupa sitio en una fila apretada.
-	if (isMobile.value) return false
-	if (
-		user.data?.is_moderator ||
-		user.data?.is_instructor ||
-		user.data?.is_evaluator
-	)
-		return true
-	if (lesson.data?.membership) return true
-	return false
-}
-
-const goFullScreen = () => {
-	if (lessonContainer.value.requestFullscreen) {
-		lessonContainer.value.requestFullscreen()
-	} else if (lessonContainer.value.mozRequestFullScreen) {
-		lessonContainer.value.mozRequestFullScreen()
-	} else if (lessonContainer.value.webkitRequestFullscreen) {
-		lessonContainer.value.webkitRequestFullscreen()
-	} else if (lessonContainer.value.msRequestFullscreen) {
-		lessonContainer.value.msRequestFullscreen()
-	}
-}
-
-const showDiscussionsInZenMode = () => {
-	if (allowDiscussions.value) {
-		allowDiscussions.value = false
-	} else {
-		allowDiscussions.value = true
-		currentTab.value = 'Community'
-		scrollDiscussionsIntoView()
-	}
-}
-
-const scrollDiscussionsIntoView = () => {
-	nextTick(() => {
-		discussionsContainer.value?.scrollIntoView({
-			behavior: 'smooth',
-			block: 'center',
-			inline: 'nearest',
-		})
-	})
 }
 
 const updateNotes = () => {
@@ -1462,7 +1379,7 @@ const terminar = async ({ celebrar = true } = {}) => {
 	}
 	document.querySelectorAll('.taar-leccion video').forEach((v) => v.pause())
 	plyrSources.value.forEach((p) => p.pause())
-	if (celebrar && paso.value && !zenModeEnabled.value) celebrando.value = true
+	if (celebrar && paso.value) celebrando.value = true
 	else seguir()
 }
 

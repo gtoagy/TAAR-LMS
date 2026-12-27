@@ -259,11 +259,9 @@ type CourseEditorApi = {
 	isDirty: ComputedRef<boolean>
 	hasPrev: ComputedRef<boolean>
 	hasNext: ComputedRef<boolean>
-	canGoZen: ComputedRef<boolean>
 	lessonHasVideo: ComputedRef<boolean>
 	previewPrev: () => void
 	previewNext: () => void
-	previewZen: () => void
 	openVideoStats: () => void
 	openAddChapter: () => void
 }
