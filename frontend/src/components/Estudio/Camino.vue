@@ -11,6 +11,16 @@
 			preserveAspectRatio="none"
 			class="absolute inset-0 h-full w-full overflow-visible"
 		>
+			<path
+				v-if="camino.entrada"
+				:d="camino.entrada"
+				fill="none"
+				stroke="var(--taar-trazo)"
+				stroke-width="2.5"
+				stroke-dasharray="2 9"
+				stroke-linecap="round"
+				vector-effect="non-scaling-stroke"
+			/>
 			<template v-for="(tramo, i) in camino.tramos" :key="i">
 				<g v-if="tramo.pintado" fill="none" stroke-linecap="round">
 					<path
@@ -53,6 +63,46 @@
 		</svg>
 
 		<ol>
+			<!-- La introducción abre el camino y ahí se queda, para volver a verla. No se
+			     pinta: no cuenta como paso. -->
+			<li v-if="camino.intro">
+				<router-link
+					:to="rutaDeLeccion(proyecto.curso, proyecto.intro.numero)"
+					class="taar-paso taar-foco"
+					:style="{ top: `${camino.intro.y}px` }"
+				>
+					<span
+						class="absolute grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[2.5px] border-[var(--taar-acento)] bg-[var(--taar-tarjeta)] text-[var(--taar-acento)]"
+						:style="{ left: `${camino.intro.x}%` }"
+					>
+						<component
+							:is="proyecto.intro.hecha ? Check : Play"
+							class="size-6"
+							:stroke-width="2.2"
+							aria-hidden="true"
+						/>
+					</span>
+					<span
+						class="absolute -translate-y-1/2"
+						:style="etiqueta(camino.intro.x)"
+					>
+						<strong
+							class="block text-[1.0625rem] font-bold leading-tight text-ink-gray-9"
+							>{{
+								proyecto.intro.hecha || hechos
+									? __('Introduction')
+									: __('Watch the introduction first')
+							}}</strong
+						>
+						<span
+							v-if="proyecto.intro.hecha"
+							class="text-[0.875rem] text-ink-gray-6"
+						>
+							{{ __('Watched') }}
+						</span>
+					</span>
+				</router-link>
+			</li>
 			<li v-for="(paso, i) in proyecto.pasos" :key="paso.leccion">
 				<template v-if="i === camino.actual">
 					<span
@@ -113,14 +163,6 @@
 							class="taar-boton mt-4"
 						>
 							{{ __('Paint this step') }}
-						</router-link>
-						<!-- La introducción no es un paso, pero quien empieza la necesita. -->
-						<router-link
-							v-if="i === 0 && proyecto.intro && !proyecto.intro.hecha"
-							:to="rutaDeLeccion(proyecto.curso, proyecto.intro.numero)"
-							class="taar-foco mt-2 flex min-h-11 items-center justify-center text-[0.9375rem] font-semibold text-ink-gray-9"
-						>
-							{{ __('Watch the introduction first') }}
 						</router-link>
 					</div>
 				</template>
@@ -238,7 +280,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useElementSize, useEventListener } from '@vueuse/core'
-import { Check } from 'lucide-vue-next'
+import { Check, Play } from 'lucide-vue-next'
 import PincelIcon from '@/components/Icons/PincelIcon.vue'
 import Boceto from '@/components/Estudio/Boceto.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
@@ -275,6 +317,7 @@ const camino = computed(() =>
 		props.proyecto.pasos,
 		height.value || 180,
 		terminado.value && !!props.proyecto.final,
+		!!props.proyecto.intro,
 	),
 )
 

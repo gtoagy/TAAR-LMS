@@ -36,4 +36,25 @@ describe('el camino del proyecto', () => {
 	it('un proyecto sin pasos no truena', () => {
 		expect(trazarCamino([]).tramos).toEqual([])
 	})
+
+	it('la introducción abre el camino sin encimarse, vaya en el paso que vaya', () => {
+		for (let hechos = 0; hechos <= 4; hechos++) {
+			const c = trazarCamino(pasos(hechos, 4), 180, hechos === 4, true)
+			const sin = trazarCamino(pasos(hechos, 4), 180, hechos === 4)
+			// El aro del paso actual mide 61 de radio, y el círculo de la intro, 28.
+			const radio = c.actual === 0 ? 61 : 36
+			expect(c.puntos[0].y - radio).toBeGreaterThan(c.intro.y + 28)
+			expect(c.intro.y - 28).toBeGreaterThanOrEqual(0)
+			// Todo lo demás baja parejo.
+			expect(c.alto - sin.alto).toBe(c.puntos[0].y - sin.puntos[0].y)
+			expect(c.tramos).toHaveLength(sin.tramos.length)
+		}
+	})
+
+	it('sin introducción el camino queda como estaba', () => {
+		const c = trazarCamino(pasos(1, 4), 180)
+		expect(c.intro).toBeNull()
+		expect(c.entrada).toBeNull()
+		expect(c.puntos[0].y).toBe(48)
+	})
 })

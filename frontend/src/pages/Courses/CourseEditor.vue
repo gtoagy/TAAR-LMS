@@ -376,7 +376,7 @@ function saveSelectedLesson() {
 const isDirty = computed(() => Boolean(lessonFormRef.value?.isDirty))
 
 // Preview-mode header controls, surfaced up to CourseDetail's top bar so
-// the moderator gets the same Prev / Next / Zen affordances students do.
+// the moderator gets the same Prev / Next affordances students do.
 // hasPrev/hasNext are derived from the outline (already loaded) instead of
 // the embedded Lesson child — otherwise the buttons flicker out on every
 // navigation while the child remounts and refetches.
@@ -394,15 +394,11 @@ const hasNext = computed(
 		selectedIndex.value >= 0 &&
 		selectedIndex.value < flatLessonNumbers.value.length - 1
 )
-const canGoZen = computed(() => Boolean(lessonViewRef.value?.canGoZen?.()))
 function previewPrev() {
 	lessonViewRef.value?.switchLesson?.('prev')
 }
 function previewNext() {
 	lessonViewRef.value?.switchLesson?.('next')
-}
-function previewZen() {
-	lessonViewRef.value?.goFullScreen?.()
 }
 // The active lesson component differs by mode: the editor form when editing,
 // the embedded lesson view when previewing. Both expose lessonHasVideo/name/
@@ -430,11 +426,9 @@ defineExpose({
 	isDirty,
 	hasPrev,
 	hasNext,
-	canGoZen,
 	lessonHasVideo,
 	previewPrev,
 	previewNext,
-	previewZen,
 	openVideoStats,
 	openAddChapter,
 })

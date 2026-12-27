@@ -12,21 +12,17 @@
 				<span class="taar-redondo">
 					<ArrowLeft class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</span>
-				<span class="truncate md:hidden">{{
-					donde || lesson.data.course_title
-				}}</span>
+				<span
+					class="truncate md:hidden"
+					:class="{ 'sr-only': conMateriales && muyAngosto }"
+				>
+					{{ donde || lesson.data.course_title }}
+				</span>
 				<span class="hidden truncate md:inline">{{
 					lesson.data.course_title
 				}}</span>
 			</router-link>
 			<div class="flex shrink-0 items-center gap-2">
-				<Tooltip v-if="canGoZen()" :text="__('Zen Mode')">
-					<Button @click="goFullScreen()">
-						<template #icon>
-							<span class="lucide-focus size-4" />
-						</template>
-					</Button>
-				</Tooltip>
 				<router-link
 					v-if="isAdmin"
 					:to="{
@@ -49,18 +45,8 @@
 					:class="{ 'hidden md:block': conMateriales }"
 					:courseName="courseName"
 				/>
-				<button
-					v-if="conMateriales"
-					type="button"
-					class="taar-foco flex h-11 items-center gap-2 rounded-full bg-[var(--taar-primary)] pe-3.5 ps-3 text-[0.9375rem] font-bold text-white md:hidden"
-					@click="mostrarMateriales = true"
-				>
-					<Package class="size-5" :stroke-width="1.7" aria-hidden="true" />
-					{{ __('Materials') }}
-				</button>
 				<!-- El temario, a un toque. En pantalla ancha vive en su columna. -->
 				<button
-					v-else-if="!proyecto"
 					type="button"
 					class="taar-foco taar-redondo md:hidden"
 					:aria-label="__('Course content')"
@@ -68,13 +54,28 @@
 				>
 					<List class="size-5" :stroke-width="1.7" aria-hidden="true" />
 				</button>
+				<button
+					v-if="conMateriales"
+					type="button"
+					class="taar-foco flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--taar-primary)] pe-3.5 ps-3 text-[0.9375rem] font-bold text-white hover:bg-[var(--taar-primary-hover)]"
+					:aria-expanded="mostrarMateriales"
+					@click="mostrarMateriales = !mostrarMateriales"
+				>
+					<Package class="size-5" :stroke-width="1.7" aria-hidden="true" />
+					{{ __('Materials') }}
+				</button>
 			</div>
 		</header>
 		<div
 			:class="
 				embedded
 					? 'grid h-full grid-cols-1'
-					: 'taar-hoja-leccion grid flex-1 grid-cols-1 content-start md:grid-cols-[minmax(0,1fr)_15.5rem] md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]'
+					: [
+							'taar-hoja-leccion grid flex-1 grid-cols-1 content-start md:gap-8 md:px-10 md:pb-12 xl:max-w-[76rem]',
+							materialesEncima
+								? 'md:grid-cols-[minmax(0,1fr)_21rem]'
+								: 'md:grid-cols-[minmax(0,1fr)_15.5rem]',
+						]
 			"
 		>
 			<div v-if="lesson.data.no_preview">
@@ -121,18 +122,12 @@
 					</Badge>
 				</div>
 			</div>
-			<div
-				v-else
-				ref="lessonContainer"
-				class="min-w-0 bg-surface-base"
-				:class="{ 'overflow-y-auto': zenModeEnabled }"
-			>
+			<div v-else class="min-w-0 bg-surface-base">
 				<div
 					class="taar-leccion taar-lectura"
 					:class="{
 						'taar-con-video': videoPrimero,
 						'taar-materiales': esMateriales,
-						'mx-auto w-full !pt-10 md:w-3/5': zenModeEnabled,
 						'pt-5': embedded,
 					}"
 				>
@@ -238,9 +233,7 @@
 						/>
 					</div>
 					<button
-						v-if="
-							lesson.data.membership && leccionCompletada && !zenModeEnabled
-						"
+						v-if="lesson.data.membership && leccionCompletada"
 						type="button"
 						class="taar-foco taar-pie min-h-11 self-start text-[0.9375rem] font-semibold text-ink-gray-6 underline"
 						@click="desmarcar"
@@ -254,7 +247,6 @@
 							(allowDiscussions || tabs.length > 1)
 						"
 						class="taar-enlaces-fuera mt-10 pb-5 pt-5 sm:pb-20 border-t px-5"
-						ref="discussionsContainer"
 					>
 						<TabButtons
 							v-if="tabs.length > 1"
@@ -285,12 +277,29 @@
 			<div v-if="!embedded" class="hidden md:block">
 				<ColumnaProyecto
 					v-if="proyecto && !isMobile"
+					:class="{ invisible: materialesEncima }"
 					:camino="proyecto"
 					:abierto="numero"
 					:sesion="sesionesEnVivo.data?.proxima"
 				/>
 				<div
-					v-else-if="!proyecto"
+					v-else-if="temario && !isMobile"
+					class="sticky top-6 flex max-h-[calc(100vh-7.5rem)] flex-col text-ink-gray-9"
+					:class="{ invisible: materialesEncima }"
+				>
+					<h2 class="taar-titulo mb-3 px-3 text-[1.375rem]">
+						{{ __('Lessons') }}
+					</h2>
+					<div class="min-h-0 flex-1 overflow-y-auto">
+						<TemarioCurso
+							:camino="temario"
+							:abierto="numero"
+							:progreso="lesson.data.membership ? lessonProgress || 0 : null"
+						/>
+					</div>
+				</div>
+				<div
+					v-else-if="sinCamino"
 					class="taar-tarjeta sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto"
 				>
 					<StudentLessonSidebar
@@ -330,12 +339,47 @@
 		:textoSiguiente="embedded ? '' : textoDeSeguir"
 		@siguiente="terminar({ celebrar: false })"
 	/>
+	<!-- En la computadora van al lado, para leerlos sin tapar el video. -->
+	<PanelLateral
+		v-if="conMateriales && caben"
+		v-model="mostrarMateriales"
+		:titulo="__('Materials')"
+		libre
+	>
+		<Materiales
+			:key="materiales"
+			class="px-6 pb-8"
+			:curso="courseName"
+			:numero="materiales"
+		/>
+	</PanelLateral>
 	<Hoja
-		v-if="conMateriales"
+		v-else-if="conMateriales"
 		v-model="mostrarMateriales"
 		:titulo="__('Materials')"
 	>
-		<Materiales :curso="courseName" :numero="proyecto.materiales" />
+		<Materiales :key="materiales" :curso="courseName" :numero="materiales" />
+	</Hoja>
+	<Hoja
+		v-if="proyecto || temario"
+		v-model="mostrarTemario"
+		:titulo="__('Course content')"
+	>
+		<TemarioProyecto
+			v-if="proyecto"
+			class="-mx-3"
+			:camino="proyecto"
+			:abierto="numero"
+			@click="mostrarTemario = false"
+		/>
+		<TemarioCurso
+			v-else
+			class="-mx-3"
+			:camino="temario"
+			:abierto="numero"
+			:progreso="lesson.data.membership ? lessonProgress || 0 : null"
+			@click="(e) => e.target.closest('a') && (mostrarTemario = false)"
+		/>
 	</Hoja>
 	<PasoTerminado
 		v-if="celebrando"
@@ -346,7 +390,10 @@
 		@terminar="router.push({ name: 'Home' })"
 		@cerrar="celebrando = false"
 	/>
-	<PanelLateral v-if="lesson.data && !embedded" v-model="mostrarTemario">
+	<PanelLateral
+		v-if="lesson.data && !embedded && !proyecto && !temario"
+		v-model="mostrarTemario"
+	>
 		<StudentLessonSidebar
 			:courseName="courseName"
 			:courseTitle="lesson.data.course_title"
@@ -380,7 +427,6 @@ import {
 	createResource,
 	TabButtons,
 	toast,
-	Tooltip,
 	usePageMeta,
 } from 'frappe-ui'
 import {
@@ -412,10 +458,14 @@ import {
 	shouldAttachVideoFallback,
 } from '@/utils/lessonProgress'
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
+import { useMediaQuery } from '@vueuse/core'
+import { materialesPara } from '@/utils/temario'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import MandosVideo from '@/components/Estudio/MandosVideo.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
+import TemarioCurso from '@/components/Estudio/TemarioCurso.vue'
+import TemarioProyecto from '@/components/Estudio/TemarioProyecto.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
 import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
@@ -457,11 +507,8 @@ const CON_NOTAS_Y_PREGUNTAS = false
 const editor = ref(null)
 const instructorEditor = ref(null)
 const lessonProgress = ref(0)
-const lessonContainer = ref(null)
-const zenModeEnabled = ref(false)
 const showStatsDialog = ref(false)
 const hasQuiz = ref(false)
-const discussionsContainer = ref(null)
 const timer = ref(0)
 const { brand } = sessionStore()
 const sidebarStore = useSidebar()
@@ -511,12 +558,10 @@ const emit = defineEmits([
 ])
 
 // Exposed for the parent so the CourseEditor preview can render the same
-// Prev / Next / Zen-mode controls as the student header but place them in
+// Prev / Next controls as the student header but place them in
 // the page-level LayoutHeader instead of inside the lesson body.
 defineExpose({
 	switchLesson: (direction) => switchLesson(direction),
-	goFullScreen: () => goFullScreen(),
-	canGoZen: () => canGoZen(),
 	hasPrev: computed(() => Boolean(lesson.data?.prev)),
 	hasNext: computed(() => Boolean(lesson.data?.next)),
 	lessonHasVideo: () => lessonHasVideo.value,
@@ -541,7 +586,6 @@ onMounted(() => {
 		sidebarStore.isSidebarCollapsed = true
 		collapsedByLesson = true
 	}
-	document.addEventListener('fullscreenchange', attachFullscreenEvent)
 	socket.on('update_lesson_progress', (data) => {
 		if (data.course === props.courseName) {
 			lessonProgress.value = data.progress
@@ -568,23 +612,10 @@ const marcarPrimeraLeccion = () => {
 	call('taar_lms.api.marcar_paso', { paso: 'leccion' }).catch(() => {})
 }
 
-const attachFullscreenEvent = () => {
-	if (document.fullscreenElement) {
-		zenModeEnabled.value = true
-		allowDiscussions.value = false
-	} else {
-		zenModeEnabled.value = false
-		if (!hasQuiz.value) {
-			allowDiscussions.value = true
-		}
-	}
-}
-
 onBeforeUnmount(() => {
 	document.removeEventListener('click', abrirEnlacesDeFuera)
 	document.removeEventListener('visibilitychange', guardarAlSalir)
 	window.removeEventListener('message', alEntregarTarea)
-	document.removeEventListener('fullscreenchange', attachFullscreenEvent)
 	if (!props.embedded && collapsedByLesson)
 		sidebarStore.isSidebarCollapsed = false
 	trackVideoWatchDuration()
@@ -643,7 +674,7 @@ const checkQuiz = () => {
 	if (!editor.value && lesson.body) {
 		const quizRegex = /\{\{ Quiz\(".*"\) \}\}/
 		hasQuiz.value = quizRegex.test(lesson.body)
-		if (!hasQuiz.value && !zenModeEnabled) {
+		if (!hasQuiz.value) {
 			allowDiscussions.value = true
 		} else {
 			allowDiscussions.value = false
@@ -1206,7 +1237,6 @@ const checkIfDiscussionsAllowed = () => {
 
 	if (
 		!hasQuiz.value &&
-		!zenModeEnabled.value &&
 		(lesson.data?.membership ||
 			user.data?.is_moderator ||
 			user.data?.is_instructor)
@@ -1243,52 +1273,6 @@ const toggleInlineMenu = async () => {
 
 const showVideoStats = () => {
 	showStatsDialog.value = true
-}
-
-const canGoZen = () => {
-	// En el teléfono la pantalla completa no cambia nada: el navegador ya ocupa
-	// todo el alto, así que el botón solo ocupa sitio en una fila apretada.
-	if (isMobile.value) return false
-	if (
-		user.data?.is_moderator ||
-		user.data?.is_instructor ||
-		user.data?.is_evaluator
-	)
-		return true
-	if (lesson.data?.membership) return true
-	return false
-}
-
-const goFullScreen = () => {
-	if (lessonContainer.value.requestFullscreen) {
-		lessonContainer.value.requestFullscreen()
-	} else if (lessonContainer.value.mozRequestFullScreen) {
-		lessonContainer.value.mozRequestFullScreen()
-	} else if (lessonContainer.value.webkitRequestFullscreen) {
-		lessonContainer.value.webkitRequestFullscreen()
-	} else if (lessonContainer.value.msRequestFullscreen) {
-		lessonContainer.value.msRequestFullscreen()
-	}
-}
-
-const showDiscussionsInZenMode = () => {
-	if (allowDiscussions.value) {
-		allowDiscussions.value = false
-	} else {
-		allowDiscussions.value = true
-		currentTab.value = 'Community'
-		scrollDiscussionsIntoView()
-	}
-}
-
-const scrollDiscussionsIntoView = () => {
-	nextTick(() => {
-		discussionsContainer.value?.scrollIntoView({
-			behavior: 'smooth',
-			block: 'center',
-			inline: 'nearest',
-		})
-	})
 }
 
 const updateNotes = () => {
@@ -1331,6 +1315,14 @@ watch(allowDiscussions, () => {
 
 const numero = computed(() => `${props.chapterNumber}-${props.lessonNumber}`)
 const mostrarMateriales = ref(false)
+/** Hay ancho para abrir los materiales junto al video. */
+const caben = useMediaQuery('(min-width: 1024px)')
+/** Y sobra para no tapar los pasos: el menú, la lección y el panel, lado a lado. */
+const sobra = useMediaQuery('(min-width: 1840px)')
+/** El panel cae sobre los pasos: el video le hace lugar y ellos no se asoman a medias. */
+const materialesEncima = computed(
+	() => mostrarMateriales.value && caben.value && !sobra.value
+)
 const celebrando = ref(false)
 const terminando = ref(false)
 // Si la lección ya estaba hecha al abrirla. El video la da por vista solo, y
@@ -1344,35 +1336,77 @@ const pedirCamino = () => {
 	pedirSesiones()
 }
 
-/** El camino, solo en los proyectos del mes: en un curso largo no caben manchas. */
+// La que se acaba de marcar o desmarcar se ve al momento, sin volver a pedir el camino.
+const alDia = (x, campo) => {
+	if (x?.leccion && x.leccion === uncompletedLesson.value)
+		return { ...x, [campo]: false }
+	if (x?.leccion && x.leccion === completedLesson.value)
+		return { ...x, [campo]: true }
+	return x
+}
+const delCurso = computed(() =>
+	camino.data?.curso === props.courseName ? camino.data : null,
+)
+/** El camino de un proyecto del mes, con sus pasos como manchas. */
 const proyecto = computed(() => {
-	const c = camino.data
-	if (!c?.es_proyecto || c.curso !== props.courseName || !c.pasos.length)
-		return null
+	const c = delCurso.value
+	if (!c?.es_proyecto || !c.pasos.length) return null
 	return {
 		...c,
-		pasos: c.pasos.map((p) =>
-			p.leccion === lesson.data?.name && lesson.data?.membership
-				? { ...p, hecho: leccionCompletada.value }
-				: p,
-		),
+		intro: alDia(c.intro, 'hecha'),
+		pasos: c.pasos.map((p) => alDia(p, 'hecho')),
+		otras: c.otras?.map((o) => alDia(o, 'hecha')),
 	}
 })
+/** El temario de los demás cursos, por capítulos. */
+const temario = computed(() => {
+	const c = delCurso.value
+	if (!c?.capitulos) return null
+	return {
+		...c,
+		capitulos: c.capitulos.map((cap) => ({
+			...cap,
+			lecciones: cap.lecciones.map((l) => alDia(l, 'hecha')),
+		})),
+	}
+})
+/** Quien mira sin estar inscrito no tiene camino: ve el temario con sus candados. */
+const sinCamino = computed(
+	() =>
+		!proyecto.value &&
+		!temario.value &&
+		(!user.data ||
+			lesson.data?.no_preview ||
+			!!camino.error ||
+			(camino.fetched && !camino.loading)),
+)
 const ordenDelPaso = computed(
 	() => proyecto.value?.pasos.findIndex((p) => p.numero === numero.value) ?? -1,
 )
 const paso = computed(() => proyecto.value?.pasos[ordenDelPaso.value])
-const conMateriales = computed(
-	() =>
-		!props.embedded &&
-		!!proyecto.value?.materiales &&
-		proyecto.value.materiales !== numero.value,
-)
+/** La lección de donde sale la lista de materiales que toca aquí. */
+const materiales = computed(() => {
+	const c = proyecto.value || temario.value
+	return c && !props.embedded ? materialesPara(c, numero.value) : ''
+})
+const conMateriales = computed(() => !!materiales.value)
 
-/** «Paso 4 de 6» o «Lección 5 de 17». */
+// En la lección de materiales no hay botón, y al cambiar el ancho cambia la pieza:
+// lo que estaba abierto se cierra en vez de reaparecer solo.
+watch([conMateriales, caben], () => (mostrarMateriales.value = false))
+
+/**
+ * «Paso 4 de 6» o «Lección 5 de 17». Con el botón de materiales al lado no cabe
+ * entero: se queda en la cuenta, que en el teléfono más angosto solo se oye.
+ */
+const angosto = useMediaQuery('(max-width: 24rem)')
+const muyAngosto = useMediaQuery('(max-width: 22rem)')
 const donde = computed(() => {
+	const cuenta = '{0} of {1}'
 	if (paso.value)
-		return __('Step {0} of {1}').format(
+		return __(
+			conMateriales.value && angosto.value ? cuenta : 'Step {0} of {1}',
+		).format(
 			ordenDelPaso.value + 1,
 			proyecto.value.pasos.length,
 		)
@@ -1380,7 +1414,10 @@ const donde = computed(() => {
 		camino.data?.curso === props.courseName ? camino.data.lecciones : []
 	const i = todas.indexOf(numero.value)
 	if (proyecto.value || i === -1) return ''
-	return __('Lesson {0} of {1}').format(i + 1, todas.length)
+	return __(conMateriales.value ? cuenta : 'Lesson {0} of {1}').format(
+		i + 1,
+		todas.length,
+	)
 })
 
 const volver = computed(() =>
@@ -1462,7 +1499,7 @@ const terminar = async ({ celebrar = true } = {}) => {
 	}
 	document.querySelectorAll('.taar-leccion video').forEach((v) => v.pause())
 	plyrSources.value.forEach((p) => p.pause())
-	if (celebrar && paso.value && !zenModeEnabled.value) celebrando.value = true
+	if (celebrar && paso.value) celebrando.value = true
 	else seguir()
 }
 

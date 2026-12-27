@@ -1,6 +1,6 @@
 <template>
-	<!-- La lección «Lista de materiales» tal como se escribió, con sus viñetas y
-	     sus archivos: así nunca hay dos listas que mantener. -->
+	<!-- La lista tal como se escribió en su lección, con sus viñetas y sus archivos:
+	     así nunca hay dos listas que mantener. -->
 	<div>
 		<div
 			v-if="leccion.loading && !leccion.data"
@@ -27,6 +27,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorJS from '@editorjs/editorjs'
 import { createResource, LoadingIndicator } from 'frappe-ui'
 import { getEditorTools, sanitizeEditorJs } from '@/utils'
+import { soloMateriales } from '@/utils/temario'
 
 const props = defineProps({
 	curso: { type: String, required: true },
@@ -46,16 +47,21 @@ let editor = null
 const pintar = () => {
 	const contenido = leccion.data?.content
 	if (!contenido || !lugar.value || editor) return
+	const data = sanitizeEditorJs(JSON.parse(contenido))
 	editor = new EditorJS({
 		holder: lugar.value,
 		tools: getEditorTools(),
-		data: sanitizeEditorJs(JSON.parse(contenido)),
+		data: { ...data, blocks: soloMateriales(data.blocks) },
 		readOnly: true,
 	})
 	editor.isReady.then(() => {
 		const [primero] = lugar.value?.querySelectorAll('.ce-block') || []
 		// El bloque vacío que el editor mete antes del primero (ver Lesson.vue).
-		if (primero && !primero.querySelector('.cdx-block') && !primero.textContent)
+		if (
+			primero &&
+			!primero.textContent.trim() &&
+			!primero.querySelector('.cdx-block:not(.ce-paragraph), img')
+		)
 			primero.hidden = true
 	})
 }
