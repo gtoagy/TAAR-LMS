@@ -101,6 +101,11 @@ const routes = [
 		component: () => import('@/pages/Soporte.vue'),
 	},
 	{
+		path: '/opiniones',
+		name: 'Opiniones',
+		component: () => import('@/pages/Opiniones.vue'),
+	},
+	{
 		path: '/seguimiento',
 		name: 'Seguimiento',
 		component: () => import('@/pages/Seguimiento.vue'),

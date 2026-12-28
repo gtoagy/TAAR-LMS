@@ -1,5 +1,6 @@
 <template>
 	<div>
+		<slot v-if="certificados.data?.length" name="titulo" />
 		<ul v-if="certificados.data?.length" class="grid gap-3.5 sm:grid-cols-2">
 			<li v-for="c in certificados.data" :key="c.name">
 				<a

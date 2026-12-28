@@ -699,6 +699,17 @@ const getSidebarItems = (forMobile = false) => {
 							userResource?.data?.is_system_manager
 						),
 				},
+				{
+					label: 'Opinions',
+					icon: 'MessageSquareHeart',
+					to: 'Opiniones',
+					activeFor: ['Opiniones'],
+					condition: () =>
+						!!(
+							userResource?.data?.is_moderator ||
+							userResource?.data?.is_system_manager
+						),
+				},
 			],
 		},
 	]

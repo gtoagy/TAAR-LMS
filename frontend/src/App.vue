@@ -22,6 +22,7 @@
 			v-model="mostrarAsistente"
 			:session-id="sessionIdPago"
 		/>
+		<PideOpinion v-if="!vista && !noSidebar" :callada="mostrarAsistente" />
 		<PastillaVista v-if="vista" />
 		<HojaVista v-else-if="userResource.data?.is_system_manager" />
 		<Dialogs />
@@ -55,6 +56,9 @@ const BienvenidaPago = defineAsyncComponent(
 
 const HojaVista = defineAsyncComponent(
 	() => import('@/components/Estudio/HojaVista.vue'),
+)
+const PideOpinion = defineAsyncComponent(
+	() => import('@/components/Estudio/PideOpinion.vue'),
 )
 const PastillaVista = defineAsyncComponent(
 	() => import('@/components/Estudio/PastillaVista.vue'),

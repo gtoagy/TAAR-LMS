@@ -15,12 +15,15 @@
 </template>
 <script setup>
 import { Breadcrumbs, createResource, usePageMeta } from 'frappe-ui'
-import { computed, inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted } from 'vue'
 import { sessionStore } from '../stores/session'
 import Assignment from '@/components/Assignment.vue'
 
 const user = inject('$user')
-const fromLesson = ref(false)
+// Desde el principio: con ella la tarea sabe que va dentro de una lección.
+const fromLesson = !!new URLSearchParams(window.location.search).get(
+	'fromLesson',
+)
 const { brand } = sessionStore()
 
 const props = defineProps({
@@ -49,10 +52,6 @@ const title = createResource({
 onMounted(() => {
 	if (!user.data) {
 		window.location.href = '/login'
-	}
-
-	if (new URLSearchParams(window.location.search).get('fromLesson')) {
-		fromLesson.value = true
 	}
 })
 

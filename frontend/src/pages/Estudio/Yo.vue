@@ -168,7 +168,7 @@
 					<FilaYo
 						icono="Award"
 						:titulo="__('Achievements')"
-						:detalle="certificados"
+						:detalle="cuantasMedallas"
 						:ruta="{ name: 'Logros' }"
 					/>
 					<FilaYo
@@ -201,6 +201,12 @@
 					icono="Users"
 					:titulo="__('Community')"
 					:href="enlacesDeAyuda.data.comunidad"
+				/>
+				<FilaYo
+					v-if="session.isLoggedIn && !vista"
+					icono="Lightbulb"
+					:titulo="__('Tell us what to improve')"
+					:accion="() => (opinando = true)"
 				/>
 				<FilaYo icono="Sun" :titulo="__('Theme')">
 					<span
@@ -251,6 +257,9 @@
 			</section>
 		</div>
 		<HojaPerfil v-if="session.isLoggedIn" v-model="editando" />
+		<Hoja v-model="opinando" :titulo="__('How is TanArtistic going for you?')">
+			<FormularioOpinion class="pt-3" origen="Yo" @listo="opinando = false" />
+		</Hoja>
 	</div>
 </template>
 
@@ -260,6 +269,8 @@ import { LoadingIndicator, usePageMeta } from 'frappe-ui'
 import { Camera, ChevronRight, Pencil } from 'lucide-vue-next'
 import FilaYo from '@/components/Estudio/FilaYo.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
+import FormularioOpinion from '@/components/Estudio/FormularioOpinion.vue'
+import Hoja from '@/components/Estudio/Hoja.vue'
 import HojaPerfil from '@/components/Estudio/HojaPerfil.vue'
 import Polaroid from '@/components/Estudio/Polaroid.vue'
 import Retrato from '@/components/Estudio/Retrato.vue'
@@ -270,9 +281,10 @@ import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
 import { useScreenSize } from '@/utils/composables'
 import { useNavegacionMovil } from '@/utils/navegacionMovil'
 import { applyTheme, theme } from '@/utils/theme'
-import { eligiendoVista } from '@/utils/vistaEstudiante'
+import { eligiendoVista, vista } from '@/utils/vistaEstudiante'
 import {
 	esDelEquipo,
+	medallas,
 	membresia,
 	mesDe,
 	misObras,
@@ -295,6 +307,7 @@ const TEMAS = [
 const session = sessionStore()
 const { userResource } = usersStore()
 const editando = ref(false)
+const opinando = ref(false)
 const { isMobile } = useScreenSize()
 const { administrar } = useNavegacionMovil()
 const { noLeidas, contador } = useAvisosSinLeer()
@@ -303,6 +316,7 @@ onMounted(() => {
 	pedirEnlacesDeAyuda()
 	if (!session.isLoggedIn) return
 	misObras.fetch()
+	medallas.fetch()
 	membresia.fetch()
 })
 
@@ -320,10 +334,10 @@ const cuantasObras = computed(() => {
 	if (!n) return __('No finished pieces yet')
 	return n === 1 ? __('1 finished piece') : __('{0} finished pieces').format(n)
 })
-const certificados = computed(() => {
-	const n = misObras.data?.certificados
+const cuantasMedallas = computed(() => {
+	const n = medallas.data?.ganadas.length
 	if (!n) return ''
-	return n === 1 ? __('1 certificate') : __('{0} certificates').format(n)
+	return n === 1 ? __('1 medal') : __('{0} medals').format(n)
 })
 
 const destinoDe = (item) => {

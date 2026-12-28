@@ -391,6 +391,11 @@
 		@terminar="router.push({ name: 'Home' })"
 		@cerrar="celebrando = false"
 	/>
+	<MedallaGanada
+		v-if="medallaGanada"
+		:medalla="medallaGanada"
+		@cerrar="cerrarMedalla"
+	/>
 	<PanelLateral
 		v-if="lesson.data && !embedded && !proyecto && !temario"
 		v-model="mostrarTemario"
@@ -431,6 +436,7 @@ import {
 	usePageMeta,
 } from 'frappe-ui'
 import {
+	defineAsyncComponent,
 	computed,
 	watch,
 	inject,
@@ -788,6 +794,8 @@ const alEntregarTarea = (e) => {
 		return
 	leccionDetenida = null
 	markProgress()
+	const { medalla } = delCurso.value || {}
+	if (medalla?.con === 'foto' && medalla.numero === numero.value) ganarMedalla()
 }
 
 // El botón manual habla con el servidor por su cuenta y vuelve con el
@@ -1462,6 +1470,39 @@ const textoDelBoton = computed(() => {
 	return paso.value ? __('I finished this step') : __('I finished this lesson')
 })
 
+const MedallaGanada = defineAsyncComponent(
+	() => import('@/components/Estudio/MedallaGanada.vue'),
+)
+/** La medalla del curso, en el momento de ganarla (taar_lms/estudio.py). */
+const medallaGanada = ref(null)
+const ganarMedalla = () => {
+	const c = delCurso.value
+	if (!c || c.medalla.fecha) return false
+	c.medalla.fecha = new Date().toISOString()
+	medallaGanada.value = {
+		curso: c.curso,
+		nombre: c.corto,
+		seccion: c.seccion,
+		portada: c.portada,
+		con: c.medalla.con,
+	}
+	return true
+}
+/** Donde no se pide foto, la da la última lección que faltaba. */
+const eraLaUltima = () => {
+	const { medalla } = delCurso.value || {}
+	return (
+		medalla?.con === 'lecciones' &&
+		medalla.faltan.length === 1 &&
+		medalla.faltan[0] === lesson.data?.name
+	)
+}
+const cerrarMedalla = () => {
+	const { con } = medallaGanada.value
+	medallaGanada.value = null
+	if (con === 'lecciones') seguir()
+}
+
 const seguir = () => {
 	celebrando.value = false
 	if (lesson.data?.next) switchLesson('next')
@@ -1507,7 +1548,10 @@ const terminar = async ({ celebrar = true } = {}) => {
 	}
 	document.querySelectorAll('.taar-leccion video').forEach((v) => v.pause())
 	plyrSources.value.forEach((p) => p.pause())
-	if (celebrar && paso.value) celebrando.value = true
+	if (eraLaUltima() && ganarMedalla()) {
+		// En pantalla completa solo se ve el video.
+		if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+	} else if (celebrar && paso.value) celebrando.value = true
 	else seguir()
 }
 

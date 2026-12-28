@@ -1,5 +1,5 @@
 <template>
-	<div v-if="reviews.data?.length || membership" class="mt-12">
+	<div v-if="reviews.data?.length || (primera && membership)" class="mt-12">
 		<div class="flex items-center justify-between gap-3 mb-8">
 			<div v-if="reviews.data?.length" class="flex items-center gap-2">
 				<LucideStar class="size-5 text-transparent fill-yellow-500" />
@@ -133,6 +133,8 @@ const props = defineProps<{
 	courseName: string
 	avg_rating?: string
 	membership?: Membership | null
+	/** Sin reseñas todavía, invita a escribir la primera. */
+	primera?: boolean
 }>()
 
 const hasReviewed = createResource({

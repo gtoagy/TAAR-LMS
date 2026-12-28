@@ -1,62 +1,87 @@
 <template>
+	<!-- El curso en una sola página: qué es, por dónde va y sus lecciones. En el
+	     celular, la foto a todo lo ancho; en la computadora, a la derecha con el
+	     avance y el botón, que se quedan a la vista. -->
 	<div class="w-full px-5 pb-10 pt-[1.125rem] sm:px-10 sm:pt-9">
-		<div class="mx-auto max-w-[66rem] lg:mx-0">
-			<Encabezado :titulo="curso.title" :volver="{ name: 'Courses' }">
-				<BotonIniciarSesion v-if="isMobile" />
-			</Encabezado>
-
-			<div
-				class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
-			>
-				<div class="lg:order-2">
+		<div
+			class="mx-auto flex max-w-[66rem] flex-col lg:mx-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,23.75rem)] lg:items-start lg:gap-x-14"
+		>
+			<div class="contents lg:sticky lg:top-9 lg:order-2 lg:block">
+				<div
+					class="relative -mx-5 mb-5 overflow-hidden sm:mx-0 sm:rounded-[1.125rem]"
+					:class="{ '-mt-[1.125rem] sm:mt-0': !equipo }"
+				>
 					<img
 						v-if="!curso.video_link"
 						v-foto-entera
 						:src="curso.image"
 						:alt="curso.title"
-						class="taar-foto aspect-[5/3] w-full rounded-[1.125rem] object-cover"
+						class="taar-foto aspect-[4/3] w-full object-cover sm:max-lg:aspect-[2/1]"
 					/>
-					<div v-else class="overflow-hidden rounded-[1.125rem]">
-						<VideoPreview
-							:video-link="curso.video_link"
-							:fallback-image="curso.image"
-						/>
+					<VideoPreview
+						v-else
+						:video-link="curso.video_link"
+						:fallback-image="curso.image"
+					/>
+					<div
+						v-if="!equipo"
+						class="pointer-events-none absolute inset-x-4 top-4 flex justify-between lg:hidden"
+					>
+						<router-link
+							:to="{ name: 'Courses' }"
+							class="taar-foco taar-redondo pointer-events-auto bg-surface-base"
+							:aria-label="__('Back')"
+						>
+							<ChevronLeft
+								class="size-5"
+								:stroke-width="1.7"
+								aria-hidden="true"
+							/>
+						</router-link>
+						<BotonIniciarSesion v-if="isMobile" class="pointer-events-auto" />
 					</div>
+				</div>
 
+				<div class="order-2 mb-8 mt-4 lg:mb-0 lg:mt-0">
 					<!-- Ya es suyo: por dónde va. -->
-					<template v-if="curso.membership">
-						<div class="mt-5">
+					<template v-if="entra">
+						<template v-if="ficha.data?.hechas">
 							<BarraAvance :avance="avance" />
-							<p class="mt-2 text-[0.9375rem] text-ink-gray-6">
+							<p class="mb-3.5 mt-2 text-[0.9375rem] text-ink-gray-6">
 								{{
-									avance === 100
-										? __('Finished')
-										: avance
-											? __('You are {0}% through').format(avance)
-											: __('Not started')
+									ficha.data.sigue
+										? __('{0} of {1} lessons').format(
+												ficha.data.hechas,
+												ficha.data.lecciones,
+											)
+										: __('Finished')
 								}}
 							</p>
-						</div>
+						</template>
 						<router-link
-							v-if="curso.lessons"
+							v-if="ficha.data?.lecciones || curso.lessons"
 							:to="rutaDeLeccion(curso.name, seguirEn)"
-							class="taar-boton mt-4"
+							class="taar-boton"
 						>
 							{{
-								avance === 100
-									? __('Watch it again')
-									: avance
+								!ficha.data?.hechas
+									? __('Go paint')
+									: ficha.data.sigue
 										? __('Keep painting')
-										: __('Go paint')
+										: __('Watch it again')
 							}}
 							<ArrowRight class="size-5" :stroke-width="2" aria-hidden="true" />
 						</router-link>
-						<CertificationLinks :courseName="curso.name" class="mt-3 w-full" />
+						<CertificationLinks
+							v-if="curso.membership"
+							:courseName="curso.name"
+							class="mt-3 w-full"
+						/>
 					</template>
 
 					<p
 						v-else-if="curso.disable_self_learning || curso.upcoming"
-						class="mt-5 text-[1.0625rem] leading-normal text-ink-gray-7"
+						class="text-[1.0625rem] leading-normal text-ink-gray-7"
 					>
 						{{
 							curso.upcoming
@@ -65,39 +90,49 @@
 						}}
 					</p>
 
-					<!-- Todavía no: qué opciones hay, y ninguna que ya tenga pagada. -->
+					<!-- Todavía no: con qué viene y un solo botón. -->
 					<template v-else-if="acceso.data && membresia.data">
 						<p
 							v-if="cubierto"
-							class="mt-5 text-[1.0625rem] leading-normal text-ink-gray-8"
+							class="text-[1.0625rem] leading-normal text-ink-gray-8"
 						>
 							{{ __('This course is already included in your membership.') }}
 							{{ __('If it does not open, write to us on WhatsApp.') }}
 						</p>
-						<template v-else-if="porPagar">
-							<p class="mt-5 text-[1.0625rem] leading-normal text-ink-gray-8">
-								<template v-if="acceso.data.is_member">
-									{{ __('This course does not come with your monthly pass.') }}
-								</template>
-								{{ __('Choose how you want to have it:') }}
+						<template v-else-if="oferta">
+							<p class="mb-3.5 text-[1rem] leading-normal text-ink-gray-7">
+								<strong class="font-bold text-ink-gray-9">{{
+									oferta.titulo
+								}}</strong>
+								{{ oferta.detalle }}
 							</p>
-							<div class="mt-5 grid gap-5">
-								<TarjetaPase v-if="pase" destacada v-bind="pase" />
-								<TarjetaPase
-									v-if="acceso.data.venta_individual"
-									:destacada="!pase"
-									:titulo="__('Only this course')"
-									:detalle="__('A single payment and it is yours forever.')"
-									:precio="acceso.data.price_display"
-									:boton="__('Buy the course')"
-									:href="`/comprar/curso/${encodeURIComponent(curso.name)}?volver=${volver}`"
+							<component
+								:is="oferta.ruta ? 'router-link' : 'a'"
+								:to="oferta.ruta"
+								:href="oferta.href"
+								class="taar-boton"
+							>
+								{{ oferta.boton }}
+								<ArrowRight
+									class="size-5"
+									:stroke-width="2"
+									aria-hidden="true"
 								/>
-							</div>
+							</component>
+							<a
+								v-if="oferta !== suelto && suelto"
+								:href="suelto.href"
+								class="taar-boton taar-boton-claro mt-3"
+							>
+								{{
+									__('Only this course, {0}').format(acceso.data.price_display)
+								}}
+							</a>
 						</template>
 						<button
 							v-else
 							type="button"
-							class="taar-boton mt-5"
+							class="taar-boton"
 							:disabled="inscribiendo"
 							@click="inscribirse"
 						>
@@ -105,47 +140,131 @@
 						</button>
 					</template>
 				</div>
+			</div>
 
-				<div class="min-w-0 space-y-10 lg:order-1">
+			<div class="contents min-w-0 lg:order-1 lg:block">
+				<header class="order-1">
+					<router-link
+						v-if="!equipo"
+						:to="{ name: 'Courses' }"
+						class="taar-foco taar-redondo mb-5 !hidden lg:!grid"
+						:aria-label="__('Back')"
+					>
+						<ChevronLeft
+							class="size-5"
+							:stroke-width="1.7"
+							aria-hidden="true"
+						/>
+					</router-link>
+					<h1
+						class="taar-titulo break-words text-[2.125rem] sm:text-[2.875rem]"
+					>
+						{{ curso.title }}
+					</h1>
+					<ul
+						class="mt-3 flex flex-wrap gap-y-1 text-[0.9375rem] font-semibold text-ink-gray-6"
+					>
+						<li v-for="(d, i) in datos" :key="d">
+							<span v-if="i" class="mx-2" aria-hidden="true">·</span>{{ d }}
+						</li>
+					</ul>
 					<p
 						v-if="curso.short_introduction"
-						class="text-[1.0625rem] leading-relaxed text-ink-gray-8"
+						class="mt-3.5 text-[1.0625rem] leading-normal text-ink-gray-8"
 					>
 						{{ curso.short_introduction }}
 					</p>
-					<section v-if="curso.lessons">
-						<div class="mb-3 flex items-baseline justify-between gap-4">
-							<h2 class="taar-titulo text-[1.625rem]">
-								{{ __('Course content') }}
-							</h2>
-							<span class="text-[0.9375rem] text-ink-gray-6">
-								{{
-									curso.lessons === 1
-										? __('1 lesson')
-										: __('{0} lessons').format(curso.lessons)
-								}}
-							</span>
-						</div>
-						<div class="taar-tarjeta p-1.5">
-							<CourseOutline
-								:courseName="curso.name"
-								:getProgress="!!curso.membership"
-							/>
-						</div>
-					</section>
-					<section v-if="curso.description">
-						<h2 class="taar-titulo mb-3 text-[1.625rem]">
-							{{ __('About this course') }}
-						</h2>
+					<template v-if="curso.description">
 						<div
-							class="ProseMirror prose max-w-none !whitespace-normal"
+							v-if="completa"
+							id="taar-acerca"
+							class="ProseMirror prose mt-3 max-w-none !whitespace-normal"
 							v-html="sanitizeRichHTML(curso.description)"
 						/>
-					</section>
+						<button
+							type="button"
+							class="taar-foco min-h-11 text-[1rem] font-bold text-[var(--taar-acento)] underline underline-offset-[3px]"
+							:aria-expanded="completa"
+							aria-controls="taar-acerca"
+							@click="completa = !completa"
+						>
+							{{ completa ? __('See less') : __('See more') }}
+						</button>
+					</template>
+				</header>
+
+				<section
+					v-if="ficha.data?.lecciones"
+					class="order-3 lg:mt-8"
+					aria-labelledby="taar-lecciones"
+				>
+					<h2 id="taar-lecciones" class="taar-titulo mb-2 text-[1.75rem]">
+						{{ __('Lessons') }}
+					</h2>
+					<LeccionesFicha
+						:curso="curso.name"
+						:ficha="ficha.data"
+						:entra="entra"
+					/>
+					<component
+						:is="ganada ? RouterLink : 'div'"
+						:to="ganada ? { name: 'Logros' } : undefined"
+						class="taar-foco mt-5 flex items-center gap-4 rounded-[1.125rem] px-4 py-3.5 text-[1rem] leading-snug"
+						:class="
+							ganada
+								? 'bg-[#fffa75] text-[#07181f]'
+								: 'border border-dashed border-[var(--taar-trazo)] text-ink-gray-7'
+						"
+					>
+						<Medalla
+							:medalla="ficha.data"
+							:gris="!ganada"
+							:viva="ganada"
+							class="w-[4.75rem] shrink-0"
+						/>
+						<span>
+							<strong
+								class="block font-bold"
+								:class="{ 'text-ink-gray-9': !ganada }"
+							>
+								{{ __('{0} medal').format(ficha.data.corto) }}
+							</strong>
+							{{
+								ganada
+									? __('It is already yours.')
+									: ficha.data.medalla.con === 'foto'
+										? __('You earn it by uploading the photo of your piece.')
+										: __('You earn it by finishing the lessons.')
+							}}
+						</span>
+					</component>
+				</section>
+				<p
+					v-else-if="ficha.error"
+					class="order-3 text-[1rem] text-ink-gray-6 lg:mt-8"
+				>
+					{{ __('We could not load the lessons.') }}
+					<button
+						type="button"
+						class="taar-foco min-h-11 font-bold text-[var(--taar-acento)] underline"
+						@click="ficha.reload()"
+					>
+						{{ __('Try again') }}
+					</button>
+				</p>
+				<div
+					v-else-if="ficha.loading"
+					class="order-3 flex justify-center py-10"
+				>
+					<LoadingIndicator class="size-5 text-ink-gray-5" />
+				</div>
+
+				<div class="order-4">
 					<CourseReviews
 						:courseName="curso.name"
 						:avg_rating="curso.rating"
 						:membership="curso.membership || null"
+						:primera="!!ficha.data && !ficha.data.sigue"
 					/>
 				</div>
 			</div>
@@ -154,27 +273,40 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { call, createResource, toast } from 'frappe-ui'
+import {
+	computed,
+	defineAsyncComponent,
+	inject,
+	onMounted,
+	ref,
+	watch,
+} from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { call, createResource, LoadingIndicator, toast } from 'frappe-ui'
 import { useTelemetry } from 'frappe-ui/frappe'
-import { ArrowRight } from 'lucide-vue-next'
+import { ArrowRight, ChevronLeft } from 'lucide-vue-next'
 import CertificationLinks from '@/components/CertificationLinks.vue'
-import CourseOutline from '@/components/CourseOutline.vue'
 import CourseReviews from '@/components/CourseReviews.vue'
 import BarraAvance from '@/components/Estudio/BarraAvance.vue'
-import Encabezado from '@/components/Estudio/Encabezado.vue'
-import TarjetaPase from '@/components/Estudio/TarjetaPase.vue'
+import LeccionesFicha from '@/components/Estudio/LeccionesFicha.vue'
 import BotonIniciarSesion from '@/components/Layouts/BotonIniciarSesion.vue'
 import VideoPreview from '@/components/VideoPreview.vue'
+import { formatRating } from '@/utils'
+import { llano } from '@/utils/catalogo'
 import { useScreenSize } from '@/utils/composables'
-import { catalogo, membresia, rutaDeLeccion } from '@/utils/estudio'
+import { membresia, rutaDeLeccion } from '@/utils/estudio'
 import { vFotoEntera } from '@/utils/fotoEntera'
 import { sanitizeRichHTML } from '@/utils/sanitizeRichHTML'
+
+const Medalla = defineAsyncComponent(
+	() => import('@/components/Estudio/Medalla.vue'),
+)
 
 const props = defineProps({
 	/** Lo que responde lms.lms.utils.get_course_details. */
 	curso: { type: Object, required: true },
+	/** La mira el equipo, en la pestaña Resumen: ya trae cómo volver arriba. */
+	equipo: { type: Boolean, default: false },
 })
 
 const user = inject('$user')
@@ -186,28 +318,49 @@ const acceso = createResource({
 	url: 'taar_lms.api.get_course_access_info',
 	makeParams: () => ({ curso: props.curso.name }),
 })
+/** Las lecciones, con el avance, y la medalla. */
+const ficha = createResource({
+	url: 'taar_lms.estudio.ficha',
+	makeParams: () => ({ curso: props.curso.name }),
+})
 watch(
 	() => props.curso.name,
-	() => acceso.reload(),
+	() => {
+		acceso.reload()
+		ficha.reload()
+	},
 	{ immediate: true },
 )
-onMounted(() => {
-	membresia.fetch()
-	catalogo.fetch()
+onMounted(() => membresia.fetch())
+
+const entra = computed(() => !!props.curso.membership || props.equipo)
+const completa = ref(false)
+const ganada = computed(() => !!ficha.data?.medalla.fecha)
+
+const NIVELES = ['principiante', 'intermedio', 'avanzado']
+const datos = computed(() => {
+	const { tags, lessons, rating, rating_count } = props.curso
+	const n = ficha.data?.lecciones || lessons
+	return [
+		(tags || '')
+			.split(',')
+			.map((t) => t.trim())
+			.find((t) => NIVELES.includes(llano(t))),
+		n && (n === 1 ? __('1 lesson') : __('{0} lessons').format(n)),
+		Number(rating) > 0 &&
+			`★ ${formatRating(rating)}${rating_count ? ` (${rating_count})` : ''}`,
+	].filter(Boolean)
 })
 
-const avance = computed(() => Math.floor(props.curso.membership?.progress || 0))
-/** La primera sin terminar; si el catálogo no llegó, la última que abrió. */
-const seguirEn = computed(
-	() =>
-		catalogo.data?.find((c) => c.curso === props.curso.name)?.sigue?.numero ||
-		props.curso.current_lesson ||
-		'1-1',
+const avance = computed(() =>
+	Math.floor((100 * ficha.data.hechas) / ficha.data.lecciones),
 )
+/** La primera sin terminar; ya terminado, desde el principio. */
+const seguirEn = computed(() => {
+	if (ficha.data) return ficha.data.sigue || '1-1'
+	return props.curso.current_lesson || '1-1'
+})
 
-const porPagar = computed(
-	() => acceso.data.venta_individual || acceso.data.incluido_en_membresia,
-)
 const cubierto = computed(
 	() => acceso.data.is_member && acceso.data.cubierto_por_mi_plan,
 )
@@ -215,32 +368,41 @@ const volver = computed(() =>
 	encodeURIComponent(`/lms/courses/${props.curso.name}`),
 )
 
-/** El pase que abre este curso, dicho para quien lo mira. */
-const pase = computed(() => {
+/** Comprarlo solo, si se vende así. */
+const suelto = computed(() => {
+	const a = acceso.data
+	return a.venta_individual
+		? {
+				titulo: a.price_display,
+				detalle: __('A single payment and it is yours forever.'),
+				boton: __('Buy the course'),
+				href: `/comprar/curso/${encodeURIComponent(props.curso.name)}?volver=${volver.value}`,
+			}
+		: null
+})
+
+/** La forma de tenerlo que se le ofrece a quien lo mira: el pase que lo trae o, si
+ *  no viene en ninguno, comprarlo. Nunca lo que ya tiene pagado. */
+const oferta = computed(() => {
 	const a = acceso.data
 	const m = membresia.data
-	if (!a.incluido_en_membresia) return null
-	if (!a.solo_plan_anual && !a.is_member)
-		return {
-			titulo: __('Monthly pass'),
-			detalle: __('This course and a new project every month.'),
-			precio: m.price_display,
-			cada: __('a month'),
-			boton: __('Choose the monthly'),
-			href: `/comprar/${m.especial ? 'especial' : 'mensual'}?volver=${volver.value}`,
-		}
-	const anual = {
-		titulo: __('Annual pass'),
-		detalle: __('Every course and the monthly projects.'),
-		precio: m.price_display_anual,
-		cada: __('a year'),
-	}
+	if (!a.incluido_en_membresia) return suelto.value
+	const precio = (texto, cuanto) => (cuanto ? __(texto).format(cuanto) : '')
+	const anual = precio('Annual, {0}.', m.price_display_anual)
 	if (!a.is_member)
-		return {
-			...anual,
-			boton: __('Choose the annual'),
-			href: `/comprar/anual?volver=${volver.value}`,
-		}
+		return a.solo_plan_anual
+			? {
+					titulo: __('It comes with the annual pass.'),
+					detalle: anual,
+					boton: __('Choose the annual'),
+					href: `/comprar/anual?volver=${volver.value}`,
+				}
+			: {
+					titulo: __('It comes with both passes.'),
+					detalle: `${precio('Monthly, {0} a month.', m.price_display)} ${anual}`,
+					boton: __('Choose my pass'),
+					ruta: { name: 'Membresia' },
+				}
 	// El cambio de plan es de Stripe, y solo de una suscripción que sigue viva:
 	// a los demás se les explica en Membresía qué pueden hacer.
 	const directo =
@@ -250,13 +412,11 @@ const pase = computed(() => {
 		!m.cancel_at_period_end &&
 		m.status === 'Activa'
 	return {
-		...anual,
+		titulo: __('This course does not come with your monthly pass.'),
+		detalle: directo ? precio('Annual, {0}.', m.price_display_mejora) : anual,
 		boton: __('Change to the annual pass'),
 		...(directo
-			? {
-					precio: m.price_display_mejora,
-					href: '/api/method/taar_lms.api.ir_a_portal?mejorar=1',
-				}
+			? { href: '/api/method/taar_lms.api.ir_a_portal?mejorar=1' }
 			: { ruta: { name: 'Membresia' } }),
 	}
 })
