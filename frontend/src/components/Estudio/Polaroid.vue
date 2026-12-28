@@ -15,11 +15,12 @@
 		</span>
 		<img
 			v-else
+			v-foto-entera
 			:src="fallo ? portada : foto || portada"
 			:alt="alt"
 			class="taar-foto aspect-square"
 			loading="lazy"
-			@error="fallo = true"
+			@sinfoto="fallo = true"
 		/>
 		<slot />
 		<span
@@ -34,6 +35,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Boceto from '@/components/Estudio/Boceto.vue'
+import { vFotoEntera } from '@/utils/fotoEntera'
 
 const props = defineProps({
 	foto: { type: String, default: null },

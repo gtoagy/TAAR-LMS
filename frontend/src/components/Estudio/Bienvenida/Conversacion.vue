@@ -34,6 +34,7 @@
 					>
 						<img
 							v-if="m.foto"
+							v-foto-entera
 							:src="m.foto"
 							alt=""
 							class="taar-foto mb-1.5 block h-[6.375rem] w-full rounded-[0.875rem] object-cover object-[50%_30%]"
@@ -84,6 +85,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { UsersRound } from 'lucide-vue-next'
 import Mancha from '@/components/Estudio/Mancha.vue'
 import pelaje from '@/assets/bienvenida/chat-pelaje.webp'
+import { vFotoEntera } from '@/utils/fotoEntera'
 
 /** `en` y `hasta`: segundos desde que empieza la conversación. */
 const MENSAJES = [

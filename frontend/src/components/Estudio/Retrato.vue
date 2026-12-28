@@ -2,6 +2,7 @@
 	<!-- La cara de alguien, o su inicial. El tamaño lo pone quien lo usa. -->
 	<img
 		v-if="foto"
+		v-foto-entera
 		:src="foto"
 		alt=""
 		class="shrink-0 rounded-full object-cover"
@@ -16,6 +17,8 @@
 </template>
 
 <script setup>
+import { vFotoEntera } from '@/utils/fotoEntera'
+
 defineProps({
 	foto: { type: String, default: '' },
 	nombre: { type: String, default: '' },

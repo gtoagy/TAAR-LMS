@@ -228,6 +228,7 @@
 					/>
 					<img
 						v-else
+						v-foto-entera
 						:src="
 							fallo
 								? proyecto.portada
@@ -235,7 +236,7 @@
 						"
 						alt=""
 						class="taar-foto block size-28 rounded-full object-cover"
-						@error="fallo = true"
+						@sinfoto="fallo = true"
 					/>
 				</span>
 				<div
@@ -286,6 +287,7 @@ import Boceto from '@/components/Estudio/Boceto.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
 import { rutaDeLeccion } from '@/utils/estudio'
 import { trazarCamino } from '@/utils/caminoDelProyecto'
+import { vFotoEntera } from '@/utils/fotoEntera'
 import { colorDePintura } from '@/utils/pinturas'
 
 const props = defineProps({

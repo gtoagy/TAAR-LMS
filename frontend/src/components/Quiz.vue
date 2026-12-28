@@ -150,6 +150,7 @@
 					</div>
 					<div
 						class="text-ink-gray-9 font-semibold mt-2 leading-5"
+						v-fotos-enteras
 						v-html="sanitizeRichHTML(questionDetails.data.question)"
 					></div>
 					<div
@@ -465,6 +466,7 @@
 	</Dialog>
 </template>
 <script setup>
+import { vFotosEnteras } from '@/utils/fotoEntera'
 import { sanitizeRichHTML } from '@/utils/sanitizeRichHTML'
 import {
 	Badge,

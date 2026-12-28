@@ -6,12 +6,14 @@
 		class="taar-boceto relative isolate block overflow-hidden bg-white"
 		aria-hidden="true"
 	>
-		<img :src="src" alt="" loading="lazy" />
-		<img :src="src" alt="" loading="lazy" />
+		<img v-foto-entera :src="src" alt="" loading="lazy" />
+		<img v-foto-entera :src="src" alt="" loading="lazy" />
 	</span>
 </template>
 
 <script setup>
+import { vFotoEntera } from '@/utils/fotoEntera'
+
 defineProps({ src: { type: String, default: null } })
 </script>
 
