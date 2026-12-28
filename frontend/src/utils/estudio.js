@@ -22,6 +22,10 @@ export const misObras = createResource({
 	url: 'taar_lms.estudio.mis_obras',
 })
 
+export const medallas = createResource({
+	url: 'taar_lms.estudio.medallas',
+})
+
 export const membresia = createResource({
 	url: 'taar_lms.api.get_my_membership',
 })

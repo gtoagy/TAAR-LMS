@@ -1,92 +1,203 @@
 <template>
-	<!-- Dentro de una lección: solo la tarjeta para subir la foto. El enunciado
-	     ya está escrito arriba en la lección, y las dos columnas con la barra
-	     lateral se veían como otra página metida en un recuadro. -->
+	<!-- Dentro de una lección: solo el lugar para la foto. El enunciado ya está
+	     escrito arriba en la lección, y las dos columnas con la barra lateral se
+	     veían como otra página metida en un recuadro. -->
 	<div
 		v-if="assignment.data && esCompacta"
 		ref="tarjeta"
-		class="border rounded-lg p-4 bg-surface-base"
+		class="px-4 pb-8 pt-5 text-ink-gray-9"
 	>
-		<div v-if="!attachment" class="space-y-3">
+		<div
+			v-if="!attachment"
+			class="grid items-center gap-x-11 gap-y-6 sm:max-w-[47.5rem]"
+			:class="{ 'sm:grid-cols-[minmax(0,1fr)_13rem]': porGanar }"
+		>
 			<div>
-				<div class="font-semibold text-ink-gray-9">
-					📷 {{ __('Your photo') }}
-				</div>
-				<div class="text-ink-gray-5 text-sm mt-1">
-					{{ __('Accepted formats: {0}').format(__(assignment.data.type)) }}
-				</div>
+				<FileUploader
+					:fileTypes="getType()"
+					:uploadArgs="{ private: true }"
+					:validateFile="
+						(file) =>
+							validateFile(file, true, assignment.data.type.toLowerCase())
+					"
+					ref="subidor"
+					@success="(file) => saveSubmission(file)"
+					@failure="alFallarSubida"
+				>
+					<template #default="{ uploading, progress, openFileSelector }">
+						<button
+							type="button"
+							class="taar-polaroid taar-foco group w-full !p-3 !pb-4"
+							:disabled="uploading"
+							@click="openFileSelector"
+						>
+							<span
+								class="flex aspect-[4/3] flex-col items-center justify-center gap-1 border-2 border-dashed border-[#a9a899] bg-[#f7f5eb] p-3.5 text-center group-hover:border-[#605fd8] sm:aspect-[5/3]"
+								:class="{ '[&>*]:invisible': !sabemosQueEs }"
+							>
+								<span
+									v-if="uploading"
+									role="status"
+									class="w-full max-w-60 text-[1.0625rem] font-bold"
+								>
+									{{ __('Uploading {0}%').format(progress) }}
+									<span
+										class="mt-3 block h-1.5 overflow-hidden rounded-full bg-[#07181f]/10"
+									>
+										<span
+											class="block h-full bg-[#605fd8]"
+											:style="{ width: `${progress}%` }"
+										/>
+									</span>
+								</span>
+								<template v-else>
+									<component
+										:is="pideImagen ? Camera : FileUp"
+										class="mb-1.5 size-[2.375rem] text-[#4b4ac0]"
+										:stroke-width="1.5"
+										aria-hidden="true"
+									/>
+									<strong class="text-[1.125rem] font-bold leading-tight">{{
+										invitacion
+									}}</strong>
+									<span class="text-[0.9375rem] leading-snug text-[#4c595f]">{{
+										ayuda
+									}}</span>
+								</template>
+							</span>
+							<span
+								aria-hidden="true"
+								class="taar-cinta"
+								style="transform: translateX(-50%)"
+							/>
+						</button>
+					</template>
+				</FileUploader>
+				<p
+					v-if="fallo"
+					role="alert"
+					class="mt-4 text-[0.9375rem] leading-snug text-ink-red-6"
+				>
+					{{ fallo }}
+				</p>
 			</div>
-			<label
-				v-if="pidePermiso"
-				class="flex items-start gap-2 text-sm text-ink-gray-7 cursor-pointer"
+			<div
+				v-if="porGanar"
+				class="flex items-center gap-4 sm:flex-col sm:text-center"
 			>
-				<input
-					type="checkbox"
-					v-model="permiso"
-					@change="cambiarPermiso"
-					class="mt-0.5 rounded"
-				/>
-				<span>
-					{{ __('TanArtistic can share my artwork on its social media') }}
-					<span class="block text-ink-gray-5">
-						{{ __('Only with your first name.') }} 💛
-					</span>
-				</span>
-			</label>
-			<FileUploader
-				:fileTypes="getType()"
-				:uploadArgs="{ private: true }"
-				:validateFile="
-					(file) =>
-						validateFile(file, true, assignment.data.type.toLowerCase())
-				"
-				ref="subidor"
-				@success="(file) => saveSubmission(file)"
-				@failure="alFallarSubida"
-			>
-				<template #default="{ uploading, progress, openFileSelector }">
-					<Button
-						variant="solid"
-						@click="openFileSelector"
-						:loading="uploading"
-					>
-						{{
-							uploading
-								? __('Uploading {0}%').format(progress)
-								: __('Upload File')
-						}}
-					</Button>
-				</template>
-			</FileUploader>
-			<p v-if="fallo" role="alert" class="text-sm leading-5 text-ink-red-6">
-				{{ fallo }}
-			</p>
+				<Medalla :medalla="medalla" gris class="w-[4.75rem] shrink-0 sm:w-36" />
+				<p class="text-[1rem] leading-snug">
+					{{ __('When you upload it you earn the') }}
+					<strong class="font-bold">{{
+						__('{0} medal').format(medalla.corto)
+					}}</strong>
+				</p>
+			</div>
 		</div>
-		<div v-else class="flex items-center gap-4">
-			<a :href="attachment" target="_blank" class="shrink-0">
+
+		<div
+			v-else
+			class="grid items-center gap-x-9 gap-y-6 sm:max-w-[47.5rem] sm:grid-cols-2"
+		>
+			<a
+				:href="attachment"
+				target="_blank"
+				class="taar-polaroid taar-foco !p-3 !pb-5"
+			>
 				<img
-					v-if="esImagen"
+					v-if="esImagen && !sinVista"
 					v-foto-entera
 					:src="attachment"
-					class="size-24 rounded-md object-cover border"
+					class="taar-foto aspect-[4/3]"
 					:alt="__('Your photo')"
+					@sinfoto="sinVista = true"
 				/>
-				<div
+				<span
 					v-else
-					class="size-24 rounded-md border flex items-center justify-center text-ink-gray-5"
+					class="grid aspect-[4/3] place-items-center bg-[#f7f5eb] text-[#4c595f]"
 				>
-					<span class="lucide-file-text size-8" />
-				</div>
+					<FileCheck class="size-10" :stroke-width="1.4" aria-hidden="true" />
+					<span class="sr-only">{{ __('Open my file') }}</span>
+				</span>
+				<span
+					aria-hidden="true"
+					class="taar-cinta"
+					style="transform: translateX(-50%)"
+				/>
 			</a>
-			<div class="space-y-2 min-w-0">
-				<div class="font-semibold text-ink-gray-9">
-					{{ __('We received your project!') }} 🎉
+			<div class="grid justify-items-start gap-4">
+				<h2 class="taar-titulo text-[1.75rem]">{{ recibida }}</h2>
+				<div
+					v-if="medalla"
+					class="flex w-full items-center gap-3.5 rounded-[1.125rem] bg-[#fffa75] px-4 py-3 text-[#07181f]"
+				>
+					<Medalla :medalla="medalla" viva class="w-20 shrink-0" />
+					<p class="text-[1rem] leading-snug">
+						<strong class="block font-bold">{{
+							__('You earned the {0} medal').format(medalla.corto)
+						}}</strong>
+						{{ __('It is in your achievements.') }}
+					</p>
 				</div>
 				<div
 					v-if="submissionName != 'new' && submissionResource.doc?.comments"
-					class="text-sm text-ink-gray-7 leading-5"
+					class="text-[1rem] leading-normal text-ink-gray-7"
 					v-html="sanitizeRichHTML(submissionResource.doc.comments)"
 				></div>
+				<!-- Se pregunta ya con la obra entregada: antes parecía un requisito. -->
+				<div
+					v-if="pidePermiso && esSuya"
+					class="taar-tarjeta w-full p-4 text-[1rem] leading-snug"
+					aria-live="polite"
+				>
+					<template v-if="!contesto">
+						<strong class="block font-bold">{{
+							__('May we show your piece?')
+						}}</strong>
+						<p class="mt-1 text-ink-gray-7">
+							{{
+								__(
+									'It could appear on our page or in other TanArtistic spaces.',
+								)
+							}}
+						</p>
+						<div class="mt-3.5 flex flex-wrap gap-2.5">
+							<button
+								v-for="opcion in RESPUESTAS"
+								:key="opcion.valor"
+								type="button"
+								class="taar-boton taar-boton-claro !min-h-11 !w-auto flex-1 whitespace-nowrap !px-4 !py-1"
+								:disabled="guardandoPermiso"
+								@click="responder(opcion.valor)"
+							>
+								{{ opcion.texto }}
+							</button>
+						</div>
+					</template>
+					<template v-else>
+						<p>
+							{{
+								permiso
+									? __('Thank you! We will love to show it.')
+									: __('Understood, we will not show it.')
+							}}
+						</p>
+						<button
+							type="button"
+							class="taar-foco -mb-2 min-h-11 font-bold text-[var(--taar-acento)] underline underline-offset-[3px]"
+							@click="contesto = false"
+						>
+							{{ __('Change my answer') }}
+						</button>
+					</template>
+					<p
+						v-if="falloPermiso"
+						role="alert"
+						class="mt-3 text-[0.9375rem] text-ink-red-6"
+					>
+						{{ falloPermiso }}
+					</p>
+				</div>
 				<FileUploader
 					v-if="canModifyAssignment"
 					:fileTypes="getType()"
@@ -100,35 +211,29 @@
 					@failure="alFallarSubida"
 				>
 					<template #default="{ uploading, progress, openFileSelector }">
-						<Button @click="openFileSelector" :loading="uploading">
+						<button
+							type="button"
+							class="taar-foco min-h-11 text-[1rem] font-bold text-[var(--taar-acento)] underline underline-offset-[3px]"
+							:disabled="uploading"
+							@click="openFileSelector"
+						>
 							{{
 								uploading
 									? __('Uploading {0}%').format(progress)
-									: __('Change photo')
+									: pideImagen
+										? __('Change photo')
+										: __('Change file')
 							}}
-						</Button>
+						</button>
 					</template>
 				</FileUploader>
-				<p v-if="fallo" role="alert" class="text-sm leading-5 text-ink-red-6">
+				<p
+					v-if="fallo"
+					role="alert"
+					class="text-[0.9375rem] leading-snug text-ink-red-6"
+				>
 					{{ fallo }}
 				</p>
-				<label
-					v-if="pidePermiso"
-					class="flex items-start gap-2 text-sm text-ink-gray-7 cursor-pointer"
-				>
-					<input
-						type="checkbox"
-						v-model="permiso"
-						@change="cambiarPermiso"
-						class="mt-0.5 rounded"
-					/>
-					<span>
-						{{ __('TanArtistic can share my artwork on its social media') }}
-						<span class="block text-ink-gray-5">
-							{{ __('Only with your first name.') }} 💛
-						</span>
-					</span>
-				</label>
 			</div>
 		</div>
 	</div>
@@ -203,7 +308,7 @@
 					{{ __("You've successfully submitted the assignment.") }}
 					{{
 						__(
-							"Once the moderator grades your submission, you'll find the details here."
+							"Once the moderator grades your submission, you'll find the details here.",
 						)
 					}}
 					{{ __('Feel free to make edits to your submission if needed.') }}
@@ -213,11 +318,7 @@
 						{{ __('Upload Assignment') }}
 					</div>
 					<div class="text-ink-gray-5 text-sm mt-1 mb-4">
-						{{
-							__('Accepted formats: {0}').format(
-								__(assignment.data.type)
-							)
-						}}
+						{{ __('Accepted formats: {0}').format(__(assignment.data.type)) }}
 					</div>
 					<FileUploader
 						v-if="!attachment"
@@ -327,6 +428,18 @@
 
 				<!-- Grading -->
 				<div v-if="canGradeSubmission" class="mt-8 space-y-4">
+					<p v-if="pidePermiso" class="text-sm text-ink-gray-7">
+						{{ __('May we show this piece?') }}
+						<span class="font-semibold text-ink-gray-9">{{
+							contesto
+								? permiso
+									? __('Yes')
+									: __('No')
+								: permiso
+									? __('Only on social media, with their first name')
+									: __('No answer yet')
+						}}</span>
+					</p>
 					<div class="font-semibold mb-2 text-ink-gray-9">
 						{{ __('Grading') }}
 					</div>
@@ -375,7 +488,15 @@ import {
 	TextEditor,
 	toast,
 } from 'frappe-ui'
-import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
+import {
+	computed,
+	defineAsyncComponent,
+	inject,
+	onBeforeUnmount,
+	ref,
+	watch,
+} from 'vue'
+import { Camera, FileCheck, FileUp } from 'lucide-vue-next'
 import ShortcutTooltip from '@/components/ShortcutTooltip.vue'
 import {
 	useKeyboardShortcuts,
@@ -385,10 +506,15 @@ import { useRouter } from 'vue-router'
 import { validateFile } from '@/utils'
 import { vFotoEntera } from '@/utils/fotoEntera'
 
+const Medalla = defineAsyncComponent(
+	() => import('@/components/Estudio/Medalla.vue'),
+)
+
 const answer = ref(null)
-// El permiso para compartir la obra (taar_lms/obras.py). Solo se pregunta en
-// las tareas que van a «Resultados de alumnas».
+// El permiso para mostrar la obra (taar_lms/obras.py). Solo se pregunta en las
+// tareas que van a «Resultados de alumnas», y ya entregadas.
 const permiso = ref(false)
+const contesto = ref(false)
 const attachment = ref(null)
 const comments = ref(null)
 const router = useRouter()
@@ -457,6 +583,8 @@ watch([submissionResource, () => props.submissionName], () => {
 		comments.value = submissionResource.doc.comments
 	}
 	permiso.value = !!submissionResource.doc.taar_permiso_publicar
+	// Los permisos de antes eran solo para redes: se vuelve a preguntar.
+	contesto.value = !!submissionResource.doc.taar_permiso_contestado
 })
 
 const submitAssignment = () => {
@@ -478,7 +606,6 @@ const prepareSubmissionDoc = () => {
 	} else {
 		doc.assignment_attachment = attachment.value
 	}
-	if (pidePermiso.value) doc.taar_permiso_publicar = permiso.value ? 1 : 0
 	return doc
 }
 
@@ -486,7 +613,7 @@ const addNewSubmission = () => {
 	let doc = prepareSubmissionDoc()
 	if (!doc.assignment_attachment && !doc.answer) {
 		toast.error(
-			__('Please provide an answer or upload a file before submitting.')
+			__('Please provide an answer or upload a file before submitting.'),
 		)
 		return
 	}
@@ -518,29 +645,28 @@ const updateSubmission = () => {
 			? user.data?.name
 			: null
 
-	submissionResource.setValue.submit(
-		{
-			...submissionResource.doc,
-			evaluator: evaluator,
-			comments: comments.value,
-			answer: answer.value,
-			assignment_attachment: attachment.value,
+	// Solo lo que se cambia aquí: el resto pudo cambiar en otra pantalla.
+	const cambios = {
+		evaluator: evaluator,
+		comments: comments.value,
+		answer: answer.value,
+		assignment_attachment: attachment.value,
+	}
+	if (canGradeSubmission.value) cambios.status = submissionResource.doc?.status
+	submissionResource.setValue.submit(cambios, {
+		onSuccess(data) {
+			isDirty.value = false
+			if (!esCompacta.value) toast.success(__('Changes saved successfully'))
 		},
-		{
-			onSuccess(data) {
-				isDirty.value = false
-				if (!esCompacta.value)
-					toast.success(__('Changes saved successfully'))
-			},
-			onError: alFallarGuardado,
-		}
-	)
+		onError: alFallarGuardado,
+	})
 }
 
 const saveSubmission = (file) => {
 	fallo.value = ''
 	adjuntoAnterior = attachment.value
 	isDirty.value = true
+	sinVista.value = false
 	attachment.value = file.file_url
 	// Subir el archivo es entregar. Antes el trabajo se quedaba solo en la
 	// pantalla y había que acordarse de pulsar "Guardar", arriba del todo y
@@ -557,7 +683,7 @@ const alFallarSubida = (err) => {
 	// El texto de frappe-ui no sirve: viene en inglés y sin internet dice que el
 	// archivo pesa demasiado.
 	const aviso = __(
-		'We could not upload your file. Check your connection and try again. If it fails again, use a lighter one.'
+		'We could not upload your file. Check your connection and try again. If it fails again, use a lighter one.',
 	)
 	if (esCompacta.value) fallo.value = aviso
 	else toast.error(aviso)
@@ -588,24 +714,29 @@ const avisarEntrega = async () => {
 	if (window.parent !== window)
 		window.parent.postMessage(
 			{ taarTareaEntregada: true },
-			window.location.origin
+			window.location.origin,
 		)
 }
 
-const markLessonProgress = () => {
-	let pathname = window.location.pathname.split('/')
-	if (!pathname.includes('courses'))
-		pathname = window.parent.location.pathname.split('/')
-	if (pathname[2] != 'courses') return
-	let lessonIndex = pathname.pop().split('-')
+/** La lección donde está metida esta tarea, o null si se abrió sola. */
+const leccionDeAfuera = () => {
+	let ruta = window.location.pathname.split('/')
+	if (!ruta.includes('courses'))
+		ruta = window.parent.location.pathname.split('/')
+	if (ruta[2] != 'courses') return null
+	const [capitulo, leccion, sobra] = ruta.at(-1).split('-')
+	if (!leccion || sobra) return null
+	return { curso: ruta[3], capitulo, leccion }
+}
 
-	if (lessonIndex.length == 2) {
-		return call('lms.lms.api.mark_lesson_progress', {
-			course: pathname[3],
-			chapter_number: lessonIndex[0],
-			lesson_number: lessonIndex[1],
-		})
-	}
+const markLessonProgress = () => {
+	const donde = leccionDeAfuera()
+	if (!donde) return
+	return call('lms.lms.api.mark_lesson_progress', {
+		course: donde.curso,
+		chapter_number: donde.capitulo,
+		lesson_number: donde.leccion,
+	})
 }
 
 const getType = () => {
@@ -679,14 +810,14 @@ const statusTheme = computed(() => {
 
 const showUploader = () => {
 	return ['PDF', 'Image', 'Image or PDF', 'Document'].includes(
-		assignment.data?.type
+		assignment.data?.type,
 	)
 }
 
 const esCompacta = computed(() => !props.showTitle && showUploader())
 
 const esImagen = computed(() =>
-	/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(attachment.value || '')
+	/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(attachment.value || ''),
 )
 
 // La lección muestra la tarea en un iframe. Le avisamos cuánto mide la
@@ -699,7 +830,7 @@ watch(tarjeta, (el) => {
 	observador = new ResizeObserver(() => {
 		window.parent.postMessage(
 			{ taarAltoTarea: el.offsetHeight + 2 },
-			window.location.origin
+			window.location.origin,
 		)
 	})
 	observador.observe(el)
@@ -708,18 +839,89 @@ onBeforeUnmount(() => observador?.disconnect())
 
 const pidePermiso = computed(() => !!assignment.data?.taar_guardar_resultado)
 
-// Ya entregada, la casilla se guarda sola. Antes de entregar viaja con la
-// entrega (prepareSubmissionDoc).
-const cambiarPermiso = () => {
-	if (props.submissionName == 'new' || !submissionResource.doc) return
-	submissionResource.setValue.submit(
-		{ taar_permiso_publicar: permiso.value ? 1 : 0 },
-		{
-			onError(err) {
-				permiso.value = !permiso.value
-				toast.error(err.messages?.[0] || err)
+const RESPUESTAS = [
+	{ valor: true, texto: __('Yes, of course') },
+	{ valor: false, texto: __('I would rather not') },
+]
+const esSuya = computed(
+	() =>
+		!!submissionResource.doc?.name &&
+		submissionResource.doc.member === user.data?.name,
+)
+const guardandoPermiso = ref(false)
+const falloPermiso = ref('')
+// Se da por contestada cuando quedó guardada, no antes.
+const responder = async (valor) => {
+	guardandoPermiso.value = true
+	falloPermiso.value = ''
+	try {
+		await call('frappe.client.set_value', {
+			doctype: 'LMS Assignment Submission',
+			name: submissionResource.doc.name,
+			fieldname: {
+				taar_permiso_publicar: valor ? 1 : 0,
+				taar_permiso_contestado: 1,
 			},
-		}
-	)
+		})
+		permiso.value = valor
+		contesto.value = true
+	} catch (err) {
+		console.error(err)
+		falloPermiso.value = __('We could not save your answer. Please try again.')
+	} finally {
+		guardandoPermiso.value = false
+	}
 }
+
+/* ── La medalla del curso, si esta es la tarea con la que se gana ─────────── */
+
+const camino = createResource({ url: 'taar_lms.estudio.camino' })
+/** Con qué texto invitar depende de si es la obra final: hasta saberlo, no se dice. */
+const sabemosQueEs = ref(false)
+const esLaFinal = ref(false)
+const donde = props.showTitle ? null : leccionDeAfuera()
+if (!donde) sabemosQueEs.value = true
+else
+	// La sesión puede llegar después que la pantalla.
+	watch(
+		() => user?.data?.name,
+		async (quien) => {
+			if (!quien) return
+			try {
+				const { medalla } = (await camino.submit({ curso: donde.curso })) || {}
+				esLaFinal.value =
+					medalla?.numero === `${donde.capitulo}-${donde.leccion}`
+			} catch (err) {
+				console.error(err)
+			}
+			sabemosQueEs.value = true
+		},
+		{ immediate: true },
+	)
+const medalla = computed(() => (esLaFinal.value ? camino.data : null))
+const porGanar = computed(() => !!medalla.value && !attachment.value)
+
+const sinVista = ref(false)
+const pideImagen = computed(() =>
+	['Image', 'Image or PDF'].includes(assignment.data?.type),
+)
+const invitacion = computed(() => {
+	if (!pideImagen.value) return __('Upload your file')
+	return esLaFinal.value
+		? __('Upload the photo of your piece')
+		: __('Upload the photo of your exercise')
+})
+const ayuda = computed(() => {
+	if (!pideImagen.value)
+		return __('Accepted formats: {0}').format(__(assignment.data.type))
+	return assignment.data.type === 'Image or PDF'
+		? __('A photo or a PDF')
+		: __('Take it now or choose it from your gallery')
+})
+const recibida = computed(() => {
+	if (esLaFinal.value) return __('We received your piece!')
+	return pideImagen.value
+		? __('We received your exercise!')
+		: __('We received your file!')
+})
 </script>

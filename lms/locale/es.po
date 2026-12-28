@@ -11826,20 +11826,8 @@ msgid "Your photo"
 msgstr "Tu foto"
 
 #: frontend/src/components/Assignment.vue
-msgid "We received your project!"
-msgstr "¡Recibimos tu proyecto!"
-
-#: frontend/src/components/Assignment.vue
 msgid "Change photo"
 msgstr "Cambiar foto"
-
-#: frontend/src/components/Assignment.vue
-msgid "TanArtistic can share my artwork on its social media"
-msgstr "Pueden compartir mi obra en las redes de TanArtistic"
-
-#: frontend/src/components/Assignment.vue
-msgid "Only with your first name."
-msgstr "Solo con tu nombre de pila."
 
 #. TanArtistic: «El estudio» (Proyecto y Yo)
 msgid "Main"
@@ -12814,3 +12802,222 @@ msgstr "Partes del curso"
 
 msgid "The photo is not finished loading."
 msgstr "La foto no terminó de cargar."
+
+msgid "1 medal"
+msgstr "1 medalla"
+
+msgid "1 medal."
+msgstr "1 medalla."
+
+msgid "{0} medals"
+msgstr "{0} medallas"
+
+msgid "{0} medals."
+msgstr "{0} medallas."
+
+msgid "{0} medal"
+msgstr "Medalla {0}"
+
+msgid "{0} medal!"
+msgstr "¡Medalla {0}!"
+
+msgid "A photo or a PDF"
+msgstr "Una foto o un PDF"
+
+msgid "Accepted formats: {0}"
+msgstr "Formato: {0}"
+
+msgid "All opinions"
+msgstr "Todas"
+
+msgid "Annual, {0}."
+msgstr "Anual, {0}."
+
+msgid "Monthly, {0} a month."
+msgstr "Mensual, {0} al mes."
+
+msgid "Anything: a video, a button, an idea…"
+msgstr "Lo que sea: un video, un botón, una idea…"
+
+msgid "Change file"
+msgstr "Cambiar archivo"
+
+msgid "Change my answer"
+msgstr "Cambiar mi respuesta"
+
+msgid "Choose my pass"
+msgstr "Elegir mi pase"
+
+msgid "Each course has its medal. You earn it when you finish it."
+msgstr "Cada curso tiene su medalla. La ganas al terminarlo."
+
+msgid "Free sample"
+msgstr "Gratis"
+
+msgid "How is TanArtistic going for you?"
+msgstr "¿Cómo te va en TanArtistic?"
+
+msgid "I earned the {0} medal at TanArtistic"
+msgstr "Gané la medalla {0} en TanArtistic"
+
+msgid "I would rather not"
+msgstr "Prefiero que no"
+
+msgid "Yes, of course"
+msgstr "Sí, claro"
+
+msgid "It comes with both passes."
+msgstr "Viene en los dos pases."
+
+msgid "It comes with the annual pass."
+msgstr "Viene en el pase anual."
+
+msgid "May we show your piece?"
+msgstr "¿Nos dejas mostrar tu obra?"
+
+msgid "It could appear on our page or in other TanArtistic spaces."
+msgstr "Podría salir en nuestra página o en otros espacios de TanArtistic."
+
+msgid "Thank you! We will love to show it."
+msgstr "¡Gracias! Nos encantará mostrarla."
+
+msgid "Understood, we will not show it."
+msgstr "Entendido, no la mostraremos."
+
+msgid "May we show this piece?"
+msgstr "¿Se puede mostrar esta obra?"
+
+msgid "No answer yet"
+msgstr "Todavía no contesta"
+
+msgid "Only on social media, with their first name"
+msgstr "Solo en redes y con su nombre de pila"
+
+msgid "It is already yours."
+msgstr "Ya es tuya."
+
+msgid "It is in your achievements."
+msgstr "Ya está en tus logros."
+
+msgid "It is now part of your collection."
+msgstr "Ya es parte de tu colección."
+
+msgid "You uploaded your piece."
+msgstr "Subiste tu obra."
+
+msgid "You finished every lesson."
+msgstr "Terminaste todas las lecciones."
+
+msgid "You earned the {0} medal"
+msgstr "Ganaste la medalla {0}"
+
+msgid "You earn it by finishing the lessons."
+msgstr "Se gana al terminar las lecciones."
+
+msgid "You earn it by uploading the photo of your piece."
+msgstr "Se gana al subir la foto de tu obra."
+
+msgid "When you upload it you earn the"
+msgstr "Al subirla ganas la"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "No"
+msgstr "No"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Share"
+msgstr "Compartir"
+
+msgid "Nobody has told us anything yet."
+msgstr "Todavía nadie nos ha contado nada."
+
+msgid "Only the TanArtistic team reads it, with your name."
+msgstr "Solo lo lee el equipo de TanArtistic, con tu nombre."
+
+msgid "Only this course, {0}"
+msgstr "Solo este curso, {0}"
+
+msgid "Open my file"
+msgstr "Abrir mi archivo"
+
+msgid "Opinions"
+msgstr "Opiniones"
+
+msgid "See my achievements"
+msgstr "Ver mis logros"
+
+msgid "Take it now or choose it from your gallery"
+msgstr "Tómala ahora o elígela de tu galería"
+
+msgid "Tell us what to improve"
+msgstr "Cuéntanos qué mejorar"
+
+msgid "Thank you, artist!"
+msgstr "¡Gracias, artista!"
+
+msgid "We read everything you write to us."
+msgstr "Leemos todo lo que nos escribes."
+
+msgid "To download"
+msgstr "Para descargar"
+
+msgid "To earn"
+msgstr "Por ganar"
+
+msgid "To read"
+msgstr "Para leer"
+
+msgid "Up next: {0}."
+msgstr "La que sigue: {0}."
+
+msgid "Upload the photo of your exercise"
+msgstr "Sube la foto de tu ejercicio"
+
+msgid "Upload the photo of your piece"
+msgstr "Sube la foto de tu obra"
+
+msgid "Upload your file"
+msgstr "Sube tu archivo"
+
+msgid "We could not load the lessons."
+msgstr "No pudimos cargar las lecciones."
+
+msgid "We could not load your medals."
+msgstr "No pudimos cargar tus medallas."
+
+msgid "We could not save your answer. Please try again."
+msgstr "No pudimos guardar tu respuesta. Inténtalo de nuevo."
+
+msgid "We could not send it. Please try again."
+msgstr "No pudimos enviarlo. Inténtalo de nuevo."
+
+msgid "We could not share your medal. Please try again."
+msgstr "No pudimos compartir tu medalla. Inténtalo de nuevo."
+
+msgid "We received your exercise!"
+msgstr "¡Recibimos tu ejercicio!"
+
+msgid "We received your file!"
+msgstr "¡Recibimos tu archivo!"
+
+msgid "We received your piece!"
+msgstr "¡Recibimos tu obra!"
+
+msgid "What do you like the most?"
+msgstr "¿Qué es lo que más te gusta?"
+
+msgid "What is hard for you?"
+msgstr "¿Qué se te complica?"
+
+msgid "What would you change?"
+msgstr "¿Qué le cambiarías?"
+
+msgid "What students tell us about the platform. Only the team sees it."
+msgstr "Lo que los alumnos nos cuentan de la plataforma. Solo lo ve el equipo."

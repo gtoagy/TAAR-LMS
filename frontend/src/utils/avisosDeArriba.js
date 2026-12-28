@@ -10,10 +10,11 @@ import { computed, reactive } from 'vue'
  *
  * El orden:
  * 1. La reseña: tiene fecha y un descuento detrás.
- * 2. Instalar la app. En iPhone, además, sin instalar no llegarán los avisos
+ * 2. «¿Cómo te va?». Sale contadas veces al año y se contesta con un toque.
+ * 3. Instalar la app. En iPhone, además, sin instalar no llegarán los avisos
  *    con la app cerrada, así que va antes que el permiso de esos avisos.
  */
-const ORDEN = ['resena', 'instalar']
+const ORDEN = ['resena', 'opinion', 'instalar']
 
 const quieren = reactive({})
 

@@ -69,7 +69,12 @@ export class Assignment {
 					if (e.source !== iframe.contentWindow) return
 					if (e.origin !== window.location.origin) return
 					const alto = e.data?.taarAltoTarea
-					if (alto > 0) iframe.style.height = `${Math.ceil(alto)}px`
+					if (!(alto > 0)) return
+					iframe.style.height = `${Math.ceil(alto)}px`
+					// La sombra del papel cabe en el margen, y el papel queda a ras del texto.
+					iframe.style.maxWidth = 'none'
+					iframe.style.width = 'calc(100% + 2rem)'
+					iframe.style.marginInline = '-1rem'
 				}
 				window.addEventListener('message', ajustar)
 			})

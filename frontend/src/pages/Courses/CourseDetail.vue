@@ -149,7 +149,7 @@
 							ref="courseDashboardRef"
 							:course="course"
 						/>
-						<component v-else :is="tab.component" :course="course" />
+						<FichaCurso v-else :curso="course.data" equipo />
 					</template>
 				</template>
 			</Tabs>
@@ -196,7 +196,6 @@ import { useScreenSize } from '@/utils/composables'
 import LayoutHeader from '@/components/Layouts/LayoutHeader.vue'
 import FichaCurso from '@/pages/Estudio/FichaCurso.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
-import CourseOverview from '@/pages/Courses/CourseOverview.vue'
 import CourseDashboard from '@/pages/Courses/CourseDashboard.vue'
 import CourseEditor from '@/pages/Courses/CourseEditor.vue'
 import CourseForm from '@/pages/Courses/CourseForm.vue'
@@ -357,7 +356,7 @@ const course = createResource({
 const tabs = ref<TabDef[]>([
 	{
 		label: __('Overview'),
-		component: markRaw(CourseOverview),
+		component: markRaw(FichaCurso),
 		icon: iconoDe('lucide-list'),
 	},
 	{

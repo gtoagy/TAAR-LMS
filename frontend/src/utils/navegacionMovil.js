@@ -92,6 +92,7 @@ const PANTALLAS_CON_BARRA = [
 	'Profile',
 	'Soporte',
 	'Seguimiento',
+	'Opiniones',
 ]
 
 /** Títulos de las pantallas que no salen en la navegación. */
@@ -104,6 +105,7 @@ const VOLVER_A = {
 	Profile: 'Yo',
 	Soporte: 'Yo',
 	Seguimiento: 'Yo',
+	Opiniones: 'Yo',
 }
 
 /**
