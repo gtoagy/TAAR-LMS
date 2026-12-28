@@ -11,6 +11,7 @@
 				<div class="lg:order-2">
 					<img
 						v-if="!curso.video_link"
+						v-foto-entera
 						:src="curso.image"
 						:alt="curso.title"
 						class="taar-foto aspect-[5/3] w-full rounded-[1.125rem] object-cover"
@@ -168,6 +169,7 @@ import BotonIniciarSesion from '@/components/Layouts/BotonIniciarSesion.vue'
 import VideoPreview from '@/components/VideoPreview.vue'
 import { useScreenSize } from '@/utils/composables'
 import { catalogo, membresia, rutaDeLeccion } from '@/utils/estudio'
+import { vFotoEntera } from '@/utils/fotoEntera'
 import { sanitizeRichHTML } from '@/utils/sanitizeRichHTML'
 
 const props = defineProps({

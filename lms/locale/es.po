@@ -12811,3 +12811,6 @@ msgstr "Pinturas acrílicas"
 
 msgid "Course sections"
 msgstr "Partes del curso"
+
+msgid "The photo is not finished loading."
+msgstr "La foto no terminó de cargar."

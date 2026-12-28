@@ -136,6 +136,7 @@
 				>
 					<img
 						v-if="empieza.portada"
+						v-foto-entera
 						:src="empieza.portada"
 						alt=""
 						class="taar-foto size-[5.75rem] shrink-0 rounded-[0.625rem] object-cover"
@@ -440,6 +441,7 @@
 										/>
 										<img
 											v-if="opcion.foto"
+											v-foto-entera
 											:src="opcion.foto"
 											alt=""
 											class="taar-foto block h-[7.25rem] w-full object-cover lg:h-[11.875rem]"
@@ -541,6 +543,7 @@ import logo from '@/assets/taar-logo.webp'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
 import { leerCumple, temaDe } from '@/utils/bienvenida'
+import { vFotoEntera } from '@/utils/fotoEntera'
 import { olvidarPagoPendiente } from '@/utils/pagoPendiente'
 import { fijarToken, llamar } from '@/utils/tokenCsrf'
 

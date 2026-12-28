@@ -238,6 +238,40 @@ html {
 	border: 0;
 	border-radius: 0.875rem;
 }
+/* Una foto que viene en camino: su hueco, nunca la foto a medias
+   (utils/fotoEntera.js). */
+img[data-foto='esperando'] {
+	opacity: 0;
+}
+.taar-foto-de-leccion {
+	position: relative;
+}
+.taar-lectura .taar-foto-de-leccion {
+	margin: 0;
+}
+.taar-foto-de-leccion:has(> img[data-foto='esperando']) {
+	min-height: 12rem;
+	border-radius: 0.875rem;
+	background: var(--surface-gray-2);
+}
+.taar-foto-de-leccion > p {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* Arriba y no al centro: en una foto alta, el centro queda fuera de la vista. */
+	padding: 3.75rem 1rem 1rem;
+	color: var(--ink-gray-6);
+	font-size: 1rem;
+	text-align: center;
+}
+.taar-foto-de-leccion > p button {
+	min-height: 2.75rem;
+	color: var(--taar-acento);
+	font-weight: 700;
+	text-decoration: underline;
+}
 .taar-lectura .codex-editor__redactor {
 	padding-bottom: 0 !important;
 }

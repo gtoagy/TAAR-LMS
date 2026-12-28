@@ -4,6 +4,7 @@
 		class="taar-foco flex items-center gap-3.5 rounded-[0.875rem] bg-[#c5b7ff] p-3.5 text-[#07181f]"
 	>
 		<img
+			v-foto-entera
 			src="@/assets/tan-en-vivo.webp"
 			alt=""
 			loading="lazy"
@@ -42,6 +43,7 @@ import {
 	fechaDeTarjeta,
 	rutaDelEnVivo,
 } from '@/utils/envivo'
+import { vFotoEntera } from '@/utils/fotoEntera'
 
 const props = defineProps({ sesion: { type: Object, required: true } })
 const abierta = computed(() => estaAbierta(props.sesion))

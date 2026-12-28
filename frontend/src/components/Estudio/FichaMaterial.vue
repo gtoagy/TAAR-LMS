@@ -20,6 +20,7 @@
 			>
 				<img
 					v-if="material.foto"
+					v-foto-entera
 					:src="material.foto"
 					alt=""
 					class="aspect-[4/3] max-h-[45dvh] w-full shrink-0 bg-[#fff] object-cover md:max-h-none md:w-[56%]"
@@ -60,6 +61,7 @@
 <script setup>
 import { ref } from 'vue'
 import { X } from 'lucide-vue-next'
+import { vFotoEntera } from '@/utils/fotoEntera'
 import { usarHoja } from '@/utils/hoja'
 
 /** { nombre, consejo, foto, dibujo }, como lo arma utils/materiales.js. */

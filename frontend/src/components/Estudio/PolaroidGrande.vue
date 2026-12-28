@@ -5,6 +5,7 @@
 		:style="{ transform: `rotate(${giro}deg)` }"
 	>
 		<img
+			v-foto-entera
 			:src="foto"
 			:alt="alt"
 			class="taar-foto block w-full object-cover"
@@ -29,6 +30,8 @@
 </template>
 
 <script setup>
+import { vFotoEntera } from '@/utils/fotoEntera'
+
 defineProps({
 	foto: { type: String, default: null },
 	alt: { type: String, default: '' },

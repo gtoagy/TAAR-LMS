@@ -5,7 +5,42 @@ import UploadPlugin from '@/components/UploadPlugin.vue'
 import { h, createApp } from 'vue'
 import { Upload as UploadIcon } from 'lucide-vue-next'
 import { createDialog } from '@/utils/dialogs'
+import { cuidarFoto, volverAPedir } from '@/utils/fotoEntera'
 import translationPlugin from '../translation'
+
+/** Una foto de la lección. Mientras llega se ve su hueco; si no llega, el aviso
+ *  con el botón para pedirla otra vez. */
+function fotoDeLeccion(src) {
+	const hueco = document.createElement('div')
+	hueco.className = 'taar-foto-de-leccion mb-4'
+	const img = document.createElement('img')
+	img.setAttribute('width', '100%')
+	img.setAttribute('src', src)
+	img.alt = ''
+
+	const aviso = document.createElement('p')
+	aviso.setAttribute('role', 'status')
+	const boton = document.createElement('button')
+	boton.type = 'button'
+	boton.className = 'taar-foco'
+	boton.textContent = __('Try again')
+	boton.onclick = () => {
+		aviso.remove()
+		volverAPedir(img)
+	}
+	const avisar = () => {
+		aviso.replaceChildren(__('The photo is not finished loading.'), boton)
+		hueco.append(aviso)
+	}
+
+	hueco.append(img)
+	cuidarFoto(img, {
+		alTardar: avisar,
+		alFallar: avisar,
+		alLlegar: () => aviso.remove(),
+	})
+	return hueco
+}
 
 export class Upload {
 	constructor({ data, api, config, readOnly }) {
@@ -74,9 +109,7 @@ export class Upload {
 			app.mount(this.wrapper)
 			return
 		} else {
-			this.wrapper.innerHTML = `<img class="mb-4" src=${encodeURI(
-				file.file_url
-			)} width='100%'>`
+			this.wrapper.replaceChildren(fotoDeLeccion(encodeURI(file.file_url)))
 			return
 		}
 	}

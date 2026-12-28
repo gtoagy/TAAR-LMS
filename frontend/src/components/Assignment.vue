@@ -66,6 +66,7 @@
 			<a :href="attachment" target="_blank" class="shrink-0">
 				<img
 					v-if="esImagen"
+					v-foto-entera
 					:src="attachment"
 					class="size-24 rounded-md object-cover border"
 					:alt="__('Your photo')"
@@ -245,6 +246,7 @@
 					<div v-else>
 						<a v-if="esImagen" :href="attachment" target="_blank">
 							<img
+								v-foto-entera
 								:src="attachment"
 								class="max-h-96 w-auto rounded-md border mb-3"
 								:alt="__('Your photo')"
@@ -381,6 +383,7 @@ import {
 } from '@/composables/useKeyboardShortcuts'
 import { useRouter } from 'vue-router'
 import { validateFile } from '@/utils'
+import { vFotoEntera } from '@/utils/fotoEntera'
 
 const answer = ref(null)
 // El permiso para compartir la obra (taar_lms/obras.py). Solo se pregunta en

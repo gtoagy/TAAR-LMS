@@ -2,7 +2,7 @@
 	<!-- Cuatro fotos de Tan pintando que van cayendo una sobre otra. -->
 	<div class="taar-montaje" role="img" :aria-label="__('Tan painting')">
 		<span v-for="(f, i) in FOTOS" :key="i" class="taar-foto-cae" :style="f.en">
-			<img :src="f.src" alt="" class="taar-foto" />
+			<img v-foto-entera :src="f.src" alt="" class="taar-foto" />
 		</span>
 	</div>
 </template>
@@ -12,6 +12,7 @@ import noche from '@/assets/bienvenida/pinta-noche.webp'
 import nube from '@/assets/bienvenida/cuadro-nube.webp'
 import perro from '@/assets/bienvenida/pinta-perro.webp'
 import retrato from '@/assets/bienvenida/pinta-retrato.webp'
+import { vFotoEntera } from '@/utils/fotoEntera'
 
 const FOTOS = [
 	{ src: noche, en: { '--x': 0, '--y': 6, '--giro': '-7deg' } },
