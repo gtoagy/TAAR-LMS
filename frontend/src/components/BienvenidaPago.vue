@@ -46,6 +46,15 @@
 						{{ __('You do not need to do anything else.') }}
 					</p>
 				</main>
+				<!-- Quien ya es alumno sigue pintando mientras se confirma. -->
+				<button
+					v-if="sesion.isLoggedIn"
+					type="button"
+					class="taar-boton mb-1.5"
+					@click="show = false"
+				>
+					{{ __('Go to my courses') }}
+				</button>
 				<Ayuda :enlace="soporte" />
 			</div>
 
@@ -548,6 +557,7 @@ import { olvidarPagoPendiente } from '@/utils/pagoPendiente'
 import { fijarToken, llamar } from '@/utils/tokenCsrf'
 
 const show = defineModel({ type: Boolean })
+const sesion = sessionStore()
 
 const props = defineProps({
 	// Con session_id venimos de pagar. Sin él, es alguien que ya entró y a quien
