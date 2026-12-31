@@ -120,7 +120,9 @@ const destinos = computed(() => [
 	})),
 ])
 
+let subida = null
 const poner = (f) => {
+	subida = null
 	if (vista.value) URL.revokeObjectURL(vista.value)
 	archivo.value = f
 	vista.value = f ? URL.createObjectURL(f) : ''
@@ -139,9 +141,11 @@ const publicar = async () => {
 	enviando.value = true
 	try {
 		// Privada: el servidor hace la copia ligera que se ve y borra esta.
-		const subida = archivo.value
-			? await new FileUploadHandler().upload(archivo.value, { private: true })
-			: null
+		// Si algo falla después, el reintento usa la que ya subió.
+		if (archivo.value && !subida)
+			subida = await new FileUploadHandler().upload(archivo.value, {
+				private: true,
+			})
 		await call('taar_lms.novedades.publicar', {
 			texto: texto.value,
 			foto: subida?.file_url,
