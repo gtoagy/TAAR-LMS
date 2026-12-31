@@ -21,11 +21,22 @@
 				stroke-linecap="round"
 				vector-effect="non-scaling-stroke"
 			/>
+			<path
+				v-for="d in camino.desvios"
+				:key="d"
+				:d="d"
+				fill="none"
+				stroke="var(--taar-trazo)"
+				stroke-width="2.5"
+				stroke-dasharray="2 9"
+				stroke-linecap="round"
+				vector-effect="non-scaling-stroke"
+			/>
 			<template v-for="(tramo, i) in camino.tramos" :key="i">
 				<g v-if="tramo.pintado" fill="none" stroke-linecap="round">
 					<path
 						:d="tramo.d"
-						:stroke="colorDePintura(i).color"
+						:stroke="colorDePintura(tramo.orden).color"
 						stroke-width="30"
 						vector-effect="non-scaling-stroke"
 					/>
@@ -99,6 +110,63 @@
 							class="text-[0.875rem] text-ink-gray-6"
 						>
 							{{ __('Watched') }}
+						</span>
+					</span>
+				</router-link>
+			</li>
+			<!-- Lo que no se pinta también está en el camino; lo opcional, a un lado. -->
+			<li v-for="(otra, i) in sueltas" :key="otra.leccion">
+				<router-link
+					:to="rutaDeLeccion(proyecto.curso, otra.numero)"
+					class="taar-paso taar-foco"
+					:class="{ 'taar-desvio': enDesvio(i) }"
+					:style="{
+						top: `${camino.sueltas[i].y}px`,
+						'--x': `${camino.sueltas[i].x}%`,
+					}"
+				>
+					<span
+						class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-base"
+						:class="{
+							'text-[var(--taar-acento)] ring-[2.5px] ring-[var(--taar-acento)]':
+								otra.numero === toca?.numero,
+						}"
+						:style="{ left: `${camino.sueltas[i].x}%` }"
+					>
+						<CirculoLeccion
+							:icono="iconoDe(otra)"
+							:hecho="otra.hecha"
+							:lado="enDesvio(i) ? 46 : 56"
+						/>
+					</span>
+					<span
+						class="absolute"
+						:class="
+							enDesvio(i)
+								? 'top-7 w-[8.5rem] -translate-x-1/2 text-center'
+								: '-translate-y-1/2'
+						"
+						:style="
+							enDesvio(i)
+								? { left: `${camino.sueltas[i].x}%` }
+								: etiqueta(camino.sueltas[i].x)
+						"
+					>
+						<strong
+							class="block font-bold leading-tight"
+							:class="[
+								enDesvio(i) ? 'text-[0.9375rem]' : 'text-[1.0625rem]',
+								otra.hecha || otra.numero === toca?.numero
+									? 'text-ink-gray-9'
+									: 'text-ink-gray-6',
+							]"
+							>{{ otra.nombre }}</strong
+						>
+						<span
+							v-if="otra.opcional || otra.hecha"
+							class="text-[0.875rem] text-ink-gray-6"
+						>
+							{{ otra.opcional ? __('Optional') : __('Done') }}
 						</span>
 					</span>
 				</router-link>
@@ -258,7 +326,7 @@
 					<router-link
 						:to="
 							entregada
-								? { name: 'Yo' }
+								? { name: 'Obras' }
 								: rutaDeLeccion(proyecto.curso, proyecto.final.numero)
 						"
 						class="taar-boton mt-4"
@@ -283,10 +351,13 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useElementSize, useEventListener } from '@vueuse/core'
 import { Check, Play } from 'lucide-vue-next'
 import PincelIcon from '@/components/Icons/PincelIcon.vue'
+import CirculoLeccion from '@/components/Estudio/CirculoLeccion.vue'
 import Boceto from '@/components/Estudio/Boceto.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
 import { rutaDeLeccion } from '@/utils/estudio'
-import { trazarCamino } from '@/utils/caminoDelProyecto'
+import { sueltasDe, trazarCamino } from '@/utils/caminoDelProyecto'
+import { iconoDe } from '@/utils/iconosDeLeccion'
+import { loQueToca } from '@/utils/temario'
 import { vFotoEntera } from '@/utils/fotoEntera'
 import { colorDePintura } from '@/utils/pinturas'
 
@@ -301,6 +372,8 @@ const hechos = computed(
 	() => props.proyecto.pasos.filter((p) => p.hecho).length,
 )
 const terminado = computed(() => hechos.value === props.proyecto.pasos.length)
+const sueltas = computed(() => sueltasDe(props.proyecto))
+const toca = computed(() => loQueToca(props.proyecto))
 const entregada = computed(() => !!props.proyecto.final?.entregada)
 
 // Dentro de un v-for la referencia llega como lista; en la de la obra, suelta.
@@ -320,8 +393,11 @@ const camino = computed(() =>
 		height.value || 180,
 		terminado.value && !!props.proyecto.final,
 		!!props.proyecto.intro,
+		sueltas.value,
 	),
 )
+/** Una opcional que no tiene nada antes va en el camino, como las demás. */
+const enDesvio = (i) => [24, 76].includes(camino.value.sueltas[i].x)
 
 // Quien ya avanzó abre la pantalla en su paso, no en lo que ya pintó. En el
 // primero no hace falta: está arriba, junto al encabezado.
@@ -375,6 +451,11 @@ const etiqueta = (x) =>
 	content: '';
 	position: absolute;
 	inset: -2.4rem 0;
+}
+/* Un desvío comparte renglón con el camino: solo se toca lo suyo. */
+.taar-desvio::before {
+	inset: -1.75rem auto -4.5rem calc(var(--x) - 4.25rem);
+	width: 8.5rem;
 }
 .taar-paso:focus-visible {
 	outline: none;

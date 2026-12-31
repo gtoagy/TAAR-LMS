@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pasoActual, trazarCamino } from '@/utils/caminoDelProyecto'
+import { pasoActual, sueltasDe, trazarCamino } from '@/utils/caminoDelProyecto'
 
 const pasos = (hechos: number, total: number) =>
 	Array.from({ length: total }, (_, i) => ({ hecho: i < hechos }))
@@ -56,5 +56,48 @@ describe('el camino del proyecto', () => {
 		expect(c.intro).toBeNull()
 		expect(c.entrada).toBeNull()
 		expect(c.puntos[0].y).toBe(48)
+	})
+
+	it('las fotos van en el camino y la opcional, a un lado, sin encimarse', () => {
+		const sueltas = [
+			{ antes: 0, opcional: false },
+			{ antes: 1, opcional: true },
+		]
+		for (let hechos = 0; hechos <= 6; hechos++) {
+			const alto = 260
+			const c = trazarCamino(
+				pasos(hechos, 6),
+				alto,
+				hechos === 6,
+				true,
+				sueltas,
+			)
+			const [fotos, opcional] = c.sueltas
+			expect(c.puntos[0].y - fotos.y).toBeGreaterThanOrEqual(100)
+			expect(fotos.y - c.intro.y).toBeGreaterThanOrEqual(80)
+			expect(c.desvios).toHaveLength(1)
+			// El desvío queda entre su paso y el que sigue, con sitio para su nombre.
+			const bajoElPaso = hechos === 0 ? c.tarjeta + alto : c.puntos[0].y
+			expect(opcional.y - bajoElPaso).toBeGreaterThanOrEqual(70)
+			const radio = c.actual === 1 ? 61 : 36
+			expect(c.puntos[1].y - radio - opcional.y).toBeGreaterThanOrEqual(66)
+			// Y del lado contrario al del camino.
+			const lado = (x: number) => Math.sign(x - 50)
+			expect(lado(opcional.x)).not.toBe(lado(c.puntos[1].x))
+			// Se pinta el tramo que sale de cada paso hecho, con el color de ese paso.
+			expect(c.tramos.filter((t) => t.pintado).map((t) => t.orden)).toEqual(
+				Array.from({ length: hechos }, (_, i) => i),
+			)
+			expect(c.tramos).toHaveLength(7)
+		}
+	})
+
+	it('cada lección suelta sabe a qué paso precede', () => {
+		const proyecto = {
+			lecciones: ['1-1', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2'],
+			pasos: [{ numero: '2-1' }, { numero: '2-3' }],
+			otras: [{ numero: '1-3' }, { numero: '2-2' }, { numero: '3-1' }],
+		}
+		expect(sueltasDe(proyecto).map((s) => s.antes)).toEqual([0, 1, 2])
 	})
 })

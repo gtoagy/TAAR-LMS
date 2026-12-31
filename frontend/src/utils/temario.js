@@ -1,14 +1,15 @@
 /**
  * Todas las lecciones de un proyecto, en su orden, como las enseña la lista de
- * pasos. Los materiales tienen su propio botón: solo salen aquí cuando son la
- * lección abierta, para que quien está en ella sepa dónde va.
+ * pasos. Los materiales tienen su propio botón: en la lista solo salen cuando son la
+ * lección abierta, para que quien está en ella sepa dónde va. La tira de la lección sí
+ * los enseña siempre (`conMateriales`).
  *
  * @param {Object} camino lo que responde taar_lms.estudio.camino
  * @param {string} abierto el número de la lección abierta
  * @returns {Array} `[{ tipo, numero, hecho, ...lo suyo }]`, con tipo
  *   'intro' | 'materiales' | 'paso' | 'otra' | 'final'
  */
-export function temarioDe(camino, abierto = '') {
+export function temarioDe(camino, abierto = '', conMateriales = false) {
 	const { intro, pasos, final, materiales, otras = [] } = camino
 	const renglones = new Map()
 	const poner = (tipo, x, mas) =>
@@ -20,12 +21,49 @@ export function temarioDe(camino, abierto = '') {
 	poner('final', final, { hecho: final?.entregada })
 
 	// Si la lista va debajo del video de introducción, esa lección ya está arriba.
-	if (materiales && materiales === abierto && !renglones.has(materiales))
-		poner('materiales', { numero: materiales })
+	if (
+		materiales &&
+		(conMateriales || materiales === abierto) &&
+		!renglones.has(materiales)
+	)
+		poner('materiales', {
+			numero: materiales,
+			hecho: !!camino.materiales_vistos,
+		})
 
 	return camino.lecciones
 		.filter((numero) => renglones.has(numero))
 		.map((numero) => renglones.get(numero))
+}
+
+/**
+ * Lo que toca hacer ahora en un proyecto: el paso que sigue o, si antes de él quedó una
+ * lección sin ver (la introducción, las fotos de referencia), esa. Solo mira entre lo
+ * último que pintó y ese paso: a quien ya va adelante no se le regresa. Lo opcional no
+ * detiene a nadie.
+ *
+ * @returns {Object|undefined} un renglón de `temarioDe`
+ */
+export function loQueToca(camino) {
+	const renglones = temarioDe(camino)
+	const paso = renglones.findIndex((r) => r.tipo === 'paso' && !r.hecho)
+	if (paso === -1) return
+	const pintado = renglones
+		.slice(0, paso)
+		.map((r) => r.tipo)
+		.lastIndexOf('paso')
+	return renglones
+		.slice(pintado + 1, paso + 1)
+		.find((r) => !r.hecho && !r.opcional)
+}
+
+/** Las lecciones con las fotos de referencia que tocan aquí: las del proyecto o las del capítulo. */
+export function referenciasPara({ capitulos, referencias }, abierto) {
+	if (!capitulos) return referencias || []
+	return (
+		capitulos.find((c) => c.lecciones.some((l) => l.numero === abierto))
+			?.referencias || []
+	)
 }
 
 /** Hasta aquí, los capítulos de un curso caben abiertos sin tener que buscar. */
@@ -72,7 +110,7 @@ export function materialesPara({ capitulos, materiales, intro }, abierto) {
 			? materiales || ''
 			: ''
 	const capitulo = capitulos.find((c) =>
-		c.lecciones.some((l) => l.numero === abierto)
+		c.lecciones.some((l) => l.numero === abierto),
 	)
 	const abierta = capitulo?.lecciones.find((l) => l.numero === abierto)
 	return abierta?.tipo === 'materiales' ? '' : capitulo?.materiales || ''

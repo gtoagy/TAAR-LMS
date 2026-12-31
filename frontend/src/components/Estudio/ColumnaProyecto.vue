@@ -33,7 +33,7 @@
 		</router-link>
 
 		<section>
-			<h2 class="taar-titulo mb-2 text-[1.375rem]">{{ __('Steps') }}</h2>
+			<h2 class="taar-titulo mb-2 text-[1.375rem]">{{ __('Lessons') }}</h2>
 			<TemarioProyecto :camino="camino" :abierto="abierto" />
 		</section>
 	</div>
