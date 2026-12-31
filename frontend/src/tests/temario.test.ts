@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
 	capitulosDe,
 	esLargo,
+	loQueToca,
 	materialesPara,
+	referenciasPara,
 	soloMateriales,
 	temarioDe,
 } from '@/utils/temario'
@@ -250,5 +252,53 @@ describe('lo que se abre en el botón de materiales', () => {
 			titulo('Resinas'),
 			texto,
 		])
+	})
+})
+
+describe('lo que toca en un proyecto', () => {
+	const con = (hechos: string[]) => ({
+		...ESFERAS,
+		intro: { numero: '1-1', hecha: hechos.includes('1-1') },
+		pasos: ESFERAS.pasos.map((p) => ({
+			...p,
+			hecho: hechos.includes(p.numero),
+		})),
+		otras: ESFERAS.otras.map((o: any) => ({
+			...o,
+			hecha: hechos.includes(o.numero),
+		})),
+	})
+
+	it.each([
+		['recién llegado, la introducción', [], '1-1'],
+		['las fotos de referencia no se brincan', ['1-1'], '1-3'],
+		['con las fotos vistas, a pintar', ['1-1', '1-3'], '2-1'],
+		['lo opcional no lo detiene', ['1-1', '1-3', '2-1'], '2-3'],
+		['a quien ya va adelante no se le regresa', ['2-1', '2-3'], '2-4'],
+	])('%s', (_, hechos, numero) => {
+		expect(loQueToca(con(hechos))?.numero).toBe(numero)
+	})
+
+	it('con todo pintado ya no toca nada', () => {
+		expect(loQueToca(con(ESFERAS.pasos.map((p) => p.numero)))).toBeUndefined()
+	})
+
+	it('la tira enseña las 11 lecciones', () => {
+		const t = temarioDe({ ...ESFERAS, materiales_vistos: true }, '2-1', true)
+		expect(t.map((r) => r.numero)).toEqual(ESFERAS.lecciones)
+		expect(t[1]).toMatchObject({ tipo: 'materiales', hecho: true })
+	})
+
+	it('las fotos de referencia son las del proyecto o las de su capítulo', () => {
+		expect(referenciasPara({ referencias: ['1-3'] }, '2-4')).toEqual(['1-3'])
+		expect(referenciasPara({}, '2-4')).toEqual([])
+		const conFotos = {
+			capitulos: MASCOTAS.capitulos.map((c, i) => ({
+				...c,
+				referencias: i === 2 ? ['3-3'] : [],
+			})),
+		}
+		expect(referenciasPara(conFotos, '3-1')).toEqual(['3-3'])
+		expect(referenciasPara(conFotos, '2-1')).toEqual([])
 	})
 })

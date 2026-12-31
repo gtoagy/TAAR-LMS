@@ -180,7 +180,11 @@
 			v-model="mostrarMateriales"
 			:titulo="__('Materials')"
 		>
-			<Materiales :curso="p.curso" :numero="p.materiales" />
+			<Materiales
+				:curso="p.curso"
+				:numero="p.materiales"
+				:referencias="p.referencias"
+			/>
 		</Hoja>
 
 		<ProgramarSesionModal v-if="programando" v-model="programando" />
@@ -198,7 +202,7 @@ import Hoja from '@/components/Estudio/Hoja.vue'
 import Polaroid from '@/components/Estudio/Polaroid.vue'
 import ProgramarSesionModal from '@/components/ProgramarSesionModal.vue'
 import { membresia, mesDe, proyectoDelMes } from '@/utils/estudio'
-import { pasoActual } from '@/utils/caminoDelProyecto'
+import { loQueToca } from '@/utils/temario'
 import {
 	entraAlEnVivo,
 	estaAbierta,
@@ -241,10 +245,13 @@ const abierta = computed(() => estaAbierta(sesion.value))
 const puedeProgramar = computed(() => !!sesionesEnVivo.data?.puede_moderar)
 
 const avance = computed(() => {
-	const pasos = p.value.pasos
-	const i = pasoActual(pasos)
-	if (i !== -1)
-		return __('You are on step {0} of {1}').format(i + 1, pasos.length)
+	const { lecciones } = p.value
+	const toca = loQueToca(p.value)
+	if (toca)
+		return __('You are on lesson {0} of {1}').format(
+			lecciones.indexOf(toca.numero) + 1,
+			lecciones.length,
+		)
 	return p.value.final && !p.value.final.entregada
 		? __('All painted: only your photo is missing')
 		: __('Finished')

@@ -13,7 +13,7 @@
 							nombre
 						}}</strong>
 						<span class="block text-[0.9375rem] text-ink-gray-6">{{
-							cuantasObras
+							cuantasMedallas
 						}}</span>
 					</span>
 					<button
@@ -27,123 +27,7 @@
 					</button>
 				</header>
 
-				<h1 class="taar-titulo mt-7 text-[2.625rem]">
-					{{ __('Your pieces') }}
-				</h1>
-
-				<div
-					v-if="misObras.loading && !misObras.data"
-					class="flex justify-center py-20"
-				>
-					<LoadingIndicator class="size-5 text-ink-gray-5" />
-				</div>
-				<p v-else-if="misObras.error" class="mt-6 text-[1rem] text-ink-gray-6">
-					{{ __('We could not load your pieces.') }}
-					<button
-						type="button"
-						class="taar-foco min-h-11 font-bold text-[var(--taar-acento)] underline"
-						@click="misObras.reload()"
-					>
-						{{ __('Try again') }}
-					</button>
-				</p>
-
-				<!-- La pared vacía: el lugar de la primera obra. -->
-				<div
-					v-else-if="!obras.length"
-					class="mx-auto mt-9 max-w-sm text-center lg:mx-0"
-				>
-					<Polaroid
-						class="mx-auto w-[13.75rem]"
-						:portada="enCurso?.portada || PORTADA_VACIA"
-						:boceto="!!enCurso"
-						:giro="-2.2"
-					/>
-					<h2 class="taar-titulo mt-8 text-[1.625rem]">
-						{{ __('Your first piece goes here') }}
-					</h2>
-					<p class="mt-3 text-[1rem] leading-normal text-ink-gray-6">
-						{{
-							enCurso
-								? __('Finish your project to hang it on your wall.')
-								: __('Finish your course to hang it on your wall.')
-						}}
-					</p>
-					<router-link
-						:to="{ name: enCurso ? 'Proyecto' : 'Courses' }"
-						class="taar-boton mt-5"
-					>
-						{{
-							enCurso?.hechos || !enCurso ? __('Keep painting') : __('Go paint')
-						}}
-					</router-link>
-				</div>
-
-				<ul
-					v-else
-					class="mt-9 grid grid-cols-2 gap-x-[1.125rem] gap-y-7 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-7"
-				>
-					<li v-for="(obra, i) in obras" :key="obra.id">
-						<Polaroid
-							:foto="obra.foto"
-							:portada="obra.portada"
-							:giro="GIROS[i % GIROS.length]"
-							:ruta="rutaDeLeccion(obra.curso, obra.numero)"
-						>
-							<strong
-								class="mt-2 block text-[0.9375rem] font-bold leading-tight"
-								>{{ obra.titulo }}</strong
-							>
-							<span
-								v-if="obra.entregada"
-								class="mt-0.5 block text-[0.8125rem] font-medium text-[#4c595f]"
-							>
-								{{ mesDe(obra.fecha) }}
-							</span>
-							<span
-								v-else
-								class="mt-0.5 flex items-center gap-1.5 text-[0.8125rem] font-bold text-[#4b4ac0]"
-							>
-								<Camera class="size-[0.9375rem]" aria-hidden="true" />
-								{{ __('Upload your photo') }}
-							</span>
-						</Polaroid>
-					</li>
-					<li v-if="enCurso">
-						<router-link
-							:to="{ name: 'Proyecto' }"
-							class="taar-foco flex h-full min-h-[12.5rem] flex-col items-center justify-center gap-2.5 border-2 border-dashed border-[var(--taar-trazo)] p-3 text-center text-ink-gray-9"
-						>
-							<span
-								class="flex flex-wrap justify-center gap-[3px]"
-								aria-hidden="true"
-							>
-								<Mancha
-									v-for="n in enCurso.pasos"
-									:key="n"
-									:orden="n - 1"
-									:estado="
-										n <= enCurso.hechos
-											? 'hecho'
-											: n === enCurso.hechos + 1
-												? 'actual'
-												: 'pendiente'
-									"
-									:lado="15"
-									mini
-								/>
-							</span>
-							<strong class="text-[0.9375rem] font-bold leading-tight">{{
-								enCurso.titulo
-							}}</strong>
-							<span class="text-[0.8125rem] text-ink-gray-6">
-								{{
-									__('{0} of {1} steps').format(enCurso.hechos, enCurso.pasos)
-								}}
-							</span>
-						</router-link>
-					</li>
-				</ul>
+				<FilaMedallas class="mt-6" />
 			</template>
 
 			<!-- Sin sesión: por dónde se entra, y la ayuda. -->
@@ -157,19 +41,40 @@
 				</a>
 			</div>
 
-			<ul class="mt-12 lg:grid lg:grid-cols-2 lg:gap-x-10">
+			<ul class="mt-8 lg:grid lg:grid-cols-2 lg:gap-x-10">
 				<template v-if="session.isLoggedIn">
+					<FilaYo
+						icono="Image"
+						:titulo="__('Your pieces')"
+						:detalle="cuantasObras"
+						:ruta="{ name: 'Obras' }"
+					>
+						<span v-if="obras.length" class="flex" aria-hidden="true">
+							<img
+								v-for="(o, i) in obras.slice(0, 3)"
+								:key="o.id"
+								:src="o.foto || o.portada"
+								alt=""
+								loading="lazy"
+								class="size-9 bg-white object-cover p-0.5 shadow-[0_2px_6px_rgb(3_18_12/0.25)]"
+								:class="{ '-ms-2': i }"
+								:style="{ transform: `rotate(${[-4, 3, -2][i]}deg)` }"
+								@error="
+									(e) =>
+										e.target.src !== o.portada && (e.target.src = o.portada)
+								"
+							/>
+						</span>
+						<ChevronRight
+							aria-hidden="true"
+							class="size-[1.125rem] shrink-0 text-ink-gray-6"
+						/>
+					</FilaYo>
 					<FilaYo
 						icono="CreditCard"
 						:titulo="__('Membership')"
 						:detalle="resumenDeMembresia(membresia.data)"
 						:ruta="{ name: 'Membresia' }"
-					/>
-					<FilaYo
-						icono="Award"
-						:titulo="__('Achievements')"
-						:detalle="cuantasMedallas"
-						:ruta="{ name: 'Logros' }"
 					/>
 					<FilaYo
 						icono="Bell"
@@ -265,14 +170,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { LoadingIndicator, usePageMeta } from 'frappe-ui'
-import { Camera, ChevronRight, Pencil } from 'lucide-vue-next'
+import { usePageMeta } from 'frappe-ui'
+import { ChevronRight, Pencil } from 'lucide-vue-next'
 import FilaYo from '@/components/Estudio/FilaYo.vue'
-import Mancha from '@/components/Estudio/Mancha.vue'
+import FilaMedallas from '@/components/Estudio/FilaMedallas.vue'
 import FormularioOpinion from '@/components/Estudio/FormularioOpinion.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import HojaPerfil from '@/components/Estudio/HojaPerfil.vue'
-import Polaroid from '@/components/Estudio/Polaroid.vue'
 import Retrato from '@/components/Estudio/Retrato.vue'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/user'
@@ -286,18 +190,10 @@ import {
 	esDelEquipo,
 	medallas,
 	membresia,
-	mesDe,
 	misObras,
 	resumenDeMembresia,
-	rutaDeLeccion,
 } from '@/utils/estudio'
 
-const GIROS = [-1.6, 1.4, 1.2, -1.2, 1.7]
-const PORTADA_VACIA =
-	'data:image/svg+xml,' +
-	encodeURIComponent(
-		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f1eee1"/></svg>',
-	)
 const TEMAS = [
 	{ valor: 'light', nombre: __('Light') },
 	{ valor: 'dark', nombre: __('Dark') },
@@ -325,7 +221,6 @@ const nombre = computed(
 	() => (yo.value?.full_name || '').trim().split(/\s+/)[0],
 )
 const obras = computed(() => misObras.data?.obras || [])
-const enCurso = computed(() => misObras.data?.en_curso)
 const esEquipo = computed(() => esDelEquipo(yo.value))
 
 const cuantasObras = computed(() => {
@@ -335,8 +230,9 @@ const cuantasObras = computed(() => {
 	return n === 1 ? __('1 finished piece') : __('{0} finished pieces').format(n)
 })
 const cuantasMedallas = computed(() => {
-	const n = medallas.data?.ganadas.length
-	if (!n) return ''
+	if (!medallas.data) return ''
+	const n = medallas.data.ganadas.length
+	if (!n) return __('No medals yet')
 	return n === 1 ? __('1 medal') : __('{0} medals').format(n)
 })
 

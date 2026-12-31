@@ -55,43 +55,45 @@
 			</div>
 
 			<template v-else>
-				<!-- Lo primero: el proyecto del mes o, a quien compró un curso, su curso. -->
-				<section
-					v-if="hero"
-					class="mt-4 lg:mt-2 lg:flex lg:items-center lg:gap-12"
+				<div
+					class="mt-4 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-12"
 				>
-					<div class="contents lg:block lg:min-w-0 lg:flex-1">
-						<h1 class="taar-titulo text-[2.625rem] lg:text-[4.25rem]">
-							{{ hero.titulo }}
-						</h1>
-						<p
-							v-if="hero.detalle"
-							class="mt-2.5 text-[1rem] leading-snug text-ink-gray-7 lg:mt-4 lg:text-[1.125rem]"
+					<!-- Primero, retomar: el proyecto del mes o, a quien compró un curso, su
+					     curso. Debajo, lo demás que trae a medias. -->
+					<div class="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:gap-5">
+						<section
+							v-if="hero"
+							class="grid gap-[1.125rem] rounded-[1.25rem] border border-[var(--taar-linea)] bg-[var(--taar-tarjeta)] px-4 pb-4 pt-5 text-ink-gray-9 lg:gap-6 lg:p-8"
 						>
-							{{ hero.detalle }}
-						</p>
-						<!-- En el celular la foto va aquí, entre el título y los pasos. -->
-						<PolaroidGrande
-							class="mx-auto mb-7 mt-8 w-[16.75rem] max-w-[86%] lg:!hidden"
-							:foto="hero.foto"
-							:alt="hero.titulo"
-						/>
-						<div class="lg:mt-7 lg:max-w-[31rem]">
-							<PasosPintados
-								v-if="hero.pasos"
-								class="lg:-ms-3"
-								:pasos="hero.pasos"
-							/>
-							<template v-else-if="hero.avance !== undefined">
+							<div class="flex items-center gap-[1.125rem] lg:gap-9">
+								<PolaroidGrande
+									class="w-[7.25rem] shrink-0 !p-1.5 lg:w-44 lg:!p-2.5"
+									:foto="hero.foto"
+									:alt="hero.titulo"
+									:cintas="1"
+								/>
+								<div class="min-w-0 flex-1">
+									<h1
+										class="taar-titulo break-words text-[1.875rem] lg:text-[3.125rem]"
+									>
+										{{ hero.titulo }}
+									</h1>
+									<p
+										v-if="hero.detalle"
+										class="mt-2 text-[1rem] leading-snug text-ink-gray-6 lg:mt-3 lg:text-[1.125rem]"
+									>
+										{{ hero.detalle }}
+									</p>
+								</div>
+							</div>
+							<PasosPintados v-if="hero.pasos" :pasos="hero.pasos" :lado="36" />
+							<div v-else-if="hero.avance !== undefined">
 								<BarraAvance :avance="hero.avance" />
 								<p class="mt-2 text-[0.875rem] text-ink-gray-6">
 									{{ __('You are {0}% through').format(hero.avance) }}
 								</p>
-							</template>
-							<router-link
-								:to="hero.ruta"
-								class="taar-boton mt-5 lg:mt-7 lg:!inline-flex lg:!w-auto"
-							>
+							</div>
+							<router-link :to="hero.ruta" class="taar-boton">
 								{{ hero.boton }}
 								<ArrowRight
 									class="size-5"
@@ -99,40 +101,16 @@
 									aria-hidden="true"
 								/>
 							</router-link>
-						</div>
-					</div>
-					<div class="hidden shrink-0 py-4 pe-7 lg:block">
-						<PolaroidGrande
-							class="w-[20.5rem]"
-							:foto="hero.foto"
-							:alt="hero.titulo"
-							:giro="2.5"
-						/>
-					</div>
-				</section>
-
-				<section v-if="misCursos.length || sesion" class="mt-11 lg:mt-14">
-					<h2 v-if="misCursos.length" class="taar-titulo mb-4 text-[1.5rem]">
-						{{ __('Pick up where you left off') }}
-					</h2>
-					<div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+						</section>
 						<FilaCurso v-for="c in misCursos" :key="c.curso" :curso="c" />
-						<TarjetaEnVivo v-if="sesion" :sesion="sesion" />
 					</div>
-				</section>
 
-				<!-- A quien no tiene membresía, el proyecto se le enseña sin insistir. -->
-				<section v-if="invitacion" class="mt-11">
-					<h2 class="taar-titulo mb-4 text-[1.5rem]">
-						{{ __('Project of the month') }}
-					</h2>
-					<FilaCurso
-						class="sm:max-w-md"
-						:curso="invitacion"
-						:detalle="__('It comes with the membership')"
-						:ruta="{ name: 'Proyecto' }"
+					<Novedades
+						class="mt-9 min-w-0 lg:mt-0"
+						:sesion="sesion"
+						:con-proyecto="!!proyecto?.inscrito"
 					/>
-				</section>
+				</div>
 			</template>
 		</div>
 	</div>
@@ -144,12 +122,12 @@ import { LoadingIndicator } from 'frappe-ui'
 import { ArrowRight, Bell, ChevronRight, ReceiptText } from 'lucide-vue-next'
 import BarraAvance from '@/components/Estudio/BarraAvance.vue'
 import FilaCurso from '@/components/Estudio/FilaCurso.vue'
+import Novedades from '@/components/Estudio/Novedades.vue'
 import PasosPintados from '@/components/Estudio/PasosPintados.vue'
 import PolaroidGrande from '@/components/Estudio/PolaroidGrande.vue'
-import TarjetaEnVivo from '@/components/Estudio/TarjetaEnVivo.vue'
 import { usersStore } from '@/stores/user'
 import { useAvisosSinLeer } from '@/utils/avisosSinLeer'
-import { pasoActual } from '@/utils/caminoDelProyecto'
+import { loQueToca } from '@/utils/temario'
 import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
 import {
 	aMedias,
@@ -213,28 +191,46 @@ const enElMes = (p) =>
 function heroDelProyecto(p) {
 	const base = {
 		titulo: p.titulo,
-		detalle: enElMes(p),
 		foto: p.final?.foto || p.portada,
 		pasos: p.pasos,
 	}
-	const paso = p.pasos[pasoActual(p.pasos)]
-	if (paso) {
+	const toca = loQueToca(p)
+	if (toca) {
+		const ruta = rutaDeLeccion(p.curso, toca.numero)
+		// Sin empezar, dice de qué va; empezado, qué sigue.
 		const empezado = p.pasos.some((x) => x.hecho)
+		if (toca.tipo !== 'paso') {
+			return {
+				...base,
+				detalle: enElMes(p),
+				boton: toca.nombre
+					? __('Start with: {0}').format(toca.nombre)
+					: __('Watch the introduction'),
+				ruta,
+			}
+		}
 		return {
 			...base,
+			detalle: empezado ? __('Next: {0}').format(toca.en_frase) : enElMes(p),
 			boton: (empezado ? __('Continue with {0}') : __('Start with {0}')).format(
-				paso.en_frase,
+				toca.en_frase,
 			),
-			ruta: rutaDeLeccion(p.curso, paso.numero),
+			ruta,
 		}
 	}
 	if (p.final && !p.final.entregada)
 		return {
 			...base,
+			detalle: __('All painted: only your photo is missing'),
 			boton: __('Upload your photo'),
 			ruta: rutaDeLeccion(p.curso, p.final.numero),
 		}
-	return { ...base, boton: __('See your pieces'), ruta: { name: 'Yo' } }
+	return {
+		...base,
+		detalle: __('Finished'),
+		boton: __('See your pieces'),
+		ruta: { name: 'Obras' },
+	}
 }
 
 function heroDelCurso(c) {
@@ -265,10 +261,4 @@ const misCursos = computed(() => {
 		? empezados
 		: otros.filter((c) => !c.avance).slice(0, 1)
 })
-
-const invitacion = computed(() =>
-	proyecto.value && !proyecto.value.inscrito && suCurso.value
-		? cursos.value.find((c) => c.del_mes)
-		: null,
-)
 </script>

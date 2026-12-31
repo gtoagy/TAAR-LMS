@@ -1,83 +1,34 @@
 <template>
-	<!-- La lista de su lección, con sus archivos: así nunca hay dos que mantener. Los
-	     dibujos se los pone utils/materiales.js. -->
+	<!-- Lo que se busca a media pintura: primero las fotos de referencia, que además
+	     tienen su lección, y luego la lista. -->
 	<div>
-		<div
-			v-if="leccion.loading && !leccion.data"
-			class="flex justify-center py-10"
-		>
-			<LoadingIndicator class="size-5 text-ink-gray-5" />
-		</div>
-		<p v-else-if="leccion.error" class="py-4 text-[1rem] text-ink-gray-6">
-			{{ __('We could not load the materials.') }}
-			<button
-				type="button"
-				class="taar-foco min-h-11 font-bold text-[var(--taar-acento)] underline"
-				@click="leccion.reload()"
-			>
-				{{ __('Try again') }}
-			</button>
-		</p>
-		<div ref="lugar" class="taar-lectura taar-materiales" />
-		<FichaMaterial v-model="abierto" />
+		<template v-if="referencias.length">
+			<h3 class="taar-titulo mb-1 mt-3 text-[1.375rem]">
+				{{ __('Reference photos') }}
+			</h3>
+			<ListaDeLeccion
+				v-for="r in referencias"
+				:key="r"
+				:curso="curso"
+				:numero="r"
+				completa
+			/>
+			<h3 class="taar-titulo mb-1 mt-8 text-[1.375rem]">
+				{{ __('To paint') }}
+			</h3>
+		</template>
+		<ListaDeLeccion :curso="curso" :numero="numero" />
 	</div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import EditorJS from '@editorjs/editorjs'
-import { createResource, LoadingIndicator } from 'frappe-ui'
-import FichaMaterial from '@/components/Estudio/FichaMaterial.vue'
-import { getEditorTools, sanitizeEditorJs } from '@/utils'
-import { vestirMateriales } from '@/utils/materiales'
-import { soloMateriales } from '@/utils/temario'
+import ListaDeLeccion from '@/components/Estudio/ListaDeLeccion.vue'
 
-const props = defineProps({
+defineProps({
 	curso: { type: String, required: true },
-	/** El número de su lección: «1-2». */
+	/** El número de la lección con la lista: «1-2». */
 	numero: { type: String, required: true },
-})
-
-const lugar = ref(null)
-/** El material que se está viendo de cerca. */
-const abierto = ref(null)
-const [capitulo, numeroDeLeccion] = props.numero.split('-')
-const leccion = createResource({
-	url: 'lms.lms.utils.get_lesson',
-	params: { course: props.curso, chapter: capitulo, lesson: numeroDeLeccion },
-	auto: true,
-})
-
-let editor = null
-const pintar = () => {
-	const contenido = leccion.data?.content
-	if (!contenido || !lugar.value || editor) return
-	const data = sanitizeEditorJs(JSON.parse(contenido))
-	editor = new EditorJS({
-		holder: lugar.value,
-		tools: getEditorTools(),
-		data: { ...data, blocks: soloMateriales(data.blocks) },
-		readOnly: true,
-	})
-	editor.isReady.then(() => {
-		if (!lugar.value) return
-		vestirMateriales(lugar.value, {
-			curso: props.curso,
-			abrir: (m) => (abierto.value = m),
-		})
-		const [primero] = lugar.value.querySelectorAll('.ce-block')
-		// El bloque vacío que el editor mete antes del primero (ver Lesson.vue).
-		if (
-			primero &&
-			!primero.textContent.trim() &&
-			!primero.querySelector('.cdx-block:not(.ce-paragraph), img')
-		)
-			primero.hidden = true
-	})
-}
-onMounted(pintar)
-watch(() => leccion.data, pintar)
-onBeforeUnmount(() => {
-	editor?.isReady.then(() => editor.destroy()).catch(() => {})
+	/** Los de las lecciones con las fotos de referencia. */
+	referencias: { type: Array, default: () => [] },
 })
 </script>

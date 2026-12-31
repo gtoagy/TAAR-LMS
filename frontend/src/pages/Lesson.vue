@@ -45,8 +45,10 @@
 					:class="{ 'hidden md:block': conMateriales }"
 					:courseName="courseName"
 				/>
-				<!-- El temario, a un toque. En pantalla ancha vive en su columna. -->
+				<!-- El temario, a un toque. En pantalla ancha vive en su columna, y en un
+				     proyecto la tira ya las enseña todas. -->
 				<button
+					v-if="!proyecto"
 					type="button"
 					class="taar-foco taar-redondo md:hidden"
 					:aria-label="__('Course content')"
@@ -136,15 +138,9 @@
 					<nav
 						v-if="proyecto"
 						class="taar-fila-pasos md:hidden"
-						:aria-label="__('Steps')"
+						:aria-label="__('Lessons')"
 					>
-						<PasosPintados
-							:pasos="proyecto.pasos"
-							:curso="courseName"
-							:abierto="numero"
-							:lado="28"
-							enlazan
-						/>
+						<TiraLecciones :camino="proyecto" :abierto="numero" />
 					</nav>
 
 					<div
@@ -352,6 +348,7 @@
 			class="px-6 pb-8"
 			:curso="courseName"
 			:numero="materiales"
+			:referencias="referencias"
 		/>
 	</PanelLateral>
 	<Hoja
@@ -359,22 +356,19 @@
 		v-model="mostrarMateriales"
 		:titulo="__('Materials')"
 	>
-		<Materiales :key="materiales" :curso="courseName" :numero="materiales" />
+		<Materiales
+			:key="materiales"
+			:curso="courseName"
+			:numero="materiales"
+			:referencias="referencias"
+		/>
 	</Hoja>
 	<Hoja
-		v-if="proyecto || temario"
+		v-if="temario"
 		v-model="mostrarTemario"
 		:titulo="__('Course content')"
 	>
-		<TemarioProyecto
-			v-if="proyecto"
-			class="-mx-3"
-			:camino="proyecto"
-			:abierto="numero"
-			@click="mostrarTemario = false"
-		/>
 		<TemarioCurso
-			v-else
 			class="-mx-3"
 			:camino="temario"
 			:abierto="numero"
@@ -467,15 +461,14 @@ import {
 import { ArrowLeft, ArrowRight, List, Package } from 'lucide-vue-next'
 import { useMediaQuery } from '@vueuse/core'
 import { vestirMateriales } from '@/utils/materiales'
-import { materialesPara } from '@/utils/temario'
+import { materialesPara, referenciasPara } from '@/utils/temario'
 import ColumnaProyecto from '@/components/Estudio/ColumnaProyecto.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import MandosVideo from '@/components/Estudio/MandosVideo.vue'
 import FichaMaterial from '@/components/Estudio/FichaMaterial.vue'
 import Materiales from '@/components/Estudio/Materiales.vue'
 import TemarioCurso from '@/components/Estudio/TemarioCurso.vue'
-import TemarioProyecto from '@/components/Estudio/TemarioProyecto.vue'
-import PasosPintados from '@/components/Estudio/PasosPintados.vue'
+import TiraLecciones from '@/components/Estudio/TiraLecciones.vue'
 import PasoTerminado from '@/components/Estudio/PasoTerminado.vue'
 import { pedirSesiones, sesionesEnVivo } from '@/utils/envivo'
 import {
@@ -1406,31 +1399,32 @@ const materiales = computed(() => {
 	return c && !props.embedded ? materialesPara(c, numero.value) : ''
 })
 const conMateriales = computed(() => !!materiales.value)
+const referencias = computed(() =>
+	conMateriales.value
+		? referenciasPara(proyecto.value || temario.value, numero.value)
+		: [],
+)
 
 // En la lección de materiales no hay botón, y al cambiar el ancho cambia la pieza:
 // lo que estaba abierto se cierra en vez de reaparecer solo.
 watch([conMateriales, caben], () => (mostrarMateriales.value = false))
 
 /**
- * «Paso 4 de 6» o «Lección 5 de 17». Con el botón de materiales al lado no cabe
+ * «Lección 5 de 17». Con el botón de materiales al lado no cabe
  * entero: se queda en la cuenta, que en el teléfono más angosto solo se oye.
  */
 const angosto = useMediaQuery('(max-width: 24rem)')
 const muyAngosto = useMediaQuery('(max-width: 22rem)')
 const donde = computed(() => {
 	const cuenta = '{0} of {1}'
-	if (paso.value)
-		return __(
-			conMateriales.value && angosto.value ? cuenta : 'Step {0} of {1}',
-		).format(
-			ordenDelPaso.value + 1,
-			proyecto.value.pasos.length,
-		)
 	const todas =
 		camino.data?.curso === props.courseName ? camino.data.lecciones : []
 	const i = todas.indexOf(numero.value)
-	if (proyecto.value || i === -1) return ''
-	return __(conMateriales.value ? cuenta : 'Lesson {0} of {1}').format(
+	if (i === -1) return ''
+	const corta = proyecto.value ? angosto.value : true
+	return __(
+		conMateriales.value && corta ? cuenta : 'Lesson {0} of {1}',
+	).format(
 		i + 1,
 		todas.length,
 	)
@@ -1442,14 +1436,22 @@ const volver = computed(() =>
 		: { name: 'CourseDetail', params: { courseName: props.courseName } },
 )
 
-/** Un paso a partir de como lo da get_lesson: «2.3». */
-const nombreDe = (ref) =>
-	ref && proyecto.value?.pasos.find((p) => p.numero === ref.replace('.', '-'))
+/** Un paso, o una lección que no se pinta, a partir de como lo da get_lesson: «2.3». */
+const nombreDe = (ref) => {
+	const { pasos = [], otras = [] } = proyecto.value || {}
+	return (
+		ref &&
+		[...pasos, ...otras].find((p) => p.numero === ref.replace('.', '-'))
+	)
+}
+const seguirCon = (x) =>
+	x.en_frase
+		? __('Continue with {0}').format(x.en_frase)
+		: __('Next: {0}').format(x.nombre)
 const siguiente = computed(() => nombreDe(lesson.data?.next))
 
 const textoDeSeguir = computed(() => {
-	if (siguiente.value)
-		return __('Continue with {0}').format(siguiente.value.en_frase)
+	if (siguiente.value) return seguirCon(siguiente.value)
 	const { final } = proyecto.value || {}
 	if (
 		final &&
@@ -1463,7 +1465,7 @@ const textoDeSeguir = computed(() => {
 const textoDelBoton = computed(() => {
 	if (!lesson.data?.membership || hechaAlEntrar.value)
 		return siguiente.value
-			? __('Continue with {0}').format(siguiente.value.en_frase)
+			? seguirCon(siguiente.value)
 			: lesson.data?.next
 				? __('Next lesson')
 				: __('Back to Course')
@@ -1805,7 +1807,7 @@ usePageMeta(() => {
 }
 .taar-leccion > .taar-fila-pasos {
 	order: -3;
-	padding: 0.625rem 0.75rem 0;
+	padding: 0.625rem 0 0;
 }
 .taar-leccion > .taar-mandos {
 	order: -2;

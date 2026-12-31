@@ -13021,3 +13021,93 @@ msgstr "¿Qué le cambiarías?"
 
 msgid "What students tell us about the platform. Only the team sees it."
 msgstr "Lo que los alumnos nos cuentan de la plataforma. Solo lo ve el equipo."
+
+msgid "Reference photos"
+msgstr "Fotos de referencia"
+
+msgid "To paint"
+msgstr "Para pintar"
+
+msgid "Intro"
+msgstr "Intro"
+
+msgid "You are on lesson {0} of {1}"
+msgstr "Vas en la lección {0} de {1}"
+
+msgid "Start with: {0}"
+msgstr "Empezar con: {0}"
+
+msgid "News"
+msgstr "Novedades"
+
+msgid "Delete this post"
+msgstr "Borrar esta publicación"
+
+msgid "Delete this post?"
+msgstr "¿Borrar esta publicación?"
+
+msgid "Students will stop seeing it. You cannot undo it."
+msgstr "Los alumnos dejarán de verla. No se puede deshacer."
+
+msgid "Yesterday"
+msgstr "Ayer"
+
+msgid "{0} days ago"
+msgstr "Hace {0} días"
+
+msgid "Project of {0}"
+msgstr "Proyecto de {0}"
+
+msgid "New course"
+msgstr "Curso nuevo"
+
+msgid "New post"
+msgstr "Nueva publicación"
+
+msgid "What do you want to say?"
+msgstr "¿Qué quieres contar?"
+
+msgid "Add a photo"
+msgstr "Agregar una foto"
+
+msgid "Where does it lead?"
+msgstr "¿A dónde lleva?"
+
+msgid "Nowhere, just the post"
+msgstr "A ningún lado, solo la publicación"
+
+msgid "Button text"
+msgstr "Texto del botón"
+
+msgid "Posting..."
+msgstr "Publicando…"
+
+msgid "Post for everyone"
+msgstr "Publicar para todos"
+
+msgid "Posted. Everyone can see it on Home."
+msgstr "Listo. Ya la ven todos en Inicio."
+
+msgid "It was not posted. Please try again."
+msgstr "No se publicó. Inténtalo de nuevo."
+
+msgid "Your medals"
+msgstr "Tus medallas"
+
+msgid "Up next"
+msgstr "La que sigue"
+
+msgid "1 step left"
+msgstr "Te falta 1 paso"
+
+msgid "{0} steps left"
+msgstr "Te faltan {0} pasos"
+
+msgid "No medals yet"
+msgstr "Aún sin medallas"
+
+msgid "See all medals"
+msgstr "Ver todas"
+
+msgid "Watch the introduction"
+msgstr "Ver la introducción"

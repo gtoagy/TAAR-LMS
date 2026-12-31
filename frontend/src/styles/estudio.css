@@ -610,3 +610,11 @@ html[data-alumno] .dialog-content .text-4xl-semibold {
 	line-height: 1;
 	letter-spacing: -0.035em;
 }
+
+/* Una fila que se desliza con el dedo, sin barra a la vista. */
+.taar-tira {
+	scrollbar-width: none;
+}
+.taar-tira::-webkit-scrollbar {
+	display: none;
+}

@@ -10,9 +10,9 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Image, ImageUp, Package, Play } from 'lucide-vue-next'
 import RenglonesTemario from '@/components/Estudio/RenglonesTemario.vue'
 import { pasoActual } from '@/utils/caminoDelProyecto'
+import { iconoDe } from '@/utils/iconosDeLeccion'
 import { temarioDe } from '@/utils/temario'
 
 const props = defineProps({
@@ -22,17 +22,17 @@ const props = defineProps({
 	abierto: { type: String, default: '' },
 })
 
-const SUYO = {
-	intro: () => ({ icono: Play, nombre: __('Introduction') }),
-	materiales: () => ({ icono: Package, nombre: __('Materials') }),
-	final: () => ({ icono: ImageUp, nombre: __('Your photo') }),
-	paso: (r) => ({ nombre: r.corto }),
-	otra: (r) => ({ icono: r.video ? Play : Image }),
+const NOMBRES = {
+	intro: () => __('Introduction'),
+	materiales: () => __('Materials'),
+	final: () => __('Your photo'),
+	paso: (r) => r.corto,
 }
 const renglones = computed(() =>
 	temarioDe(props.camino, props.abierto).map((r) => ({
 		...r,
-		...SUYO[r.tipo](r),
-	}))
+		icono: iconoDe(r),
+		nombre: NOMBRES[r.tipo]?.(r) || r.nombre,
+	})),
 )
 </script>
