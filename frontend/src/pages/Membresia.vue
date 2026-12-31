@@ -134,7 +134,15 @@
 					/>
 				</div>
 				<p class="mt-4 text-[0.875rem] text-ink-gray-6">
-					{{ __('Prices are shown in your local currency at checkout.') }}
+					{{ MONEDAS[m.moneda]?.() || MONEDAS.local() }}
+					<button
+						v-if="m.moneda && !esDelEquipo(userResource.data)"
+						type="button"
+						class="taar-foco min-h-11 font-bold text-[var(--taar-acento)] underline"
+						@click="editando = true"
+					>
+						{{ __('Change my country') }}
+					</button>
 				</p>
 				<ul class="mt-5">
 					<FilaYo
@@ -156,6 +164,8 @@
 		:precio="cual === 'anual' ? m.price_display_anual : m.price_display"
 		:href="comprar(cual === 'anual' ? 'anual' : mensual)"
 	/>
+
+	<HojaPerfil v-if="m?.moneda && !m.is_member" v-model="editando" />
 
 	<!-- Con PayPal se cancela aquí mismo, y se pregunta antes. -->
 	<Hoja v-model="confirmando" :titulo="__('Cancel my pass')">
@@ -190,7 +200,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { createResource, LoadingIndicator, usePageMeta } from 'frappe-ui'
 import Encabezado from '@/components/Estudio/Encabezado.vue'
 import FilaYo from '@/components/Estudio/FilaYo.vue'
@@ -198,11 +208,18 @@ import Hoja from '@/components/Estudio/Hoja.vue'
 import HojaIncluye from '@/components/Estudio/HojaIncluye.vue'
 import TarjetaPase from '@/components/Estudio/TarjetaPase.vue'
 import { sessionStore } from '@/stores/session'
+import { usersStore } from '@/stores/user'
 import { enlacesDeAyuda, pedirEnlacesDeAyuda } from '@/utils/ayuda'
-import { enumerar, membresia, sinCurso } from '@/utils/estudio'
+import { enumerar, esDelEquipo, membresia, sinCurso } from '@/utils/estudio'
 import { estadoDelPase } from '@/utils/pase'
 
+const HojaPerfil = defineAsyncComponent(
+	() => import('@/components/Estudio/HojaPerfil.vue'),
+)
+
 const { brand } = sessionStore()
+const { userResource } = usersStore()
+const editando = ref(false)
 
 onMounted(() => {
 	membresia.fetch()
@@ -231,6 +248,13 @@ const NOMBRES = {
 	mes: () => __('A single month'),
 	regalo: () => __('Your gift'),
 	vitalicio: () => __('Lifetime access'),
+}
+/** Los precios que enseña la página son los que cobra el checkout. */
+const MONEDAS = {
+	mxn: () => __('Prices in Mexican pesos, for the country in your profile.'),
+	usd: () => __('Prices in US dollars, for the country in your profile.'),
+	eur: () => __('Prices in euros, for the country in your profile.'),
+	local: () => __('Prices are shown in your local currency at checkout.'),
 }
 const ETIQUETAS = {
 	activo: () => __('Active pass'),

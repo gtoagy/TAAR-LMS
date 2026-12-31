@@ -11775,7 +11775,7 @@ msgstr "Número de pago: {0}"
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "Annual pass · expires {0}"
-msgstr "Pase anual · vence el {0}"
+msgstr "Plan anual · vence el {0}"
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "In grace period"
@@ -11791,7 +11791,7 @@ msgstr "Faltan {0} días"
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "Her pass expired. She can still renew at the same price this week."
-msgstr "Su pase ya venció. Todavía puede renovar al mismo precio esta semana."
+msgstr "Su plan anual ya venció. Todavía puede renovar al mismo precio esta semana."
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "Remind her that she renews at the same price she paid."
@@ -11803,7 +11803,7 @@ msgstr "Renovar"
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "No annual pass expires in the next 30 days."
-msgstr "Ningún pase anual vence en los próximos 30 días."
+msgstr "Ningún plan anual vence en los próximos 30 días."
 
 #: frontend/src/pages/Seguimiento.vue
 msgid "Automatic reminders sent: {0}"
@@ -11815,11 +11815,11 @@ msgstr "Todavía sin aviso automático"
 
 #: frontend/src/pages/Membresia.vue
 msgid "Renew my pass"
-msgstr "Renovar mi pase"
+msgstr "Renovar mi plan"
 
 #: frontend/src/pages/Membresia.vue
 msgid "Your annual pass expired on {0}. You can still renew it at the same price."
-msgstr "Tu pase anual venció el {0}. Todavía puedes renovarlo al mismo precio."
+msgstr "Tu plan anual venció el {0}. Todavía puedes renovarlo al mismo precio."
 
 #: frontend/src/components/Assignment.vue
 msgid "Your photo"
@@ -11978,7 +11978,7 @@ msgid "Lifetime access"
 msgstr "Acceso de por vida"
 
 msgid "See the passes"
-msgstr "Ver los pases"
+msgstr "Ver los planes"
 
 msgid "Payment pending"
 msgstr "Pago pendiente"
@@ -11987,10 +11987,10 @@ msgid "Until {0}"
 msgstr "Hasta el {0}"
 
 msgid "Annual pass, active"
-msgstr "Pase anual, activo"
+msgstr "Plan anual, activo"
 
 msgid "Monthly pass, active"
-msgstr "Pase mensual, activo"
+msgstr "Plan mensual, activo"
 
 msgid "Back"
 msgstr "Volver"
@@ -12023,7 +12023,7 @@ msgid "You are {0}% through"
 msgstr "Vas en {0}%"
 
 msgid "With the annual pass"
-msgstr "Con el pase anual"
+msgstr "Con el plan anual"
 
 msgid "With the membership"
 msgstr "Con la membresía"
@@ -12053,7 +12053,7 @@ msgid "A new one every month"
 msgstr "Uno nuevo cada mes"
 
 msgid "Monthly or annual pass"
-msgstr "Pase mensual o anual"
+msgstr "Plan mensual o anual"
 
 msgid "Buy another course"
 msgstr "Compra otro curso"
@@ -12206,7 +12206,7 @@ msgid "If it does not open, write to us on WhatsApp."
 msgstr "Si no te abre, escríbenos por WhatsApp."
 
 msgid "This course does not come with your monthly pass."
-msgstr "Este curso no viene en tu pase mensual."
+msgstr "Este curso no viene en tu plan mensual."
 
 msgid "Choose how you want to have it:"
 msgstr "Elige cómo quieres tenerlo:"
@@ -12230,7 +12230,7 @@ msgid "{0} lessons"
 msgstr "{0} lecciones"
 
 msgid "Monthly pass"
-msgstr "Pase mensual"
+msgstr "Plan mensual"
 
 msgid "This course and a new project every month."
 msgstr "Este curso y un proyecto nuevo cada mes."
@@ -12242,7 +12242,7 @@ msgid "Choose the monthly"
 msgstr "Elegir el mensual"
 
 msgid "Annual pass"
-msgstr "Pase anual"
+msgstr "Plan anual"
 
 msgid "Every course and the monthly projects."
 msgstr "Todos los cursos y los proyectos del mes."
@@ -12254,7 +12254,7 @@ msgid "Choose the annual"
 msgstr "Elegir el anual"
 
 msgid "Change to the annual pass"
-msgstr "Cambiar al pase anual"
+msgstr "Cambiar al plan anual"
 
 msgid "We could not open the course. Try again."
 msgstr "No pudimos abrir el curso. Intenta de nuevo."
@@ -12266,7 +12266,7 @@ msgid "Price"
 msgstr "Precio"
 
 msgid "Choose your pass to paint the projects and courses of TanArtistic."
-msgstr "Elige tu pase para pintar los proyectos y cursos de TanArtistic."
+msgstr "Elige tu membresía para pintar los proyectos y cursos de TanArtistic."
 
 msgid "Every course, with {0}"
 msgstr "Todos los cursos, con {0}"
@@ -12284,10 +12284,10 @@ msgid "{0} courses"
 msgstr "{0} cursos"
 
 msgid "Cancel my pass"
-msgstr "Cancelar mi pase"
+msgstr "Cancelar mi membresía"
 
 msgid "Your pass"
-msgstr "Tu pase"
+msgstr "Tu membresía"
 
 msgid "A single month"
 msgstr "Un solo mes"
@@ -12320,7 +12320,7 @@ msgid "It does not renew by itself. You can renew it at the same price."
 msgstr "No se renueva solo. Puedes renovarlo al mismo precio."
 
 msgid "Your pass already expired. You can still renew it at the same price."
-msgstr "Tu pase ya venció. Todavía puedes renovarlo al mismo precio."
+msgstr "Tu plan ya venció. Todavía puedes renovarlo al mismo precio."
 
 msgid "It does not renew by itself."
 msgstr "No se renueva solo."
@@ -12338,7 +12338,7 @@ msgid "You keep your access until that day."
 msgstr "Conservas tu acceso hasta ese día."
 
 msgid "You keep your access until that day. After that you can choose a new pass."
-msgstr "Conservas tu acceso hasta ese día. Después puedes elegir otro pase."
+msgstr "Conservas tu acceso hasta ese día. Después puedes elegir otro plan."
 
 msgid "Update my card"
 msgstr "Actualizar mi tarjeta"
@@ -12347,7 +12347,7 @@ msgid "Subscribe"
 msgstr "Suscríbete"
 
 msgid "Reactivate my pass"
-msgstr "Reactivar mi pase"
+msgstr "Reactivar mi membresía"
 
 msgid "You keep your access until {0}"
 msgstr "Conservas tu acceso hasta el {0}"
@@ -12521,13 +12521,13 @@ msgid "Or with"
 msgstr "O con"
 
 msgid "the annual pass"
-msgstr "el pase anual"
+msgstr "el plan anual"
 
 msgid "{0} a year"
 msgstr "{0} al año"
 
 msgid "any pass"
-msgstr "cualquier pase"
+msgstr "la membresía"
 
 msgid "from {0} a month"
 msgstr "desde {0} al mes"
@@ -12548,7 +12548,7 @@ msgid "The students WhatsApp group."
 msgstr "El grupo de WhatsApp de los alumnos."
 
 msgid "Only in the annual pass."
-msgstr "Solo en el pase anual."
+msgstr "Solo en el plan anual."
 
 msgid "On its own it costs {0}."
 msgstr "Suelto cuesta {0}."
@@ -12557,7 +12557,7 @@ msgid "{0} more courses and workshops"
 msgstr "{0} cursos y workshops más"
 
 msgid "{0} come with the annual pass."
-msgstr "{0} vienen con el pase anual."
+msgstr "{0} vienen con el plan anual."
 
 msgid "Choose it for {0} a year"
 msgstr "Elegir por {0} al año"
@@ -12611,10 +12611,10 @@ msgid "or"
 msgstr "o"
 
 msgid "with the annual pass"
-msgstr "con el pase anual"
+msgstr "con el plan anual"
 
 msgid "with a pass"
-msgstr "con un pase"
+msgstr "con la membresía"
 
 msgid "See everything it includes"
 msgstr "Ver todo lo que incluye"
@@ -12741,7 +12741,7 @@ msgstr "Revísalo bien: después ya no se puede cambiar."
 
 #: frontend/src/components/Estudio/HojaIncluye.vue
 msgid "Choose this pass"
-msgstr "Elegir este pase"
+msgstr "Elegir este plan"
 
 msgid "Filter courses"
 msgstr "Filtrar"
@@ -12846,7 +12846,7 @@ msgid "Change my answer"
 msgstr "Cambiar mi respuesta"
 
 msgid "Choose my pass"
-msgstr "Elegir mi pase"
+msgstr "Elegir mi plan"
 
 msgid "Each course has its medal. You earn it when you finish it."
 msgstr "Cada curso tiene su medalla. La ganas al terminarlo."
@@ -12867,10 +12867,10 @@ msgid "Yes, of course"
 msgstr "Sí, claro"
 
 msgid "It comes with both passes."
-msgstr "Viene en los dos pases."
+msgstr "Viene en los dos planes."
 
 msgid "It comes with the annual pass."
-msgstr "Viene en el pase anual."
+msgstr "Viene en el plan anual."
 
 msgid "May we show your piece?"
 msgstr "¿Nos dejas mostrar tu obra?"
@@ -13111,3 +13111,21 @@ msgstr "Ver todas"
 
 msgid "Watch the introduction"
 msgstr "Ver la introducción"
+
+msgid "Prices in Mexican pesos, for the country in your profile."
+msgstr "Precios en pesos mexicanos, por el país de tu perfil."
+
+msgid "Prices in US dollars, for the country in your profile."
+msgstr "Precios en dólares, por el país de tu perfil."
+
+msgid "Prices in euros, for the country in your profile."
+msgstr "Precios en euros, por el país de tu perfil."
+
+msgid "Your subscription keeps the currency you already pay in."
+msgstr "Tu suscripción sigue en la moneda en que ya pagas."
+
+msgid "The currency of the prices depends on your country."
+msgstr "De tu país depende la moneda de los precios."
+
+msgid "Change my country"
+msgstr "Cambiar mi país"
