@@ -11905,9 +11905,6 @@ msgstr "Ver tus obras"
 msgid "Upload your photo"
 msgstr "Sube tu foto"
 
-msgid "Your piece in your collection"
-msgstr "Tu obra en tu colección"
-
 msgid "Edit my profile"
 msgstr "Editar mi perfil"
 

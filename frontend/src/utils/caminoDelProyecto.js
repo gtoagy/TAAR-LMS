@@ -124,7 +124,7 @@ export function trazarCamino(
 			? puntos[actual].y + DEL_ACTUAL_A_SU_TARJETA
 			: obra.y + RADIO_DE_LA_OBRA + 24
 	const alto =
-		obra.y + RADIO_DE_LA_OBRA + (obraConTarjeta ? 24 + altoTarjeta : 44)
+		obra.y + RADIO_DE_LA_OBRA + (obraConTarjeta ? 24 + altoTarjeta : 84)
 	return {
 		actual,
 		puntos,

@@ -179,12 +179,12 @@
 						<h1
 							class="taar-titulo"
 							:class="
-								(paso?.nombre || lesson.data.title).length > 26
+								nombreDeLaLeccion.length > 26
 									? 'text-[2rem] md:text-[2.5rem]'
 									: 'text-[2.625rem] md:text-[3rem]'
 							"
 						>
-							{{ paso?.nombre || lesson.data.title }}
+							{{ nombreDeLaLeccion }}
 						</h1>
 					</div>
 
@@ -1386,6 +1386,12 @@ const ordenDelPaso = computed(
 	() => proyecto.value?.pasos.findIndex((p) => p.numero === numero.value) ?? -1,
 )
 const paso = computed(() => proyecto.value?.pasos[ordenDelPaso.value])
+/** Sin el «1.» con que empieza el título: la lección ya dice cuál es. */
+const nombreDeLaLeccion = computed(
+	() =>
+		paso.value?.nombre ||
+		(lesson.data?.title || '').replace(/^\s*\d+(\.\d+)*[.)]\s+/, ''),
+)
 /** La lección de donde sale la lista de materiales que toca aquí. */
 const materiales = computed(() => {
 	const c = proyecto.value || temario.value
