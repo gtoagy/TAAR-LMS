@@ -13040,6 +13040,15 @@ msgstr "Empezar con: {0}"
 msgid "News"
 msgstr "Novedades"
 
+msgid "Edit post"
+msgstr "Editar publicación"
+
+msgid "Edit this post"
+msgstr "Editar esta publicación"
+
+msgid "Saved. Everyone can see the change."
+msgstr "Guardado. Todos ya ven el cambio."
+
 msgid "Delete this post"
 msgstr "Borrar esta publicación"
 
