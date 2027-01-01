@@ -47,6 +47,9 @@ describe('un renglón de la lista', () => {
 		expect(colorDe('Sombra café')).toBe(colorDe('sombra cafe'))
 		expect(colorDe('Azul cobalto')).toBeTruthy()
 		expect(colorDe('Pinceles')).toBe('')
+		// Un solo color sin mancha deja a todo el grupo sin dibujos.
+		for (const c of ['Rojo', 'Azul', 'Morado', 'Verde'])
+			expect(colorDe(c)).toBeTruthy()
 	})
 
 	it.each([
@@ -57,6 +60,18 @@ describe('un renglón de la lista', () => {
 		['Papel carbón', 'carbon'],
 		['Funda de celular o papel de algodón', 'funda'],
 		['Vasitos y palito para la resina', 'vasitos'],
+		['Masking líquido para acuarela', 'masking'],
+		['2 hojas de papel para acuarela', 'papel'],
+		['Acuarela blanca', 'tubo'],
+		['Pincel delgado y viejito', 'despeinado'],
+		['Vasito', 'vasito'],
+		['Cotonetes', 'cotonetes'],
+		['Agua limpia y papel', 'agua'],
+		['Cinta azul de pintor', 'cintaAzul'],
+		['Cinta adhesiva', 'cinta'],
+		['Pistola de calor o secadora', 'secadora'],
+		['Encendedor o pistola de calor', 'encendedor'],
+		['Estilógrafo', 'estilografo'],
 		['Algo que no conocemos', ''],
 	])('%s -> %s', (texto, dibujo) => {
 		expect(dibujoDe(texto)).toBe(dibujo)
