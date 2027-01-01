@@ -4,8 +4,7 @@
 	     veían como otra página metida en un recuadro. -->
 	<div
 		v-if="assignment.data && esCompacta"
-		ref="tarjeta"
-		class="px-4 pb-8 pt-5 text-ink-gray-9"
+		class="pb-4 pt-5 text-ink-gray-9"
 	>
 		<div
 			v-if="!attachment"
@@ -126,7 +125,7 @@
 				/>
 			</a>
 			<div class="grid justify-items-start gap-4">
-				<h2 class="taar-titulo text-[1.75rem]">{{ recibida }}</h2>
+				<h2 class="taar-titulo !m-0 text-[1.75rem]">{{ recibida }}</h2>
 				<div
 					v-if="medalla"
 					class="flex w-full items-center gap-3.5 rounded-[1.125rem] bg-[#fffa75] px-4 py-3 text-[#07181f]"
@@ -488,14 +487,7 @@ import {
 	TextEditor,
 	toast,
 } from 'frappe-ui'
-import {
-	computed,
-	defineAsyncComponent,
-	inject,
-	onBeforeUnmount,
-	ref,
-	watch,
-} from 'vue'
+import { computed, defineAsyncComponent, inject, ref, watch } from 'vue'
 import { Camera, FileCheck, FileUp } from 'lucide-vue-next'
 import ShortcutTooltip from '@/components/ShortcutTooltip.vue'
 import {
@@ -539,9 +531,12 @@ const props = defineProps({
 	},
 })
 
+const emit = defineEmits(['entregada'])
+
 useKeyboardShortcuts({
 	ignoreTyping: false,
-	shortcuts: [saveShortcut(() => submitAssignment())],
+	// La tarjeta de foto se guarda sola al subirla.
+	shortcuts: [saveShortcut(() => esCompacta.value || submitAssignment())],
 })
 
 const assignment = createResource({
@@ -623,14 +618,17 @@ const addNewSubmission = () => {
 		.then((data) => {
 			if (!esCompacta.value)
 				toast.success(__('Assignment submitted successfully'))
-			router.push({
-				name: 'AssignmentSubmission',
-				params: {
-					assignmentID: props.assignmentID,
-					submissionName: data.name,
-				},
-				query: { fromLesson: router.currentRoute.value.query.fromLesson },
-			})
+			// Dentro de una lección no se cambia de página: el bloque toma el nombre.
+			emit('entregada', data.name)
+			if (router.currentRoute.value.name == 'AssignmentSubmission')
+				router.push({
+					name: 'AssignmentSubmission',
+					params: {
+						assignmentID: props.assignmentID,
+						submissionName: data.name,
+					},
+					query: { fromLesson: router.currentRoute.value.query.fromLesson },
+				})
 			avisarEntrega()
 			isDirty.value = false
 			submissionResource.name = data.name
@@ -704,25 +702,19 @@ const alFallarGuardado = (err) => {
 		motivo || __('We could not save your submission. Please try again.')
 }
 
-// La lección que contiene este iframe espera el aviso para darse por hecha.
+// La lección que contiene esta tarea espera el aviso para darse por hecha.
 const avisarEntrega = async () => {
 	try {
 		await markLessonProgress()
 	} catch (err) {
 		console.error(err)
 	}
-	if (window.parent !== window)
-		window.parent.postMessage(
-			{ taarTareaEntregada: true },
-			window.location.origin,
-		)
+	window.dispatchEvent(new CustomEvent('taar-tarea-entregada'))
 }
 
 /** La lección donde está metida esta tarea, o null si se abrió sola. */
 const leccionDeAfuera = () => {
-	let ruta = window.location.pathname.split('/')
-	if (!ruta.includes('courses'))
-		ruta = window.parent.location.pathname.split('/')
+	const ruta = window.location.pathname.split('/')
 	if (ruta[2] != 'courses') return null
 	const [capitulo, leccion, sobra] = ruta.at(-1).split('-')
 	if (!leccion || sobra) return null
@@ -819,23 +811,6 @@ const esCompacta = computed(() => !props.showTitle && showUploader())
 const esImagen = computed(() =>
 	/\.(jpe?g|png|gif|webp|heic|avif)$/i.test(attachment.value || ''),
 )
-
-// La lección muestra la tarea en un iframe. Le avisamos cuánto mide la
-// tarjeta para que el recuadro no deje un hueco blanco debajo.
-const tarjeta = ref(null)
-let observador = null
-watch(tarjeta, (el) => {
-	observador?.disconnect()
-	if (!el || window.parent === window) return
-	observador = new ResizeObserver(() => {
-		window.parent.postMessage(
-			{ taarAltoTarea: el.offsetHeight + 2 },
-			window.location.origin,
-		)
-	})
-	observador.observe(el)
-})
-onBeforeUnmount(() => observador?.disconnect())
 
 const pidePermiso = computed(() => !!assignment.data?.taar_guardar_resultado)
 

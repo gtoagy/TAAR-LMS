@@ -14,6 +14,15 @@ describe('las medallas', () => {
 		}
 	})
 
+	it('la acuarela lleva su dibujo, no su portada', () => {
+		const svg = medallaSvg({
+			curso: 'proyecto-acuarela',
+			seccion: 'Proyectos mensuales',
+			portada: '/files/portada.jpg',
+		})
+		expect(svg).not.toContain('<image ')
+	})
+
 	it('dos iguales en la página no comparten colores', () => {
 		const [a, b] = [1, 2].map(() =>
 			ids(medallaSvg({ curso: 'proyecto-nubes' })),
