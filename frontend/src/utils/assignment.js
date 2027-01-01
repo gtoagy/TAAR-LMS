@@ -1,11 +1,11 @@
 import { Pencil } from 'lucide-vue-next'
 import { createApp, h } from 'vue'
+import AssignmentBlock from '@/components/AssignmentBlock.vue'
 import AssessmentPlugin from '@/components/AssessmentPlugin.vue'
 import translationPlugin from '../translation'
 import { usersStore } from '@/stores/user'
 import { call } from 'frappe-ui'
 import router from '@/router'
-import { getLmsRoute } from '@/utils/basePath'
 
 export class Assignment {
 	constructor({ data, api, readOnly }) {
@@ -52,32 +52,7 @@ export class Assignment {
 					member: userResource.data?.name,
 				},
 				fieldname: ['name'],
-			}).then((data) => {
-				let submission = data.name || 'new'
-				const submissionPath = getLmsRoute(
-					`assignment-submission/${assignment}/${submission}?fromLesson=1`
-				)
-				this.wrapper.innerHTML = `<iframe src="${submissionPath}" class="w-full" style="height: 500px"></iframe>`
-				// La tarjeta de foto avisa cuánto mide (Assignment.vue) y el recuadro se
-				// ajusta; las tareas de texto o enlace no avisan y se quedan en 500 px.
-				const iframe = this.wrapper.querySelector('iframe')
-				const ajustar = (e) => {
-					if (!iframe.isConnected) {
-						window.removeEventListener('message', ajustar)
-						return
-					}
-					if (e.source !== iframe.contentWindow) return
-					if (e.origin !== window.location.origin) return
-					const alto = e.data?.taarAltoTarea
-					if (!(alto > 0)) return
-					iframe.style.height = `${Math.ceil(alto)}px`
-					// La sombra del papel cabe en el margen, y el papel queda a ras del texto.
-					iframe.style.maxWidth = 'none'
-					iframe.style.width = 'calc(100% + 2rem)'
-					iframe.style.marginInline = '-1rem'
-				}
-				window.addEventListener('message', ajustar)
-			})
+			}).then((data) => this.montar(assignment, data.name))
 			return
 		}
 		call('frappe.client.get_value', {
@@ -94,6 +69,28 @@ export class Assignment {
 			</div>`
 			return
 		})
+	}
+
+	// En la lección misma y no en un iframe: aquel traía su propio scroll y toda la
+	// app adentro, con la invitación a instalarla. Como el cuestionario (quiz.js),
+	// es una app aparte porque los bloques del editor viven fuera del árbol de Vue.
+	montar(assignment, entrega = 'new') {
+		if (this.quitada) return
+		const { userResource } = usersStore()
+		this.app = createApp(AssignmentBlock, { assignment, entrega })
+		this.app.use(translationPlugin)
+		this.app.use(router)
+		this.app.provide('$user', userResource)
+		// Un error aquí no deja la lección en blanco.
+		this.app.config.errorHandler = (err) => {
+			console.error('[lms] in-lesson assignment failed', err)
+		}
+		this.app.mount(this.wrapper)
+	}
+
+	destroy() {
+		this.quitada = true
+		this.app?.unmount()
 	}
 
 	renderAssignmentModal() {

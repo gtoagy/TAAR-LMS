@@ -238,6 +238,12 @@ html {
 	border: 0;
 	border-radius: 0.875rem;
 }
+/* La obra ya entregada va en su papel, no como una foto de la lección. */
+.taar-lectura .ce-block .taar-polaroid img {
+	width: 100%;
+	max-height: none;
+	border-radius: 0;
+}
 /* Una foto que viene en camino: su hueco, nunca la foto a medias
    (utils/fotoEntera.js). */
 img[data-foto='esperando'] {

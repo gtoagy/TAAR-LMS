@@ -20,6 +20,14 @@ const bote = (tapa, cuerpo, etiqueta, raya = '#07181f') =>
 const vaso = (x, y, ancho, alto, dentro) =>
 	`<path d="M${x} ${y}h${ancho}l-2 ${alto}H${x + 2}z" fill="#eef4f7" stroke="#a9c6d4" stroke-width="1.5"/><path d="M${x + 1} ${y + alto * 0.45}h${ancho - 2}l-1 ${alto * 0.55 - 1}H${x + 2}z" fill="${dentro}"/>`
 
+const rollo = (cara, canto, tira) =>
+	svg(
+		`<path d="M30 52h26v6H30z" fill="${tira}"/><circle cx="30" cy="32" r="24" fill="${cara}" stroke="${canto}" stroke-width="1.5"/><circle cx="30" cy="32" r="13" fill="#fff" stroke="${canto}" stroke-width="1.5"/>`,
+	)
+
+const cotonete = (giro) =>
+	`<g transform="rotate(${giro} 32 32)"><path d="M29.5 12h5v40h-5z" fill="#605fd8"/><rect x="26" y="2" width="12" height="18" rx="6" fill="#fff" stroke="#a9a899" stroke-width="2"/><rect x="26" y="44" width="12" height="18" rx="6" fill="#fff" stroke="#a9a899" stroke-width="2"/></g>`
+
 const hoja =
 	'<path d="M14 8h28l8 8v40H14z" fill="#fff" stroke="#c4bfad" stroke-width="1.5"/><path d="M42 8v8h8" fill="#ebe7d8" stroke="#c4bfad" stroke-width="1.5"/>'
 
@@ -126,8 +134,23 @@ export const DIBUJOS = {
 	tableta: svg(
 		'<rect x="12" y="6" width="40" height="52" rx="5" fill="#2a353a"/><rect x="16" y="11" width="32" height="42" rx="1.5" fill="#e7e0fa"/><path d="M22 40c4-14 9 6 13-6 2-6 4-8 7-9" fill="none" stroke="#605fd8" stroke-width="2.5" stroke-linecap="round"/>',
 	),
-	cinta: svg(
-		'<path d="M30 52h26v6H30z" fill="#e9cf8e"/><circle cx="30" cy="32" r="24" fill="#f4dfa8" stroke="#d8b765" stroke-width="1.5"/><circle cx="30" cy="32" r="13" fill="#fff" stroke="#d8b765" stroke-width="1.5"/>',
+	cinta: rollo('#f4dfa8', '#d8b765', '#e9cf8e'),
+	cintaAzul: rollo('#4f8fdc', '#2563c9', '#2563c9'),
+	masking: svg(
+		'<rect x="23" y="6" width="18" height="12" rx="2.5" fill="#605fd8"/><path d="M20 18h24c4 2 6 5 6 10v25a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V28c0-5 2-8 6-10z" fill="#fbeeb5" stroke="#d8b765" stroke-width="1.5"/><path d="M14 30h36v19H14z" fill="#fff"/><path d="M32 31.500c4 5 5.500 7 5.500 9.500a5.500 5.500 0 0 1-11 0c0-2.500 1.500-4.500 5.500-9.500z" fill="#8cc6e4"/>',
+	),
+	vasito: svg(
+		'<path d="M15 12h34l-5 43a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z" fill="#eef4f7" stroke="#8fb3c4" stroke-width="2"/><ellipse cx="32" cy="12" rx="17" ry="5" fill="#fff" stroke="#8fb3c4" stroke-width="2"/><path d="m24 25 2.500 23" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+	),
+	cotonetes: svg(cotonete(-38) + cotonete(38)),
+	secadora: svg(
+		'<path d="M34 34h13l3 21a4 4 0 0 1-4 4h-5a4 4 0 0 1-4-3.500z" fill="#4b4ac0"/><path d="M24 11h21a13 13 0 0 1 0 26H24z" fill="#605fd8"/><path d="m15 15 9-4v26l-9-4z" fill="#2a353a"/><circle cx="45" cy="24" r="6" fill="#b9b0ff"/><path d="M10 15c-4 3 2 6-2 9s2 6-2 9" fill="none" stroke="#f7941e" stroke-width="2.5" stroke-linecap="round"/>',
+	),
+	tubo: svg(
+		'<g transform="rotate(38 32 32)"><path d="M21 3h22v6H21z" fill="#99a0a5"/><path d="M21 9h22l-3 36H24z" fill="#dfe4e7" stroke="#99a0a5" stroke-width="1.5"/><path d="M21.700 17h20.600l-1.600 19H23.300z" fill="#605fd8"/><circle cx="32" cy="26.500" r="5.500" fill="#fff"/><path d="M28 45h8v4h-8z" fill="#99a0a5"/><rect x="26" y="49" width="12" height="11" rx="2" fill="#2a353a"/></g>',
+	),
+	estilografo: svg(
+		'<g transform="rotate(42 32 32)"><path d="M31.300 3h1.400v8h-1.400z" fill="#07181f"/><path d="M30 9h4l2 9h-8z" fill="#c3c8cc"/><path d="M27 18h10v37a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z" fill="#2a353a"/><path d="M27 23h10v4H27z" fill="#605fd8"/><path d="M34 36h1.500v17H34z" fill="#99a0a5"/></g>',
 	),
 	carbon: svg(
 		'<path d="M20 6h30v40H20z" fill="#fff" stroke="#c4bfad" stroke-width="1.5"/><path d="M12 16h30v42H12z" fill="#2c3d55"/><path d="M42 58V46L30 58z" fill="#fff" stroke="#c4bfad"/>',

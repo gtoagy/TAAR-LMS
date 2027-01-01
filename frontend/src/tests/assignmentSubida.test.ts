@@ -2,7 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, reactive } from 'vue'
 
-const { call, toast, guardar, camino, tarea, entrega } = vi.hoisted(() => ({
+const { call, toast, guardar, camino, tarea, entrega, push, ruta } = vi.hoisted(() => ({
+	push: vi.fn(),
+	ruta: { name: 'AssignmentSubmission', query: {} },
 	call: vi.fn(),
 	toast: { error: vi.fn(), success: vi.fn() },
 	guardar: vi.fn(),
@@ -49,8 +51,8 @@ vi.mock('frappe-ui', () => ({
 }))
 vi.mock('vue-router', () => ({
 	useRouter: () => ({
-		push: vi.fn(),
-		currentRoute: { value: { name: 'AssignmentSubmission', query: {} } },
+		push,
+		currentRoute: { value: ruta },
 	}),
 }))
 vi.mock('@/utils', () => ({ validateFile: vi.fn() }))
@@ -118,6 +120,24 @@ describe('subir la foto de la tarea', () => {
 		await flushPromises()
 		expect(w.text()).toContain('We received your exercise!')
 		expect(w.find('[role="alert"]').exists()).toBe(false)
+	})
+
+	it('dentro de una lección avisa y no cambia de página', async () => {
+		call.mockResolvedValue({ name: 'S-1' })
+		ruta.name = 'Lesson'
+		push.mockReset()
+		const aviso = vi.fn()
+		window.addEventListener('taar-tarea-entregada', aviso)
+		const w = await montar()
+		w.findComponent({ name: 'FileUploader' }).vm.$emit('success', {
+			file_url: '/private/files/obra.jpg',
+		})
+		await flushPromises()
+		window.removeEventListener('taar-tarea-entregada', aviso)
+		ruta.name = 'AssignmentSubmission'
+		expect(w.emitted('entregada')).toEqual([['S-1']])
+		expect(aviso).toHaveBeenCalledTimes(1)
+		expect(push).not.toHaveBeenCalled()
 	})
 
 	it('ofrece la medalla en la obra final, aunque la sesión llegue tarde', async () => {

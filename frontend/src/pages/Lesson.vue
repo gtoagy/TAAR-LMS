@@ -580,7 +580,7 @@ onMounted(() => {
 	startTimer()
 	document.addEventListener('click', abrirEnlacesDeFuera)
 	document.addEventListener('visibilitychange', guardarAlSalir)
-	window.addEventListener('message', alEntregarTarea)
+	window.addEventListener('taar-tarea-entregada', alEntregarTarea)
 	marcarPrimeraLeccion()
 	// Keep the app sidebar open for admins/instructors so they can navigate
 	// while reviewing; only collapse it for students when the video needs the room.
@@ -617,7 +617,7 @@ const marcarPrimeraLeccion = () => {
 onBeforeUnmount(() => {
 	document.removeEventListener('click', abrirEnlacesDeFuera)
 	document.removeEventListener('visibilitychange', guardarAlSalir)
-	window.removeEventListener('message', alEntregarTarea)
+	window.removeEventListener('taar-tarea-entregada', alEntregarTarea)
 	if (!props.embedded && collapsedByLesson)
 		sidebarStore.isSidebarCollapsed = false
 	trackVideoWatchDuration()
@@ -776,15 +776,8 @@ const progress = createResource({
 	},
 })
 
-// La tarea vive en un iframe y avisa cuando la entrega ya quedó guardada.
-const alEntregarTarea = (e) => {
-	if (e.origin !== window.location.origin || !e.data?.taarTareaEntregada) return
-	if (
-		![...document.querySelectorAll('#editor iframe')].some(
-			(marco) => marco.contentWindow === e.source,
-		)
-	)
-		return
+// La tarea (utils/assignment.js) avisa cuando la entrega ya quedó guardada.
+const alEntregarTarea = () => {
 	leccionDetenida = null
 	markProgress()
 	const { medalla } = delCurso.value || {}
