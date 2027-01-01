@@ -26,12 +26,7 @@
 				v-else-if="!obras.length"
 				class="mx-auto mt-9 max-w-sm text-center lg:mx-0"
 			>
-				<Polaroid
-					class="mx-auto w-[13.75rem]"
-					:portada="enCurso?.portada || PORTADA_VACIA"
-					:boceto="!!enCurso"
-					:giro="-2.2"
-				/>
+				<Polaroid class="mx-auto w-[13.75rem]" vacia :giro="-2.2" />
 				<h2 class="taar-titulo mt-8 text-[1.625rem]">
 					{{ __('Your first piece goes here') }}
 				</h2>
@@ -131,11 +126,6 @@ import { sessionStore } from '@/stores/session'
 import { mesDe, misObras, rutaDeLeccion } from '@/utils/estudio'
 
 const GIROS = [-1.6, 1.4, 1.2, -1.2, 1.7]
-const PORTADA_VACIA =
-	'data:image/svg+xml,' +
-	encodeURIComponent(
-		'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f1eee1"/></svg>',
-	)
 
 const { brand, isLoggedIn } = sessionStore()
 onMounted(() => isLoggedIn && misObras.fetch())

@@ -8,10 +8,10 @@
 		:style="{ transform: `rotate(${giro}deg)` }"
 	>
 		<span
-			v-if="boceto"
-			class="block border-2 border-dashed border-[#a9a899] p-3"
+			v-if="vacia"
+			class="grid aspect-square place-items-center border-2 border-dashed border-[#a9a899] bg-[#f7f5eb] text-[#4b4ac0]"
 		>
-			<Boceto :src="portada" class="aspect-square rounded-full" />
+			<Camera class="size-10" :stroke-width="1.5" aria-hidden="true" />
 		</span>
 		<img
 			v-else
@@ -34,7 +34,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import Boceto from '@/components/Estudio/Boceto.vue'
+import { Camera } from 'lucide-vue-next'
 import { vFotoEntera } from '@/utils/fotoEntera'
 
 const props = defineProps({
@@ -43,7 +43,8 @@ const props = defineProps({
 	alt: { type: String, default: '' },
 	giro: { type: Number, default: -1.6 },
 	ruta: { type: Object, default: null },
-	boceto: { type: Boolean, default: false },
+	/** Todavía no hay obra: el hueco donde va su foto. */
+	vacia: { type: Boolean, default: false },
 })
 
 const fallo = ref(false)

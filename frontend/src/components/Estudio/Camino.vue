@@ -278,24 +278,21 @@
 				</router-link>
 			</li>
 
-			<!-- La obra, al final. -->
+			<!-- Al final, la medalla por ganar; con la foto entregada, su obra. -->
 			<li>
 				<span
-					class="absolute left-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-base p-1.5"
-					:class="
-						entregada
-							? 'border-[3px] border-[var(--taar-acento)]'
-							: 'border-[2.5px] border-dashed border-[var(--taar-trazo)]'
-					"
+					v-if="!entregada"
+					class="absolute left-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-base"
 					:style="{ top: `${camino.obra.y}px` }"
 				>
-					<Boceto
-						v-if="!entregada && !terminado"
-						:src="proyecto.portada"
-						class="size-28 rounded-full"
-					/>
+					<Medalla :medalla="medalla" gris class="w-32" />
+				</span>
+				<span
+					v-else
+					class="absolute left-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--taar-acento)] bg-surface-base p-1.5"
+					:style="{ top: `${camino.obra.y}px` }"
+				>
 					<img
-						v-else
 						v-foto-entera
 						:src="
 							fallo
@@ -334,13 +331,20 @@
 						{{ entregada ? __('See your pieces') : __('Upload your photo') }}
 					</router-link>
 				</div>
-				<strong
+				<p
 					v-else
-					class="absolute inset-x-0 text-center text-[1.0625rem] font-bold text-ink-gray-9"
-					:style="{ top: `${camino.obra.y + 72}px` }"
+					class="absolute inset-x-0 text-center text-[0.9375rem] leading-snug text-ink-gray-6"
+					:style="{ top: `${camino.obra.y + 74}px` }"
 				>
-					{{ __('Your piece in your collection') }}
-				</strong>
+					<strong class="block text-[1.0625rem] font-bold text-ink-gray-9">{{
+						__('{0} medal').format(medalla.nombre)
+					}}</strong>
+					{{
+						proyecto.final
+							? __('You earn it by uploading the photo of your piece.')
+							: __('You earn it by finishing the lessons.')
+					}}
+				</p>
 			</li>
 		</ol>
 	</div>
@@ -352,7 +356,7 @@ import { useElementSize, useEventListener } from '@vueuse/core'
 import { Check, Play } from 'lucide-vue-next'
 import PincelIcon from '@/components/Icons/PincelIcon.vue'
 import CirculoLeccion from '@/components/Estudio/CirculoLeccion.vue'
-import Boceto from '@/components/Estudio/Boceto.vue'
+import Medalla from '@/components/Estudio/Medalla.vue'
 import Mancha from '@/components/Estudio/Mancha.vue'
 import { rutaDeLeccion } from '@/utils/estudio'
 import { sueltasDe, trazarCamino } from '@/utils/caminoDelProyecto'
@@ -375,6 +379,13 @@ const terminado = computed(() => hechos.value === props.proyecto.pasos.length)
 const sueltas = computed(() => sueltasDe(props.proyecto))
 const toca = computed(() => loQueToca(props.proyecto))
 const entregada = computed(() => !!props.proyecto.final?.entregada)
+/** La del proyecto: siempre con el borde de los proyectos mensuales. */
+const medalla = computed(() => ({
+	curso: props.proyecto.curso,
+	seccion: 'Proyectos mensuales',
+	portada: props.proyecto.portada,
+	nombre: props.proyecto.titulo.replace(/^proyecto\s+/i, ''),
+}))
 
 // Dentro de un v-for la referencia llega como lista; en la de la obra, suelta.
 const tarjeta = ref(null)
