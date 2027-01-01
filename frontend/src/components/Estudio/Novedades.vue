@@ -8,7 +8,7 @@
 				v-if="puedePublicar"
 				type="button"
 				class="taar-foco flex min-h-11 items-center gap-1.5 rounded-full text-[0.9375rem] font-bold text-[var(--taar-acento)]"
-				@click="publicando = true"
+				@click="abrirHoja(null)"
 			>
 				<Plus class="size-5" aria-hidden="true" />
 				{{ __('Post') }}
@@ -39,7 +39,16 @@
 					<button
 						v-if="puedePublicar"
 						type="button"
-						class="taar-foco -me-2 grid size-11 place-items-center rounded-full text-ink-gray-6"
+						class="taar-foco grid size-11 place-items-center rounded-full text-ink-gray-6"
+						:aria-label="__('Edit this post')"
+						@click="abrirHoja(p)"
+					>
+						<Pencil class="size-[1.125rem]" aria-hidden="true" />
+					</button>
+					<button
+						v-if="puedePublicar"
+						type="button"
+						class="taar-foco -me-2 -ms-3 grid size-11 place-items-center rounded-full text-ink-gray-6"
 						:aria-label="__('Delete this post')"
 						@click="porBorrar = p"
 					>
@@ -106,6 +115,7 @@
 		<HojaPublicar
 			v-if="puedePublicar"
 			v-model="publicando"
+			:publicacion="editando"
 			@publicada="novedades.reload()"
 		/>
 		<Hoja
@@ -133,7 +143,7 @@
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { call, toast } from 'frappe-ui'
-import { ChevronRight, Plus, Trash2 } from 'lucide-vue-next'
+import { ChevronRight, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import FotoCurso from '@/components/Estudio/FotoCurso.vue'
 import Hoja from '@/components/Estudio/Hoja.vue'
 import TarjetaEnVivo from '@/components/Estudio/TarjetaEnVivo.vue'
@@ -170,6 +180,12 @@ const aDonde = (enlace) => {
 }
 
 const publicando = ref(false)
+/** La que se edita; null = una nueva. */
+const editando = ref(null)
+const abrirHoja = (p) => {
+	editando.value = p
+	publicando.value = true
+}
 const porBorrar = ref(null)
 const borrando = ref(false)
 const borrar = async () => {

@@ -1,6 +1,10 @@
 <template>
-	<!-- Para el equipo: una publicación en Novedades, con foto y botón opcionales. -->
-	<Hoja v-model="abierta" :titulo="__('New post')">
+	<!-- Para el equipo: una publicación en Novedades, con foto y botón opcionales.
+	     Con `publicacion`, la misma hoja sirve para editarla. -->
+	<Hoja
+		v-model="abierta"
+		:titulo="publicacion ? __('Edit post') : __('New post')"
+	>
 		<form
 			id="taar-publicar"
 			class="grid gap-5 pt-3"
@@ -30,10 +34,10 @@
 						@click="entrada.click()"
 					>
 						<ImagePlus class="size-5" :stroke-width="1.7" aria-hidden="true" />
-						{{ archivo ? __('Change photo') : __('Add a photo') }}
+						{{ vista ? __('Change photo') : __('Add a photo') }}
 					</button>
 					<button
-						v-if="archivo"
+						v-if="vista"
 						type="button"
 						class="taar-foco min-h-11 text-[0.9375rem] font-bold text-ink-gray-6"
 						@click="poner(null)"
@@ -82,14 +86,19 @@
 				class="taar-boton"
 				:disabled="enviando || !texto.trim()"
 			>
-				{{ enviando ? __('Posting...') : __('Post for everyone') }}
+				<template v-if="publicacion">{{
+					enviando ? __('Saving...') : __('Save changes')
+				}}</template>
+				<template v-else>{{
+					enviando ? __('Posting...') : __('Post for everyone')
+				}}</template>
 			</button>
 		</template>
 	</Hoja>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { call, FileUploadHandler, toast } from 'frappe-ui'
 import { ImagePlus } from 'lucide-vue-next'
 import Campo from '@/components/Estudio/Campo.vue'
@@ -98,6 +107,10 @@ import { validateFile } from '@/utils'
 import { catalogo } from '@/utils/estudio'
 
 const abierta = defineModel({ type: Boolean })
+const props = defineProps({
+	/** La que se está editando. Sin ella, es una nueva. */
+	publicacion: { type: Object, default: null },
+})
 const emit = defineEmits(['publicada'])
 
 const texto = ref('')
@@ -118,17 +131,52 @@ const destinos = computed(() => [
 		ruta: `/lms/courses/${c.curso}`,
 		nombre: c.titulo,
 	})),
+	...otroDestino.value,
 ])
+// Un enlace guardado que no está en la lista se conserva al editar, no se pierde.
+const otroDestino = computed(() => {
+	const ruta = props.publicacion?.enlace
+	const esta =
+		!ruta ||
+		['proyecto', 'en-vivo', 'courses', 'membresia'].some(
+			(r) => ruta === `/lms/${r}`,
+		) ||
+		(catalogo.data || []).some((c) => ruta === `/lms/courses/${c.curso}`)
+	return esta ? [] : [{ ruta, nombre: ruta }]
+})
 
 let subida = null
+// La foto ya publicada no es un archivo del navegador: solo se suelta la elegida.
+const soltar = () =>
+	vista.value.startsWith('blob:') && URL.revokeObjectURL(vista.value)
 const poner = (f) => {
 	subida = null
-	if (vista.value) URL.revokeObjectURL(vista.value)
+	soltar()
 	archivo.value = f
 	vista.value = f ? URL.createObjectURL(f) : ''
 	if (!f && entrada.value) entrada.value.value = ''
 }
-onBeforeUnmount(() => vista.value && URL.revokeObjectURL(vista.value))
+onBeforeUnmount(soltar)
+
+watch(
+	() => abierta.value && props.publicacion,
+	(p) => {
+		if (!p) return
+		error.value = ''
+		texto.value = p.texto
+		enlace.value = p.enlace || ''
+		boton.value = p.boton || ''
+		poner(null)
+		vista.value = p.foto || ''
+	},
+	{ immediate: true },
+)
+const vaciar = () => {
+	texto.value = enlace.value = boton.value = ''
+	poner(null)
+}
+// Lo que se estaba editando no se queda escrito en la siguiente publicación nueva.
+watch(abierta, (si) => !si && props.publicacion && vaciar())
 
 const alElegir = async (evento) => {
 	const f = evento.target.files?.[0]
@@ -146,19 +194,34 @@ const publicar = async () => {
 			subida = await new FileUploadHandler().upload(archivo.value, {
 				private: true,
 			})
-		await call('taar_lms.novedades.publicar', {
+		const datos = {
 			texto: texto.value,
 			foto: subida?.file_url,
 			enlace: enlace.value,
 			boton: boton.value,
-		})
-		texto.value = enlace.value = boton.value = ''
-		poner(null)
+		}
+		const editada = props.publicacion
+		if (editada)
+			await call('taar_lms.novedades.editar', {
+				...datos,
+				id: editada.id,
+				quitar_foto: !!editada.foto && !vista.value,
+			})
+		else await call('taar_lms.novedades.publicar', datos)
+		vaciar()
 		abierta.value = false
 		emit('publicada')
-		toast.success(__('Posted. Everyone can see it on Home.'))
+		toast.success(
+			editada
+				? __('Saved. Everyone can see the change.')
+				: __('Posted. Everyone can see it on Home.'),
+		)
 	} catch (e) {
-		error.value = e?.messages?.[0] || __('It was not posted. Please try again.')
+		error.value =
+			e?.messages?.[0] ||
+			(props.publicacion
+				? __('The change was not saved.')
+				: __('It was not posted. Please try again.'))
 	} finally {
 		enviando.value = false
 	}
